@@ -1838,7 +1838,13 @@
     .hd-form-tabs { display: flex; gap: 4px; padding: 8px 24px 0; border-bottom: 1px solid var(--border-subtle); overflow-x: auto; }
     .hd-tab { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--text-secondary); padding: 8px 12px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
     .hd-tab.active { color: var(--accent-primary); border-bottom-color: var(--accent-primary); font-weight: 600; }
-    .hd-form-body { flex: 1; overflow-y: auto; padding: 8px 24px 40px; }
+    .hd-form-body { flex: 1; overflow-y: auto; padding: 8px 24px 24px; }
+    .hd-split-name { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hd-split-sub { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; font-weight: 600; }
+    .hd-step-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; border-top: 1px solid var(--border-subtle); background: var(--bg-surface); flex-shrink: 0; }
+    .hd-step-info { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .hd-step-num { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: rgba(148,163,184,0.2); font-size: 10.5px; font-weight: 700; margin-right: 5px; }
+    .hd-tab.active .hd-step-num { background: var(--accent-primary); color: #fff; }
     .hd-sec { padding: 14px 0; border-bottom: 1px solid var(--border-subtle); }
     .hd-sec:last-child { border-bottom: 0; }
     .hd-sec-title { font-size: 13px; font-weight: 600; letter-spacing: 0.3px; color: var(--text-secondary); margin: 0 0 10px; text-transform: uppercase; }
@@ -3806,6 +3812,24 @@
       return '<span class="status-badge ' + cls + '">' + hdEsc(v) + '</span>';
     }
     function hdDocStatus(d) { return ['Draft', 'Submitted', 'Cancelled'][d] || '-'; }
+    function hdSplitName(r) {
+      if (r && (r.first_name || r.last_name)) {
+        return { first: String(r.first_name || '').trim(), last: String(r.last_name || '').trim() };
+      }
+      const full = String((r && (r.employee_name || r.applicant_name || r.employee || r.name)) || '').trim();
+      if (!full) return { first: '-', last: '-' };
+      const idx = full.indexOf(' ');
+      return idx === -1 ? { first: full, last: '-' } : { first: full.slice(0, idx).trim(), last: full.slice(idx + 1).trim() || '-' };
+    }
+    function hdFirstName(r) {
+      const n = hdSplitName(r);
+      const id = r.employee || r.name || '';
+      return '<strong>' + hdEsc(n.first || '-') + '</strong>' + (id ? '<div class="hd-sub">' + hdEsc(id) + '</div>' : '');
+    }
+    function hdLastName(r) {
+      const n = hdSplitName(r);
+      return '<strong>' + hdEsc(n.last || '-') + '</strong>';
+    }
     function hdPerson(r) {
       return '<strong>' + hdEsc(r.employee_name || r.employee || r.name) + '</strong><div class="hd-sub">' + hdEsc(r.employee || r.name) + '</div>';
     }
@@ -4012,7 +4036,7 @@
     const HD_LISTS = {
       employee: {
         prefix: 'employee', doctype: 'Employee', limit: 0, order_by: 'employee_name asc',
-        fields: ['name', 'employee_name', 'department', 'designation', 'branch', 'status', 'company', 'date_of_joining', 'relieving_date'],
+        fields: ['name', 'first_name', 'last_name', 'employee_name', 'department', 'designation', 'branch', 'status', 'company', 'date_of_joining', 'relieving_date'],
         pill: (rows) => rows.filter(r => r.status === 'Active').length + ' Active · ' + rows.length + ' Total',
         metrics: (rows) => [
           ['emerald', rows.filter(r => r.status === 'Active').length, 'Active', 'users', r => r.status === 'Active'],
@@ -4020,7 +4044,8 @@
           ['indigo', new Set(rows.map(r => r.company).filter(Boolean)).size, 'Companies', 'building', { pick: 'company', name: 'Company' }],
           ['blue', new Set(rows.map(r => r.department).filter(Boolean)).size, 'Departments', 'building', { pick: 'department', name: 'Department' }]],
         columns: [
-          ['Employee', hdPerson],
+          ['First Name', hdFirstName],
+          ['Last Name', hdLastName],
           ['Designation', r => hdEsc(r.designation || '-')],
           ['Department', r => hdEsc(r.department || '-') + '<div class="hd-sub">' + hdEsc(r.company || '') + '</div>'],
           ['Status', r => hdBadge(r.status)],
@@ -4042,7 +4067,8 @@
           ['blue', new Set(rows.map(r => r.company).filter(Boolean)).size, 'Companies', 'building', { pick: 'company', name: 'Company' }],
           ['indigo', new Set(rows.map(r => r.salary_structure).filter(Boolean)).size, 'Salary Structures', 'building', { pick: 'salary_structure', name: 'Salary Structure' }]],
         columns: [
-          ['Employee', hdPerson],
+          ['First Name', hdFirstName],
+          ['Last Name', hdLastName],
           ['Salary Structure', r => hdEsc(r.salary_structure || '-')],
           ['From', r => hdDate(r.from_date)],
           ['Base', r => hdMoney(r.base)],
@@ -4085,7 +4111,8 @@
         },
         columns: [
           ['Slip', r => '<strong>' + hdEsc(r.name) + '</strong>'],
-          ['Employee', hdPerson],
+          ['First Name', hdFirstName],
+          ['Last Name', hdLastName],
           ['Period', r => hdDate(r.start_date) + ' – ' + hdDate(r.end_date)],
           ['Gross', r => hdMoney(r.gross_pay)],
           ['Deductions', r => hdMoney(r.total_deduction)],
@@ -4111,7 +4138,8 @@
                   ['blue', c('Half Day'), 'Half Day (latest day)', 'users', on('Half Day')]];
         },
         columns: [
-          ['Employee', hdPerson],
+          ['First Name', hdFirstName],
+          ['Last Name', hdLastName],
           ['Date', r => hdDate(r.attendance_date)],
           ['Status', r => hdBadge(r.status)],
           ['In', r => r.in_time ? hdDate(r.in_time) : '-'],
@@ -4130,7 +4158,8 @@
           ['rose', rows.filter(r => r.status === 'Rejected').length, 'Rejected', 'users', r => r.status === 'Rejected'],
           ['blue', rows.filter(r => r.status === 'Approved').reduce((t, r) => t + (Number(r.total_leave_days) || 0), 0), 'Approved Days', 'users', r => r.status === 'Approved']],
         columns: [
-          ['Employee', hdPerson],
+          ['First Name', hdFirstName],
+          ['Last Name', hdLastName],
           ['Leave Type', r => hdEsc(r.leave_type || '-')],
           ['Dates', r => hdDate(r.from_date) + ' – ' + hdDate(r.to_date)],
           ['Days', r => hdEsc(r.total_leave_days || '-')],
@@ -4156,7 +4185,8 @@
         ['blue', new Set(rows.map(r => r.status).filter(Boolean)).size, 'Statuses', 'users', { pick: 'status', name: 'Status' }],
         ['indigo', new Set(rows.map(r => r.company).filter(Boolean)).size, 'Companies', 'building', { pick: 'company', name: 'Company' }]],
       columns: [
-        ['Candidate', r => '<strong>' + hdEsc(r.applicant_name || r.job_applicant) + '</strong><div class="hd-sub">' + hdEsc(r.name) + '</div>'],
+        ['First Name', r => { const n = hdSplitName(r); return '<strong>' + hdEsc(n.first) + '</strong><div class="hd-sub">' + hdEsc(r.name) + '</div>'; }],
+        ['Last Name', r => { const n = hdSplitName(r); return '<strong>' + hdEsc(n.last) + '</strong>'; }],
         ['Designation', r => hdEsc(r.designation || '-')],
         ['Company', r => hdEsc(r.company || '-')],
         ['Offer Date', r => hdDate(r.offer_date)],
@@ -4168,14 +4198,14 @@
 
     // FIX-3 #4: cards that now open inside HR Desk as live lists
     const HD_RECORDS = {
-      'Full and Final Statement': { sub: 'Final settlements for employees who are leaving.', cols: [['Employee', hdPerson], ['Date', r => hdDate(r.transaction_date)], ['Status', r => hdBadge(r.status || hdDocStatus(r.docstatus))]] },
-      'Employee Separation': { sub: 'Exit process for employees who are leaving.', cols: [['Employee', hdPerson], ['Department', r => hdEsc(r.department || '-')], ['Resignation Date', r => hdDate(r.resignation_letter_date)], ['Status', r => hdBadge(r.boarding_status || hdDocStatus(r.docstatus))]] },
-      'Expense Claim': { sub: 'Employee expense claims and their approval status.', cols: [['Employee', hdPerson], ['Date', r => hdDate(r.posting_date)], ['Claimed', r => hdMoney(r.total_claimed_amount)], ['Approval', r => hdBadge(r.approval_status)], ['Status', r => hdBadge(r.status || hdDocStatus(r.docstatus))]] },
-      'Employee Advance': { sub: 'Advances paid to employees.', cols: [['Employee', hdPerson], ['Date', r => hdDate(r.posting_date)], ['Amount', r => hdMoney(r.advance_amount)], ['Status', r => hdBadge(r.status || hdDocStatus(r.docstatus))]] },
-      'Travel Request': { sub: 'Business travel requests.', cols: [['Employee', hdPerson], ['Type', r => hdEsc(r.travel_type || '-')], ['Purpose', r => hdEsc(r.purpose_of_travel || '-')], ['Status', r => hdBadge(hdDocStatus(r.docstatus))]] },
-      'Attendance Request': { sub: 'Requests to correct or mark attendance.', cols: [['Employee', hdPerson], ['From', r => hdDate(r.from_date)], ['To', r => hdDate(r.to_date)], ['Reason', r => hdEsc(r.reason || '-')], ['Status', r => hdBadge(hdDocStatus(r.docstatus))]] },
-      'Compensatory Leave Request': { sub: 'Leave requested for extra days worked.', cols: [['Employee', hdPerson], ['Worked From', r => hdDate(r.work_from_date)], ['Worked To', r => hdDate(r.work_end_date)], ['Leave Type', r => hdEsc(r.leave_type || '-')], ['Status', r => hdBadge(hdDocStatus(r.docstatus))]] },
-      'Employee Checkin': { sub: 'Check-in and check-out logs.', cols: [['Employee', hdPerson], ['Time', r => hdDate(r.time)], ['Log Type', r => hdEsc(r.log_type || '-')], ['Device', r => hdEsc(r.device_id || '-')]] },
+      'Full and Final Statement': { sub: 'Final settlements for employees who are leaving.', cols: [['First Name', hdFirstName], ['Last Name', hdLastName], ['Date', r => hdDate(r.transaction_date)], ['Status', r => hdBadge(r.status || hdDocStatus(r.docstatus))]] },
+      'Employee Separation': { sub: 'Exit process for employees who are leaving.', cols: [['First Name', hdFirstName], ['Last Name', hdLastName], ['Department', r => hdEsc(r.department || '-')], ['Resignation Date', r => hdDate(r.resignation_letter_date)], ['Status', r => hdBadge(r.boarding_status || hdDocStatus(r.docstatus))]] },
+      'Expense Claim': { sub: 'Employee expense claims and their approval status.', cols: [['First Name', hdFirstName], ['Last Name', hdLastName], ['Date', r => hdDate(r.posting_date)], ['Claimed', r => hdMoney(r.total_claimed_amount)], ['Approval', r => hdBadge(r.approval_status)], ['Status', r => hdBadge(r.status || hdDocStatus(r.docstatus))]] },
+      'Employee Advance': { sub: 'Advances paid to employees.', cols: [['First Name', hdFirstName], ['Last Name', hdLastName], ['Date', r => hdDate(r.posting_date)], ['Amount', r => hdMoney(r.advance_amount)], ['Status', r => hdBadge(r.status || hdDocStatus(r.docstatus))]] },
+      'Travel Request': { sub: 'Business travel requests.', cols: [['First Name', hdFirstName], ['Last Name', hdLastName], ['Type', r => hdEsc(r.travel_type || '-')], ['Purpose', r => hdEsc(r.purpose_of_travel || '-')], ['Status', r => hdBadge(hdDocStatus(r.docstatus))]] },
+      'Attendance Request': { sub: 'Requests to correct or mark attendance.', cols: [['First Name', hdFirstName], ['Last Name', hdLastName], ['From', r => hdDate(r.from_date)], ['To', r => hdDate(r.to_date)], ['Reason', r => hdEsc(r.reason || '-')], ['Status', r => hdBadge(hdDocStatus(r.docstatus))]] },
+      'Compensatory Leave Request': { sub: 'Leave requested for extra days worked.', cols: [['First Name', hdFirstName], ['Last Name', hdLastName], ['Worked From', r => hdDate(r.work_from_date)], ['Worked To', r => hdDate(r.work_end_date)], ['Leave Type', r => hdEsc(r.leave_type || '-')], ['Status', r => hdBadge(hdDocStatus(r.docstatus))]] },
+      'Employee Checkin': { sub: 'Check-in and check-out logs.', cols: [['First Name', hdFirstName], ['Last Name', hdLastName], ['Time', r => hdDate(r.time)], ['Log Type', r => hdEsc(r.log_type || '-')], ['Device', r => hdEsc(r.device_id || '-')]] },
       'Employee Grade': { sub: 'Employee grades and their default salary structures.', cols: [['Grade', r => '<strong>' + hdEsc(r.name) + '</strong>'], ['Default Salary Structure', r => hdEsc(r.default_salary_structure || '-')]] },
       'Employee Group': { sub: 'Groups of employees.', cols: [['Group', r => '<strong>' + hdEsc(r.employee_group_name || r.name) + '</strong>']] },
       'Daily Work Summary Group': { sub: 'Daily work summary email groups.', cols: [['Group', r => '<strong>' + hdEsc(r.name) + '</strong>'], ['Enabled', r => hdBadge(r.enabled ? 'Yes' : 'No')], ['Send Emails At', r => hdEsc(r.send_emails_at || '-')]] },
@@ -4742,13 +4772,20 @@
         '<div class="hd-form-actions">' + hdActionButtons(f) + '</div>' +
         (f.error ? '<div class="hd-form-error" role="alert">' + hdEsc(f.error).replace(/\n/g, '<br>') + '</div>' : '') +
         (tabs.length > 1 ? '<div class="hd-form-tabs" role="tablist">' + tabs.map((t, i) =>
-          '<button type="button" role="tab" aria-selected="' + (i === f.tab) + '" class="hd-tab' + (i === f.tab ? ' active' : '') + '" data-act="tab" data-i="' + i + '">' + hdEsc(t.label) + '</button>').join('') + '</div>' : '') +
-        '<div class="hd-form-body">' + (tabs[f.tab] ? tabs[f.tab].html : '<div class="hd-muted">Nothing to show.</div>') + '</div>';
+          '<button type="button" role="tab" aria-selected="' + (i === f.tab) + '" class="hd-tab' + (i === f.tab ? ' active' : '') + '" data-act="tab" data-i="' + i + '"><span class="hd-step-num">' + (i + 1) + '</span>' + hdEsc(t.label) + '</button>').join('') + '</div>' : '') +
+        '<div class="hd-form-body">' + (tabs[f.tab] ? tabs[f.tab].html : '<div class="hd-muted">Nothing to show.</div>') + '</div>' +
+        (tabs.length > 1 ? '<div class="hd-step-footer">' +
+          '<button type="button" class="btn-emp-action" data-act="prev-step"' + (f.tab <= 0 ? ' disabled style="opacity:0.45;pointer-events:none;"' : '') + '>← Previous</button>' +
+          '<span class="hd-step-info">Step ' + (f.tab + 1) + ' of ' + tabs.length + ' · ' + hdEsc(tabs[f.tab].label) + '</span>' +
+          (f.tab < tabs.length - 1
+            ? '<button type="button" class="btn-emp-action primary" data-act="next-step">Next →</button>'
+            : '<button type="button" class="btn-emp-action primary" data-act="' + (f.doc.docstatus === 0 ? 'save' : 'close') + '">' + (f.doc.docstatus === 0 ? 'Save ✓' : 'Done ✓') + '</button>') +
+          '</div>' : '');
       const nb = inner.querySelector('.hd-form-body');
       if (nb) nb.scrollTop = scroll;
     }
 
-    // layout: tabs > sections > columns > fields
+    // layout: tabs > sections > columns > fields (each section becomes a step when there is only 1 tab)
     function hdLayout(f, md, doc) {
       const tabs = [];
       let tab = null, sec = null;
@@ -4766,15 +4803,22 @@
       const out = [];
       tabs.forEach(t => {
         if (t.df && (t.df.hidden || !hdEval(t.df.depends_on, doc, f.doc))) return;
+        const secSteps = [];
         let html = '';
         t.sections.forEach(s => {
           if (s.df && (s.df.hidden || !hdEval(s.df.depends_on, doc, f.doc))) return;
           const cols = s.cols.map(c => c.filter(df => hdShown(f, md, df, doc)).map(df => hdFieldHtml(f, md, df, doc)).join('')).filter(Boolean);
           if (!cols.length) return;
-          html += '<section class="hd-sec">' + (s.df && s.df.label ? '<h3 class="hd-sec-title">' + hdEsc(s.df.label) + '</h3>' : '') +
+          const secHtml = '<section class="hd-sec">' + (s.df && s.df.label ? '<h3 class="hd-sec-title">' + hdEsc(s.df.label) + '</h3>' : '') +
             '<div class="hd-cols" style="--hd-cols:' + cols.length + '">' + cols.map(c => '<div class="hd-col">' + c + '</div>').join('') + '</div></section>';
+          html += secHtml;
+          secSteps.push({ label: (s.df && s.df.label) || ('Step ' + (secSteps.length + 1)), html: secHtml });
         });
-        if (html) out.push({ label: t.label, html: html });
+        if (tabs.length === 1 && secSteps.length > 1) {
+          secSteps.forEach(st => out.push(st));
+        } else if (html) {
+          out.push({ label: t.label, html: html });
+        }
       });
       return out;
     }
@@ -4802,8 +4846,21 @@
         return '<div class="hd-field hd-field-check"><label class="hd-check"><input type="checkbox" id="' + id + '" class="hd-input"' + data +
           (Number(v) ? ' checked' : '') + (ro ? ' disabled' : '') + '> <span>' + label + '</span></label>' + help + '</div>';
       }
+      const isSplitFullName = !compact && !row && ['applicant_name', 'employee_name'].includes(df.fieldname) &&
+        !md.fields.some(x => x.fieldname === 'first_name') && !md.fields.some(x => x.fieldname === 'last_name');
       let ctrl;
-      if (ro) {
+      if (isSplitFullName) {
+        const sp = hdSplitName({ employee_name: v });
+        const fnVal = sp.first === '-' ? '' : sp.first;
+        const lnVal = sp.last === '-' ? '' : sp.last;
+        if (ro) {
+          ctrl = '<div class="hd-split-name"><div><div class="hd-split-sub">First Name</div><div class="hd-ro">' + hdEsc(fnVal || '-') + '</div></div>' +
+            '<div><div class="hd-split-sub">Last Name</div><div class="hd-ro">' + hdEsc(lnVal || '-') + '</div></div></div>';
+        } else {
+          ctrl = '<div class="hd-split-name"><div><div class="hd-split-sub">First Name</div><input type="text" id="' + id + '_fn" class="hd-input" data-split-name="first"' + data + ' value="' + hdEsc(fnVal) + '" placeholder="First Name"></div>' +
+            '<div><div class="hd-split-sub">Last Name</div><input type="text" id="' + id + '_ln" class="hd-input" data-split-name="last"' + data + ' value="' + hdEsc(lnVal) + '" placeholder="Last Name"></div></div>';
+        }
+      } else if (ro) {
         ctrl = '<div class="hd-ro" id="' + id + '">' + hdShowValue(df, v, doc) + '</div>';
       } else if (t === 'Link' || t === 'Dynamic Link') {
         const target = t === 'Link' ? df.options : (doc[df.options] || '');
@@ -5046,6 +5103,12 @@
       return { f: f, doc: f.doc, md: f.md.meta, tf: '', ri: -1 };
     }
     function hdReadInput(el, df) {
+      if (el.dataset && el.dataset.splitName) {
+        const box = el.closest('.hd-split-name');
+        const f = box ? (box.querySelector('[data-split-name="first"]') || {}).value || '' : '';
+        const l = box ? (box.querySelector('[data-split-name="last"]') || {}).value || '' : '';
+        return (String(f).trim() + ' ' + String(l).trim()).trim();
+      }
       const t = df.fieldtype;
       if (t === 'Check') return el.checked ? 1 : 0;
       if (el.dataset.rating) return Number(el.value) / 5;
@@ -5222,6 +5285,8 @@
       if (btn.tagName === 'A') e.preventDefault();
       if (act === 'close') return hdCloseForm();
       if (act === 'tab') { f.tab = Number(btn.dataset.i); return hdRenderForm(); }
+      if (act === 'prev-step') { if (f.tab > 0) { f.tab--; return hdRenderForm(); } return; }
+      if (act === 'next-step') { f.tab++; return hdRenderForm(); }
       if (act === 'save') return hdSave(f, 'Save');
       if (act === 'update') return hdSave(f, 'Update');
       if (act === 'submit') {
