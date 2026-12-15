@@ -624,6 +624,149 @@
       margin-bottom: 28px;
     }
 
+    /* Data Visualization Charts Grid */
+    .hd-charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .hd-chart-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition-fast);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hd-chart-card:hover {
+      border-color: var(--border-card-hover);
+      box-shadow: var(--shadow-card-hover);
+    }
+    .hd-chart-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hd-chart-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+    .hd-chart-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .hd-donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hd-donut-svg {
+      width: 112px;
+      height: 112px;
+      flex-shrink: 0;
+    }
+    .hd-legend {
+      flex: 1;
+      min-width: 130px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hd-legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .hd-legend-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .hd-legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .hd-legend-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hd-legend-val {
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .hd-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hd-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .hd-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      gap: 8px;
+    }
+    .hd-bar-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hd-bar-val {
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .hd-bar-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+    }
+    .hd-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hd-trend-svg {
+      width: 100%;
+      height: 112px;
+      display: block;
+      overflow: visible;
+    }
+    .hd-trend-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
     .metric-card {
       background: var(--bg-card);
       backdrop-filter: blur(8px);
@@ -3550,6 +3693,10 @@
         box.querySelectorAll('.employee-card').forEach((el, i) => hdClickable(el,
           () => hdShowBy('Employee Master', 'employee', 'company', companies[i].name, 'Company', 'Companies'), 'Show employees of this company'));
         hdEditButtons(box, 'Company', companies);
+        hdMountCharts(document.getElementById('companyMetrics'), [
+          hdDonutChart('Active Employees by Company', companies.length + ' companies', companies.map(c => ({ label: c.company_name || c.name, value: hdCount(emps, 'company', c.name) }))),
+          hdBarChart('Workforce Distribution', 'Active headcount', companies.map(c => ({ label: c.company_name || c.name, value: hdCount(emps, 'company', c.name) })))
+        ].join(''));
         const tiles = document.querySelectorAll('#companyMetrics .metric-card');
         hdClickable(tiles[2], () => hdShowFiltered('Employee Master', 'employee', { card: 'Active', label: 'Active', test: r => r.status === 'Active' }), 'Open Employee Master: active employees');
         hdClickable(tiles[3], () => navigateSidebar(null, 'Work Locations'), 'Open Work Locations');
@@ -3571,6 +3718,10 @@
         box.querySelectorAll('.employee-card').forEach((el, i) => hdClickable(el,
           () => hdShowBy('Employee Master', 'employee', 'department', depts[i].name, 'Department', 'Departments'), 'Show employees of this department'));
         hdEditButtons(box, 'Department', depts);
+        hdMountCharts(box, [
+          hdBarChart('Top Departments by Headcount', depts.length + ' total departments', depts.map(d => ({ label: d.department_name || d.name, value: hdCount(emps, 'department', d.name) })).sort((a, b) => b.value - a.value).slice(0, 7)),
+          hdDonutChart('Departments by Company', 'Distribution', hdGroupCount(depts, d => d.company || 'Unassigned'))
+        ].join(''), true);
       } catch (e) { hdSetText('departmentPill', 'Unavailable'); hdState(box, e.message, true); }
     }
 
@@ -3592,6 +3743,9 @@
         // FIX-2e #7: a designation row shows the employees with that designation
         body.querySelectorAll('tr').forEach((tr, i) => hdClickable(tr,
           () => hdShowBy('Employee Master', 'employee', 'designation', desigs[i].name, 'Designation'), 'Show employees with this designation'));
+        hdMountCharts(body.closest('.table-container'), [
+          hdBarChart('Top Designations by Headcount', desigs.length + ' total designations', desigs.map(d => ({ label: d.designation_name || d.name, value: emps ? emps.filter(e => e.designation === d.name).length : 0 })).sort((a, b) => b.value - a.value).slice(0, 8))
+        ].join(''), true);
       } catch (e) { hdSetText('designationPill', 'Unavailable'); hdState(body, e.message, true); }
     }
 
@@ -3611,6 +3765,10 @@
         box.querySelectorAll('.employee-card').forEach((el, i) => hdClickable(el,
           () => hdShowBy('Employee Master', 'employee', 'branch', branches[i].name, 'Branch'), 'Show employees at this branch'));
         hdEditButtons(box, 'Branch', branches);
+        hdMountCharts(box, [
+          hdBarChart('Headcount by Branch / Location', branches.length + ' locations', branches.map(b => ({ label: b.branch || b.name, value: emps ? emps.filter(e => e.branch === b.name).length : 0 })).sort((a, b) => b.value - a.value).slice(0, 8)),
+          hdDonutChart('Branch Share', 'Active employees', branches.map(b => ({ label: b.branch || b.name, value: emps ? emps.filter(e => e.branch === b.name).length : 0 })).sort((a, b) => b.value - a.value).slice(0, 6))
+        ].join(''), true);
       } catch (e) { hdSetText('branchPill', 'Unavailable'); hdState(box, e.message, true); }
     }
 
@@ -3827,6 +3985,7 @@
       const search = body.closest('.table-container') && body.closest('.table-container').querySelector('.hd-search');
       body.dataset.term = search ? String(search.value || '').toLowerCase().trim() : '';
       const clear = document.getElementById(p + 'Clear'); if (clear) clear.style.display = 'none';
+      hdRenderListCharts(cfg, rows);
     }
     async function hdLoadList(cfg) {
       const body = document.getElementById(cfg.prefix + 'Rows');
@@ -4071,6 +4230,179 @@
       ];
       const tips = ['Open Employee Master: active employees', 'Open Company', 'Open Leave Applications: pending', 'Open Salary Slips: draft'];
       box.querySelectorAll('.metric-card').forEach((c, i) => hdClickable(c, go[i], tips[i]));
+      hdLoadSetupCharts();
+    }
+
+    // ---- SVG Data Visualization Engine ----
+    const HD_CHART_COLORS = ['#10b981', '#6366f1', '#38bdf8', '#f59e0b', '#f43f5e', '#a855f7', '#14b8a6', '#ec4899'];
+    function hdGroupCount(rows, keyFn, valFn) {
+      const map = new Map();
+      (rows || []).forEach(r => {
+        const k = String(keyFn(r) || 'Other').trim() || 'Other';
+        map.set(k, (map.get(k) || 0) + (valFn ? (Number(valFn(r)) || 0) : 1));
+      });
+      return Array.from(map.entries()).map(([label, value]) => ({ label, value }));
+    }
+    function hdDonutChart(title, subtitle, items, isMoney) {
+      const clean = (items || []).filter(i => i.value > 0);
+      const total = clean.reduce((s, i) => s + i.value, 0);
+      if (!total) return '<div class="hd-chart-card"><div class="hd-chart-head"><span class="hd-chart-title">' + hdEsc(title) + '</span><span class="hd-chart-sub">' + hdEsc(subtitle || '') + '</span></div><div class="hd-state" style="padding:18px 0;">No data to visualize</div></div>';
+      const top = clean.slice(0, 6);
+      const rest = clean.slice(6).reduce((s, i) => s + i.value, 0);
+      if (rest > 0) top.push({ label: 'Others', value: rest });
+      const r = 40, cx = 56, cy = 56, circ = 2 * Math.PI * r;
+      let offset = 0;
+      const arcs = top.map((it, idx) => {
+        const pct = it.value / total;
+        const dash = pct * circ;
+        const col = it.color || HD_CHART_COLORS[idx % HD_CHART_COLORS.length];
+        const seg = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="14" stroke-dasharray="' + dash.toFixed(2) + ' ' + circ.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 ' + cx + ' ' + cy + ')"><title>' + hdEsc(it.label) + ': ' + hdEsc(isMoney ? hdMoney(it.value) : it.value) + ' (' + Math.round(pct * 100) + '%)</title></circle>';
+        offset += dash;
+        return seg;
+      }).join('');
+      const centerLabel = isMoney ? hdMoney(total) : total;
+      const legend = top.map((it, idx) => {
+        const col = it.color || HD_CHART_COLORS[idx % HD_CHART_COLORS.length];
+        const pct = Math.round((it.value / total) * 100);
+        return '<div class="hd-legend-item"><span class="hd-legend-left"><span class="hd-legend-dot" style="background:' + col + '"></span><span class="hd-legend-label" title="' + hdEsc(it.label) + '">' + hdEsc(it.label) + '</span></span><span class="hd-legend-val">' + hdEsc(isMoney ? hdMoney(it.value) : it.value) + ' <span style="color:var(--text-muted);font-weight:500;">(' + pct + '%)</span></span></div>';
+      }).join('');
+      return '<div class="hd-chart-card"><div class="hd-chart-head"><span class="hd-chart-title">' + hdEsc(title) + '</span><span class="hd-chart-sub">' + hdEsc(subtitle || '') + '</span></div><div class="hd-donut-wrap"><svg class="hd-donut-svg" viewBox="0 0 112 112"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="rgba(148,163,184,0.15)" stroke-width="14"/>' + arcs + '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" fill="var(--text-primary)" font-size="' + (String(centerLabel).length > 7 ? '10' : '14') + '" font-weight="800">' + hdEsc(centerLabel) + '</text></svg><div class="hd-legend">' + legend + '</div></div></div>';
+    }
+    function hdBarChart(title, subtitle, items, isMoney) {
+      const clean = (items || []).filter(i => i.value > 0).slice(0, 8);
+      const max = clean.reduce((m, i) => Math.max(m, i.value), 0);
+      if (!max) return '<div class="hd-chart-card"><div class="hd-chart-head"><span class="hd-chart-title">' + hdEsc(title) + '</span><span class="hd-chart-sub">' + hdEsc(subtitle || '') + '</span></div><div class="hd-state" style="padding:18px 0;">No data to visualize</div></div>';
+      const rows = clean.map((it, idx) => {
+        const w = Math.max(3, Math.round((it.value / max) * 100));
+        const col = it.color || HD_CHART_COLORS[idx % HD_CHART_COLORS.length];
+        return '<div class="hd-bar-row"><div class="hd-bar-meta"><span class="hd-bar-label" title="' + hdEsc(it.label) + '">' + hdEsc(it.label) + '</span><span class="hd-bar-val">' + hdEsc(isMoney ? hdMoney(it.value) : it.value) + '</span></div><div class="hd-bar-track"><div class="hd-bar-fill" style="width:' + w + '%;background:' + col + ';"></div></div></div>';
+      }).join('');
+      return '<div class="hd-chart-card"><div class="hd-chart-head"><span class="hd-chart-title">' + hdEsc(title) + '</span><span class="hd-chart-sub">' + hdEsc(subtitle || '') + '</span></div><div class="hd-bars">' + rows + '</div></div>';
+    }
+    function hdTrendChart(title, subtitle, points, isMoney, color) {
+      const pts = (points || []).filter(p => p && p.label);
+      if (pts.length < 2) return hdBarChart(title, subtitle, pts, isMoney);
+      const max = pts.reduce((m, p) => Math.max(m, p.value), 0) || 1;
+      const w = 300, h = 96, pad = 10;
+      const coords = pts.map((p, i) => {
+        const x = pad + (i / (pts.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((p.value / max) * (h - pad * 2));
+        return { x, y, label: p.label, value: p.value };
+      });
+      const line = coords.map((c, i) => (i === 0 ? 'M' : 'L') + c.x.toFixed(1) + ',' + c.y.toFixed(1)).join(' ');
+      const area = line + ' L' + coords[coords.length - 1].x.toFixed(1) + ',' + (h - pad) + ' L' + coords[0].x.toFixed(1) + ',' + (h - pad) + ' Z';
+      const col = color || '#6366f1';
+      const gid = 'g' + Math.random().toString(36).slice(2, 8);
+      const dots = coords.map(c => '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="3.5" fill="' + col + '" stroke="var(--bg-surface)" stroke-width="1.5"><title>' + hdEsc(c.label) + ': ' + hdEsc(isMoney ? hdMoney(c.value) : c.value) + '</title></circle>').join('');
+      return '<div class="hd-chart-card"><div class="hd-chart-head"><span class="hd-chart-title">' + hdEsc(title) + '</span><span class="hd-chart-sub">' + hdEsc(subtitle || '') + '</span></div><div><svg class="hd-trend-svg" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + col + '" stop-opacity="0.35"/><stop offset="100%" stop-color="' + col + '" stop-opacity="0.02"/></linearGradient></defs><path d="' + area + '" fill="url(#' + gid + ')"/><path d="' + line + '" fill="none" stroke="' + col + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' + dots + '</svg><div class="hd-trend-labels"><span>' + hdEsc(pts[0].label) + '</span><span>' + hdEsc(pts[Math.floor(pts.length / 2)].label) + '</span><span>' + hdEsc(pts[pts.length - 1].label) + '</span></div></div></div>';
+    }
+    function hdMountCharts(anchorEl, chartsHtml, insertBefore) {
+      if (!anchorEl || !anchorEl.parentNode) return;
+      const old = anchorEl.parentNode.querySelector('.hd-charts-grid[data-for="' + (anchorEl.id || 'x') + '"]');
+      if (old) old.remove();
+      if (!chartsHtml) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'hd-charts-grid';
+      wrap.dataset.for = anchorEl.id || 'x';
+      wrap.innerHTML = chartsHtml;
+      if (insertBefore) anchorEl.parentNode.insertBefore(wrap, anchorEl);
+      else anchorEl.insertAdjacentElement('afterend', wrap);
+    }
+    async function hdLoadSetupCharts() {
+      const box = document.getElementById('setupMetrics');
+      if (!box) return;
+      try {
+        const [emps, offers] = await Promise.all([
+          hdActiveEmployees(),
+          hdFetch('Job Offer', ['name', 'status', 'company'], { filters: [['docstatus', '!=', 2]], limit: 500 })
+        ]);
+        const byComp = hdGroupCount(emps || [], e => e.company || 'Unassigned');
+        const byDept = hdGroupCount(emps || [], e => e.department || 'Unassigned').sort((a, b) => b.value - a.value).slice(0, 6);
+        const byOffer = hdGroupCount(offers || [], o => o.status || 'Draft');
+        hdMountCharts(box, [
+          hdDonutChart('Workforce by Company', 'Active employees', byComp),
+          hdBarChart('Top Departments', 'Active headcount', byDept),
+          hdBarChart('Recruitment Pipeline', 'Job offers by stage', byOffer)
+        ].join(''));
+      } catch (e) { /* keep setup clean if fetch fails */ }
+    }
+    function hdRenderListCharts(cfg, rows) {
+      const p = cfg.prefix;
+      const anchor = document.getElementById(p + 'Metrics') || document.querySelector('#view-' + (p === 'ssa' ? 'salary-structure' : p === 'payroll' ? 'process-payroll' : p === 'slip' ? 'salary-slips' : p === 'leave' ? 'leave-applications' : p === 'offer' ? 'job-offers' : p === 'employee' ? 'employee-master' : p) + ' .table-container');
+      if (!anchor) return;
+      const insertBefore = anchor.classList.contains('table-container');
+      let html = '';
+      if (p === 'employee') {
+        const active = rows.filter(r => r.status === 'Active');
+        const byYear = hdGroupCount(rows.filter(r => r.date_of_joining), r => String(r.date_of_joining).slice(0, 4)).sort((a, b) => a.label.localeCompare(b.label)).slice(-6);
+        html = [
+          hdDonutChart('Headcount by Company', active.length + ' active', hdGroupCount(active, r => r.company || 'Unassigned')),
+          hdBarChart('Top Departments', 'Active staff', hdGroupCount(active, r => r.department || 'Unassigned').sort((a, b) => b.value - a.value).slice(0, 6)),
+          hdTrendChart('Hiring Trend by Year', 'Date of Joining', byYear, false, '#10b981')
+        ].join('');
+      } else if (p === 'ssa') {
+        const brackets = [
+          { label: 'Up to ₹21,000 (ESIC)', value: rows.filter(r => Number(r.base) > 0 && Number(r.base) <= 21000).length, color: '#10b981' },
+          { label: '₹21,001 – ₹25,000', value: rows.filter(r => Number(r.base) > 21000 && Number(r.base) <= 25000).length, color: '#38bdf8' },
+          { label: '₹25,001 – ₹50,000', value: rows.filter(r => Number(r.base) > 25000 && Number(r.base) <= 50000).length, color: '#6366f1' },
+          { label: 'Above ₹50,000', value: rows.filter(r => Number(r.base) > 50000).length, color: '#a855f7' }
+        ];
+        html = [
+          hdDonutChart('Assignments by Company', rows.length + ' total', hdGroupCount(rows, r => r.company || 'Unassigned')),
+          hdBarChart('Base Pay Brackets', 'Statutory wage tiers', brackets),
+          hdBarChart('By Salary Structure', 'Active mappings', hdGroupCount(rows, r => r.salary_structure || 'Unassigned').sort((a, b) => b.value - a.value).slice(0, 6))
+        ].join('');
+      } else if (p === 'payroll') {
+        html = [
+          hdDonutChart('Payroll Runs by Company', rows.length + ' entries', hdGroupCount(rows, r => r.company || 'Unassigned')),
+          hdBarChart('Payroll Entry Status', 'Submitted vs Draft', hdGroupCount(rows, r => r.status || hdDocStatus(r.docstatus)))
+        ].join('');
+      } else if (p === 'slip') {
+        const top = hdLatest(rows, 'start_date').rows;
+        const gross = top.reduce((s, r) => s + (Number(r.gross_pay) || 0), 0);
+        const ded = top.reduce((s, r) => s + (Number(r.total_deduction) || 0), 0);
+        const net = top.reduce((s, r) => s + (Number(r.net_pay) || 0), 0);
+        const byMonth = hdGroupCount(rows.filter(r => r.start_date), r => String(r.start_date).slice(0, 7), r => r.net_pay).sort((a, b) => a.label.localeCompare(b.label)).slice(-6);
+        html = [
+          hdDonutChart('Latest Period Split', top.length + ' slips', [
+            { label: 'Net Take-Home', value: net, color: '#10b981' },
+            { label: 'Total Deductions', value: ded, color: '#f43f5e' }
+          ], true),
+          hdTrendChart('Monthly Net Payout Trend', 'Last 6 periods', byMonth, true, '#38bdf8'),
+          hdBarChart('Latest Gross by Company', hdMoney(gross), hdGroupCount(top, r => r.company || 'Unassigned', r => r.gross_pay), true)
+        ].join('');
+      } else if (p === 'attendance') {
+        const top = hdLatest(rows, 'attendance_date').rows;
+        const byDay = hdGroupCount(rows.filter(r => r.attendance_date && (r.status === 'Present' || r.status === 'Work From Home')), r => String(r.attendance_date)).sort((a, b) => a.label.localeCompare(b.label)).slice(-7);
+        html = [
+          hdDonutChart('Latest Day Attendance', top.length + ' logs', [
+            { label: 'Present / WFH', value: top.filter(r => r.status === 'Present' || r.status === 'Work From Home').length, color: '#10b981' },
+            { label: 'Absent', value: top.filter(r => r.status === 'Absent').length, color: '#f43f5e' },
+            { label: 'On Leave', value: top.filter(r => r.status === 'On Leave').length, color: '#f59e0b' },
+            { label: 'Half Day', value: top.filter(r => r.status === 'Half Day').length, color: '#38bdf8' }
+          ]),
+          hdTrendChart('Recent Present Trend', 'Daily present count', byDay, false, '#10b981')
+        ].join('');
+      } else if (p === 'leave') {
+        html = [
+          hdDonutChart('Leave Application Status', rows.length + ' requests', [
+            { label: 'Pending', value: rows.filter(r => r.status === 'Open').length, color: '#f59e0b' },
+            { label: 'Approved', value: rows.filter(r => r.status === 'Approved').length, color: '#10b981' },
+            { label: 'Rejected', value: rows.filter(r => r.status === 'Rejected').length, color: '#f43f5e' }
+          ]),
+          hdBarChart('Leave Days by Type', 'Total requested days', hdGroupCount(rows, r => r.leave_type || 'Other', r => r.total_leave_days || 1).sort((a, b) => b.value - a.value).slice(0, 6))
+        ].join('');
+      } else if (p === 'offer') {
+        html = [
+          hdBarChart('Hiring Pipeline Stages', rows.length + ' offers', hdGroupCount(rows, r => r.status || hdDocStatus(r.docstatus))),
+          hdDonutChart('Offers by Company', 'Distribution', hdGroupCount(rows, r => r.company || 'Unassigned'))
+        ].join('');
+      } else if (p === 'records' && rows.length) {
+        html = [
+          hdDonutChart((cfg.doctype || 'Records') + ' by Status', rows.length + ' records', hdGroupCount(rows, r => r.status || r.approval_status || r.boarding_status || hdDocStatus(r.docstatus)))
+        ].join('');
+      }
+      hdMountCharts(anchor, html, insertBefore);
     }
 
 
