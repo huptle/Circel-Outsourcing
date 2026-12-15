@@ -5378,6 +5378,25 @@
               window.open('/api/method/frappe.utils.print_format.download_pdf?doctype=Job%20Offer&name=' + encodeURIComponent(f.doc.name) + '&format=Exact%20Corporate%20Appointment%20Letter&no_letterhead=0', '_blank');
             }
           });
+          if (f.doc.docstatus === 1 && f.doc.status === 'Accepted') {
+            a.push({
+              label: '👤 Create Employee',
+              primary: true,
+              run: () => {
+                hdOpenForm('Employee', null, {
+                  defaults: {
+                    first_name: f.doc.applicant_name || '',
+                    employee_name: f.doc.applicant_name || '',
+                    company: f.doc.company || '',
+                    designation: f.doc.designation || '',
+                    personal_email: f.doc.applicant_email || '',
+                    job_applicant: f.doc.job_applicant || '',
+                    scheduled_confirmation_date: f.doc.offer_date || ''
+                  }
+                });
+              }
+            });
+          }
         }
         return a;
       },
