@@ -5379,23 +5379,52 @@
             }
           });
           if (f.doc.docstatus === 1 && f.doc.status === 'Accepted') {
-            a.push({
-              label: '👤 Create Employee',
-              primary: true,
-              run: () => {
-                hdOpenForm('Employee', null, {
-                  defaults: {
-                    first_name: f.doc.applicant_name || '',
-                    employee_name: f.doc.applicant_name || '',
-                    company: f.doc.company || '',
-                    designation: f.doc.designation || '',
-                    personal_email: f.doc.applicant_email || '',
-                    job_applicant: f.doc.job_applicant || '',
-                    scheduled_confirmation_date: f.doc.offer_date || ''
+            const existingEmp = (f.doc.__onload && f.doc.__onload.employee) || f.__existingEmployee || '';
+            if (!existingEmp && !f.__checkedEmp) {
+              f.__checkedEmp = true;
+              (async () => {
+                try {
+                  let rows = [];
+                  if (f.doc.job_applicant) {
+                    rows = await hdFetch('Employee', ['name'], { filters: [['job_applicant', '=', f.doc.job_applicant]], limit: 1 });
                   }
-                });
-              }
-            });
+                  if (!rows.length && f.doc.applicant_name) {
+                    const filters = [['employee_name', '=', f.doc.applicant_name]];
+                    if (f.doc.company) filters.push(['company', '=', f.doc.company]);
+                    rows = await hdFetch('Employee', ['name'], { filters: filters, limit: 1 });
+                  }
+                  if (rows.length && hdTopForm() === f) {
+                    f.__existingEmployee = rows[0].name;
+                    hdRenderForm(true);
+                  }
+                } catch (e) { /* ignore lookup errors */ }
+              })();
+            }
+            if (existingEmp) {
+              a.push({
+                label: '👤 View Employee',
+                primary: true,
+                run: () => hdOpenForm('Employee', existingEmp)
+              });
+            } else {
+              a.push({
+                label: '👤 Create Employee',
+                primary: true,
+                run: () => {
+                  hdOpenForm('Employee', null, {
+                    defaults: {
+                      first_name: f.doc.applicant_name || '',
+                      employee_name: f.doc.applicant_name || '',
+                      company: f.doc.company || '',
+                      designation: f.doc.designation || '',
+                      personal_email: f.doc.applicant_email || '',
+                      job_applicant: f.doc.job_applicant || '',
+                      scheduled_confirmation_date: f.doc.offer_date || ''
+                    }
+                  });
+                }
+              });
+            }
           }
         }
         return a;
