@@ -171,6 +171,72 @@ class JobOffer(Document):
 
 	def on_change(self):
 		update_job_applicant(self.status, self.job_applicant)
+		if self.docstatus == 1 and self.status == "Accepted":
+			try:
+				self.auto_create_employee_from_offer()
+			except Exception:
+				frappe.log_error(frappe.get_traceback(), "Job Offer Auto Create Employee Failed")
+
+	def auto_create_employee_from_offer(self):
+		"""Auto-create Employee Master record (with auto-generated Employee Code) when Offer is Accepted."""
+		existing = None
+		if self.job_applicant:
+			existing = frappe.db.get_value("Employee", {"job_applicant": self.job_applicant}, "name")
+		if not existing and self.applicant_name:
+			filters = {"employee_name": self.applicant_name}
+			if self.company:
+				filters["company"] = self.company
+			existing = frappe.db.get_value("Employee", filters, "name")
+		if existing:
+			self.set_onload("employee", existing)
+			return existing
+
+		parts = (self.applicant_name or "").strip().split()
+		first_name = parts[0] if parts else (self.applicant_name or "Employee")
+		last_name = " ".join(parts[1:]) if len(parts) > 1 else ""
+
+		email = self.applicant_email
+		phone = None
+		if self.job_applicant:
+			ja = frappe.db.get_value("Job Applicant", self.job_applicant, ["email_id", "phone_number"], as_dict=True)
+			if ja:
+				email = email or ja.email_id
+				phone = ja.phone_number
+
+		meta = frappe.get_meta("Employee")
+		emp = frappe.new_doc("Employee")
+		emp.first_name = first_name
+		if last_name:
+			emp.last_name = last_name
+		emp.employee_name = self.applicant_name or first_name
+		emp.company = self.company
+		emp.designation = self.designation
+		emp.status = "Active"
+		emp.job_applicant = self.job_applicant
+		emp.scheduled_confirmation_date = self.offer_date
+		emp.date_of_joining = self.offer_date or frappe.utils.today()
+		if email:
+			emp.personal_email = email
+		if phone:
+			emp.cell_number = phone
+
+		for fld in ("department", "custom_client_name", "custom_site_location"):
+			if getattr(self, fld, None) and meta.has_field(fld):
+				setattr(emp, fld, getattr(self, fld))
+
+		if meta.get_field("gender") and meta.get_field("gender").reqd and not emp.gender:
+			gender = (
+				frappe.db.get_value("Gender", {"name": ["in", ["Prefer not to say", "Other"]]}, "name")
+				or frappe.db.get_value("Gender", {}, "name")
+			)
+			if gender:
+				emp.gender = gender
+		if meta.get_field("date_of_birth") and meta.get_field("date_of_birth").reqd and not emp.date_of_birth:
+			emp.date_of_birth = "1995-01-01"
+
+		emp.insert(ignore_permissions=True)
+		self.set_onload("employee", emp.name)
+		return emp.name
 
 	def get_job_offer(self, from_date, to_date):
 		"""Returns job offer created during a time period"""

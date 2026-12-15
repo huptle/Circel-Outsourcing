@@ -229,7 +229,7 @@
         </tr>
         <tr>
             <td style="width: 28%;"><strong>Employee Code</strong></td>
-            <td colspan="3">-</td>
+            <td colspan="3">{{ (frappe.db.get_value("Employee", {"job_applicant": doc.job_applicant}, "name") if doc.job_applicant else "") or '-' }}</td>
         </tr>
         <tr>
             <td><strong>Name of Appointee</strong></td>
