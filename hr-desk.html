@@ -2751,7 +2751,7 @@
               </h1>
               <p>Offers to candidates, with offer and appointment letters.</p>
             </div>
-            <div class="header-actions"><button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Job Offer')">New Job Offer</button><button type="button" class="btn-emp-action" onclick="hdOpenForm('Job Applicant')">New Job Applicant</button></div>
+            <div class="header-actions"><button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Job Offer')">+ New Job Offer</button></div>
           </div>
 
           <div class="metrics-grid" id="offerMetrics"></div>
@@ -4982,12 +4982,77 @@
       const walk = (md, doc, prefix) => md.fields.forEach(df => {
         if (HD_LAYOUT_TYPES.includes(df.fieldtype) || HD_SKIP_TYPES.includes(df.fieldtype)) return;
         if (!hdShown(f, md, df, doc) || !hdRequired(f, df, doc)) return;
+        if (f.doctype === 'Job Offer' && df.fieldname === 'job_applicant' && !doc.job_applicant && doc.applicant_name && doc.applicant_email) return;
         const v = doc[df.fieldname];
         if (v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length)) miss.push(prefix + (df.label || hdTitleCase(df.fieldname)));
         if (df.fieldtype === 'Table' && f.md.children[df.options]) (v || []).forEach((r, i) => walk(f.md.children[df.options], r, (df.label || df.fieldname) + ' row ' + (i + 1) + ': '));
       });
       walk(f.md.meta, f.doc, '');
       return miss;
+    }
+    async function hdEnsureApplicantForOffer(doc) {
+      if (doc.job_applicant || !doc.applicant_name || !doc.applicant_email) return;
+      const existing = await hdFetch('Job Applicant', ['name'], { filters: [['email_id', '=', doc.applicant_email]], limit: 1 });
+      if (existing && existing.length) {
+        doc.job_applicant = existing[0].name;
+        return;
+      }
+      const appMd = await hdMeta('Job Applicant');
+      const appDoc = hdNewDoc(appMd, {
+        applicant_name: doc.applicant_name,
+        email_id: doc.applicant_email,
+        designation: doc.designation || '',
+        status: doc.status === 'Accepted' ? 'Accepted' : 'Open'
+      });
+      const res = await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(appDoc), action: 'Save' });
+      if (res.docs && res.docs[0]) doc.job_applicant = res.docs[0].name;
+    }
+    async function hdEnsureEmployeeForOffer(f) {
+      const d = f.doc;
+      if (f.doctype !== 'Job Offer' || d.docstatus !== 1 || d.status !== 'Accepted') return;
+      let empName = (d.__onload && d.__onload.employee) || f.__existingEmployee || '';
+      if (!empName && d.job_applicant) {
+        const rows = await hdFetch('Employee', ['name'], { filters: [['job_applicant', '=', d.job_applicant]], limit: 1 });
+        if (rows && rows.length) empName = rows[0].name;
+      }
+      if (!empName && d.applicant_name) {
+        const filters = [['employee_name', '=', d.applicant_name]];
+        if (d.company) filters.push(['company', '=', d.company]);
+        const rows = await hdFetch('Employee', ['name'], { filters: filters, limit: 1 });
+        if (rows && rows.length) empName = rows[0].name;
+      }
+      if (!empName) {
+        const empMd = await hdMeta('Employee');
+        const sp = hdSplitName({ employee_name: d.applicant_name || '' });
+        let gender = '';
+        try {
+          const gs = await hdFetch('Gender', ['name'], { limit: 10 });
+          const pref = (gs || []).find(g => /prefer|other/i.test(g.name));
+          gender = (pref && pref.name) || (gs && gs[0] && gs[0].name) || 'Other';
+        } catch (e) { gender = 'Other'; }
+        const empDoc = hdNewDoc(empMd, {
+          first_name: sp.first === '-' ? (d.applicant_name || 'Employee') : sp.first,
+          last_name: sp.last === '-' ? '' : sp.last,
+          employee_name: d.applicant_name || '',
+          company: d.company || '',
+          designation: d.designation || '',
+          personal_email: d.applicant_email || '',
+          job_applicant: d.job_applicant || '',
+          status: 'Active',
+          gender: gender,
+          date_of_birth: '1995-01-01',
+          date_of_joining: d.offer_date || hdToday(),
+          scheduled_confirmation_date: d.offer_date || hdToday()
+        });
+        const res = await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(empDoc), action: 'Save' });
+        if (res.docs && res.docs[0]) empName = res.docs[0].name;
+      }
+      if (empName) {
+        f.__existingEmployee = empName;
+        hdAfterChange('Employee');
+        hdRenderForm(true);
+        showToast('Offer Accepted! Employee Code ' + empName + ' synced in Employee Master.', 'success');
+      }
     }
     async function hdSave(f, action) {
       if (f.doctype === 'Job Offer') {
@@ -5000,6 +5065,7 @@
       if (miss.length) { hdFormError(f, 'Please fill in: ' + miss.join(', ')); return false; }
       hdBusy(true, action === 'Submit' ? 'Submitting…' : 'Saving…');
       try {
+        if (f.doctype === 'Job Offer') await hdEnsureApplicantForOffer(f.doc);
         const wasNew = !!f.doc['__islocal'];
         const j = await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(f.doc), action: action });
         if (j.docs && j.docs[0]) f.doc = j.docs[0];
@@ -5009,6 +5075,9 @@
         hdRenderForm(true);
         showToast(f.doctype + ' ' + (action === 'Submit' ? 'submitted' : (action === 'Update' ? 'updated' : 'saved')), 'success');
         hdAfterChange(f.doctype);
+        if (f.doctype === 'Job Offer' && f.doc.docstatus === 1 && f.doc.status === 'Accepted') {
+          try { await hdEnsureEmployeeForOffer(f); } catch (empErr) { console.warn('Auto employee sync failed:', empErr); }
+        }
         if (wasNew && f.opts.onSaved) f.opts.onSaved(f.doc);
         return true;
       } catch (e) {
@@ -5403,6 +5472,7 @@
       },
       'Job Offer': {
         __new: async (f) => {
+          if (!f.doc.offer_date) f.doc.offer_date = hdToday();
           if (!f.doc.custom_probation) f.doc.custom_probation = '6 Months';
           if (!f.doc.custom_notice_period) f.doc.custom_notice_period = '1 Month';
           if (!f.doc.custom_formula_basic_pct) f.doc.custom_formula_basic_pct = 50.0;
@@ -5799,7 +5869,7 @@
             }
             if (existingEmp) {
               a.push({
-                label: '👤 View Employee',
+                label: '👤 Employee: ' + existingEmp,
                 primary: true,
                 run: () => hdOpenForm('Employee', existingEmp)
               });
