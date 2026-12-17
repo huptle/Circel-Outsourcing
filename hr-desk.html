@@ -1955,6 +1955,28 @@
     .hd-menu button:hover, .hd-menu button:focus { background: rgba(99, 102, 241, 0.15); outline: none; }
     .hd-menu-count { color: var(--text-muted); font-variant-numeric: tabular-nums; }
     .metric-icon-box.rose { background: rgba(244, 63, 94, 0.15); color: var(--accent-rose); }
+    /* Company Switcher, Payroll Cycle, Employee Engagement, Offer Preview */
+    .hd-comp-switcher { display: inline-flex; align-items: center; gap: 3px; padding: 3px; border-radius: 9px; border: 1px solid var(--border-color); background: var(--bg-surface); margin-right: 6px; }
+    .hd-comp-btn { border: 0; background: transparent; color: var(--text-muted); font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-radius: 6px; cursor: pointer; transition: all .15s; white-space: nowrap; }
+    .hd-comp-btn:hover { color: var(--text-primary); }
+    .hd-comp-btn.active { background: var(--accent-primary, #6366f1); color: #fff; box-shadow: 0 1px 4px rgba(99,102,241,.28); }
+    .hd-cycle-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 16px; }
+    @media (max-width: 1024px) { .hd-cycle-bar { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 600px) { .hd-cycle-bar { grid-template-columns: repeat(2, 1fr); } }
+    .hd-cycle-step { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; gap: 9px; cursor: pointer; transition: border-color .15s, transform .15s; }
+    .hd-cycle-step:hover { border-color: var(--accent-primary, #6366f1); transform: translateY(-1px); }
+    .hd-cycle-num { width: 24px; height: 24px; border-radius: 50%; background: rgba(99,102,241,.14); color: var(--accent-primary, #6366f1); font-size: 11.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .hd-cycle-lbl { font-size: 12px; font-weight: 600; color: var(--text-primary); line-height: 1.25; }
+    .hd-cycle-sub { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
+    .hd-eng-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 14px; }
+    .hd-eng-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; }
+    .hd-eng-card h3 { margin: 0 0 8px; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .hd-eng-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .hd-eng-item { padding: 9px 11px; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--border-color); font-size: 12.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .hd-preview-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.65); z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .hd-preview-box { background: #fff; color: #0f172a; width: min(920px, 96vw); height: min(88vh, 880px); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,.35); }
+    .hd-preview-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; gap: 10px; }
+    .hd-preview-frame { flex: 1; border: 0; width: 100%; background: #fff; }
   </style>
 </head>
 <body>
@@ -2130,6 +2152,27 @@
         </span>
         <span class="menu-text">Work Locations</span>
       </a>
+
+      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Master & Company Profile')">
+        <span class="menu-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+        </span>
+        <span class="menu-text">Master &amp; Company</span>
+      </a>
+
+      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Employee Engagement')">
+        <span class="menu-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </span>
+        <span class="menu-text">Employee Engagement</span>
+      </a>
     </nav>
 
     <!-- Sidebar User Footer -->
@@ -2189,7 +2232,12 @@
       </div>
 
       <div class="nav-actions">
-        <!-- FIX-10 #4: "Back to Desk" (old HR Setup workspace) removed; the classic desk stays one click away in the account menu -->
+        <!-- Company Switcher: Circle Outsourcing & GCS only -->
+        <div class="hd-comp-switcher" id="hdCompanySwitcher" role="group" aria-label="Filter by Company">
+          <button type="button" class="hd-comp-btn active" data-comp="ALL" onclick="hdSetActiveCompany('ALL', this)">All (Circle &amp; GCS)</button>
+          <button type="button" class="hd-comp-btn" data-comp="Circle Outsourcing" onclick="hdSetActiveCompany('Circle Outsourcing', this)">Circle</button>
+          <button type="button" class="hd-comp-btn" data-comp="Global Complete Solutions" onclick="hdSetActiveCompany('Global Complete Solutions', this)">GCS</button>
+        </div>
 
         <!-- Theme Toggle -->
         <button class="action-icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Switch Theme (Dark/Light)">
@@ -2225,13 +2273,13 @@
           <div class="header-row">
             <div class="title-area">
               <h1>
-                <span>Reports &amp; Masters</span>
+                <span>HR Setup &amp; Company Analytics</span>
                 <span class="live-status-pill">
                   <span class="pulse-dot"></span>
-                  <span>Active</span>
+                  <span id="setupCompanyLabel">Circle &amp; GCS</span>
                 </span>
               </h1>
-              <p>Configure company policies, employee databases, payroll mechanisms, attendance tracking, and generate real-time analytics.</p>
+              <p>Company-wise workforce analytics, headcount, pendency, hiring &amp; attrition trends, and quick HR configuration.</p>
             </div>
           </div>
 
@@ -2243,20 +2291,16 @@
         <div class="controls-bar">
           <div class="category-pills">
             <button class="pill-btn active" data-category="all" onclick="filterCategory('all', this)">
-              <span>All Categories</span>
-              <span class="card-badge-count" style="padding: 1px 5px;">10</span>
+              <span>Overview</span>
             </button>
             <button class="pill-btn" data-category="masters" onclick="filterCategory('masters', this)">
-              <span>Masters &amp; Setup</span>
+              <span>Setup</span>
             </button>
             <button class="pill-btn" data-category="operations" onclick="filterCategory('operations', this)">
-              <span>Operations &amp; Leaves</span>
+              <span>Operations</span>
             </button>
             <button class="pill-btn" data-category="reports" onclick="filterCategory('reports', this)">
-              <span>Reports &amp; Analytics</span>
-            </button>
-            <button class="pill-btn" data-category="custom" onclick="filterCategory('custom', this)">
-              <span>Custom</span>
+              <span>Reports</span>
             </button>
           </div>
 
@@ -2611,6 +2655,16 @@
             <div class="header-actions"><!-- FIX-7 #5: opens the form inside HR Desk (was: classic desk in a new tab) --><button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Payroll Entry')">New Payroll Entry</button></div>
           </div>
 
+          <!-- 6-Step Payroll Cycle -->
+          <div class="hd-cycle-bar">
+            <div class="hd-cycle-step" onclick="navigateSidebar(null, 'Salary Structure Assignment')"><div class="hd-cycle-num">1</div><div><div class="hd-cycle-lbl">Set Pay Policy</div><div class="hd-cycle-sub">Rules &amp; Attendance</div></div></div>
+            <div class="hd-cycle-step" onclick="hdOpenRecords('Salary Component')"><div class="hd-cycle-num">2</div><div><div class="hd-cycle-lbl">Pay Components</div><div class="hd-cycle-sub">Basic, HRA, PF, ESI</div></div></div>
+            <div class="hd-cycle-step" onclick="navigateSidebar(null, 'Attendance')"><div class="hd-cycle-num">3</div><div><div class="hd-cycle-lbl">Payroll Inputs</div><div class="hd-cycle-sub">LOP, Bonus &amp; Days</div></div></div>
+            <div class="hd-cycle-step" onclick="hdOpenForm('Payroll Entry')"><div class="hd-cycle-num">4</div><div><div class="hd-cycle-lbl">Gross &amp; Net Calc</div><div class="hd-cycle-sub">Run Payroll Entry</div></div></div>
+            <div class="hd-cycle-step" onclick="navigateSidebar(null, 'Salary Slips')"><div class="hd-cycle-num">5</div><div><div class="hd-cycle-lbl">Distribute Slips</div><div class="hd-cycle-sub">Payslips PDF</div></div></div>
+            <div class="hd-cycle-step" onclick="hdOpenReport('Payroll Register')"><div class="hd-cycle-num">6</div><div><div class="hd-cycle-lbl">Deposit &amp; Dues</div><div class="hd-cycle-sub">TDS, PF &amp; ESI</div></div></div>
+          </div>
+
           <!-- FIX-2b #7: real payroll entries from Frappe (was: a fake progress bar and invented payout figures) -->
           <div class="metrics-grid" id="payrollMetrics"></div>
           <div class="table-container">
@@ -2946,6 +3000,68 @@
 
           <!-- FIX-2a #7: real branches from Frappe with live staff counts (was: invented offices with fake geofences) -->
           <div class="employee-grid" id="branchCards"><div class="hd-state">Loading branches…</div></div>
+        </section>
+      </div>
+
+      <!-- VIEW 11: MASTER & COMPANY PROFILE (ADMIN) -->
+      <div class="workspace-view" id="view-master-admin">
+        <section class="page-header">
+          <div class="header-row">
+            <div class="title-area">
+              <h1>
+                <span>Master &amp; Company Profile</span>
+                <span class="live-status-pill"><span class="pulse-dot"></span><span>Admin Masters</span></span>
+              </h1>
+              <p>Centralized admin master configuration for Circle Outsourcing &amp; GCS. Updates here propagate across the entire HRMS.</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn-emp-action primary" onclick="navigateSidebar(null, 'Company')">Company Profile</button>
+              <button type="button" class="btn-emp-action" onclick="hdRefreshView()">Refresh</button>
+            </div>
+          </div>
+          <div class="metrics-grid" id="masterAdminMetrics"></div>
+          <div class="hd-eng-grid" id="masterAdminGrid">
+            <div class="hd-eng-card">
+              <h3>Organization Masters</h3>
+              <ul class="hd-eng-list">
+                <li class="hd-eng-item"><span>Companies (Circle Outsourcing &amp; GCS)</span><button type="button" class="hd-mini" onclick="navigateSidebar(null, 'Company')">Manage</button></li>
+                <li class="hd-eng-item"><span>Departments (Company-wise)</span><button type="button" class="hd-mini" onclick="navigateSidebar(null, 'Departments')">Manage</button></li>
+                <li class="hd-eng-item"><span>Designations</span><button type="button" class="hd-mini" onclick="navigateSidebar(null, 'Designations')">Manage</button></li>
+                <li class="hd-eng-item"><span>Work Locations / Branches</span><button type="button" class="hd-mini" onclick="navigateSidebar(null, 'Work Locations')">Manage</button></li>
+              </ul>
+            </div>
+            <div class="hd-eng-card">
+              <h3>Policy, Leave &amp; Payroll Masters</h3>
+              <ul class="hd-eng-list">
+                <li class="hd-eng-item"><span>Holiday Lists</span><button type="button" class="hd-mini" onclick="hdOpenRecords('Holiday List')">Manage</button></li>
+                <li class="hd-eng-item"><span>Leave Types &amp; Policies</span><button type="button" class="hd-mini" onclick="hdOpenRecords('Leave Type')">Manage</button></li>
+                <li class="hd-eng-item"><span>Salary Components</span><button type="button" class="hd-mini" onclick="hdOpenRecords('Salary Component')">Manage</button></li>
+                <li class="hd-eng-item"><span>Salary Structures</span><button type="button" class="hd-mini" onclick="hdOpenRecords('Salary Structure')">Manage</button></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW 12: EMPLOYEE ENGAGEMENT (SELF-SERVICE) -->
+      <div class="workspace-view" id="view-engagement">
+        <section class="page-header">
+          <div class="header-row">
+            <div class="title-area">
+              <h1>
+                <span>Employee Engagement &amp; Self-Service</span>
+                <span class="live-status-pill"><span class="pulse-dot"></span><span id="engPill">Portal</span></span>
+              </h1>
+              <p>Employee access for personal details, announcements, holiday list, leave, resignation, grievances, salary slips &amp; increment letters.</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Leave Application')">Apply Leave</button>
+              <button type="button" class="btn-emp-action" onclick="hdOpenForm('Employee Separation')">Submit Resignation</button>
+              <button type="button" class="btn-emp-action" onclick="hdOpenForm('Employee Grievance')">Raise Grievance</button>
+            </div>
+          </div>
+          <div class="metrics-grid" id="engMetrics"></div>
+          <div class="hd-eng-grid" id="engGrid"><div class="hd-state">Loading employee self-service data…</div></div>
         </section>
       </div>
 
@@ -3398,7 +3514,10 @@
       'Job Offers': 'view-job-offers',
       'Reports': 'view-reports',
       'Report': 'view-report',
-      'Mark Attendance': 'view-mark-attendance'
+      'Mark Attendance': 'view-mark-attendance',
+      'Master & Company Profile': 'view-master-admin',
+      'Master & Company': 'view-master-admin',
+      'Employee Engagement': 'view-engagement'
     };
 
     function navigateSidebar(event, title) {
@@ -3675,10 +3794,32 @@
         el.appendChild(b);
       });
     }
+    // ---- Global Company Filter (Circle Outsourcing & GCS only; hides any 3rd demo company) ----
+    let HD_ACTIVE_COMPANY = 'ALL';
+    function hdIsAllowedCompany(name) {
+      if (!name) return true;
+      return /circle|gcs|global\s*complete/i.test(String(name));
+    }
+    function hdMatchCompany(comp) {
+      if (!comp) return HD_ACTIVE_COMPANY === 'ALL';
+      if (HD_ACTIVE_COMPANY !== 'ALL') return comp === HD_ACTIVE_COMPANY;
+      return hdIsAllowedCompany(comp);
+    }
+    function hdSetActiveCompany(comp, btn) {
+      HD_ACTIVE_COMPANY = comp || 'ALL';
+      document.querySelectorAll('#hdCompanySwitcher .hd-comp-btn').forEach(b => b.classList.toggle('active', b === btn || b.dataset.comp === HD_ACTIVE_COMPANY));
+      const lbl = document.getElementById('setupCompanyLabel');
+      if (lbl) lbl.textContent = HD_ACTIVE_COMPANY === 'ALL' ? 'Circle & GCS' : HD_ACTIVE_COMPANY;
+      Object.keys(hdLoaded).forEach(k => delete hdLoaded[k]);
+      hdRefreshView();
+    }
+
     async function hdLoadCompanies() {
       const box = document.getElementById('companyCards');
       try {
-        const [companies, emps] = await Promise.all([hdFetchList('Company', ['*']), hdActiveEmployees()]);
+        const [allCompanies, allEmps] = await Promise.all([hdFetchList('Company', ['*']), hdActiveEmployees()]);
+        const companies = (allCompanies || []).filter(c => hdMatchCompany(c.name));
+        const emps = (allEmps || []).filter(e => hdMatchCompany(e.company));
         hdSetText('companyPill', companies.length + (companies.length === 1 ? ' Company' : ' Companies'));
         if (!companies.length) { hdState(box, 'No companies found.'); return; }
         box.innerHTML = companies.map((c, i) => hdCard(i, c.company_name || c.name, c.country || '', [
@@ -4015,12 +4156,13 @@
       const body = document.getElementById(cfg.prefix + 'Rows');
       const keep = HD_VIEW[cfg.prefix] && HD_VIEW[cfg.prefix].filter;   // FIX-2f: filter survives a refresh
       try {
-        const [rows, total] = await Promise.all([
+        const [rawRows, total] = await Promise.all([
           hdFetch(cfg.doctype, cfg.fields || ['*'], { filters: cfg.filters, order_by: cfg.order_by, limit: cfg.limit }),
           hdGetCount(cfg.doctype, cfg.filters)
         ]);
+        const rows = (rawRows || []).filter(r => !r.company || hdMatchCompany(r.company));
         hdRenderList(cfg, rows);
-        hdSetText(cfg.prefix + 'Pill', cfg.pill ? cfg.pill(rows, total) : hdPlural(total === null ? rows.length : total, 'record'));
+        hdSetText(cfg.prefix + 'Pill', cfg.pill ? cfg.pill(rows, HD_ACTIVE_COMPANY === 'ALL' ? rows.length : rows.length) : hdPlural(rows.length, 'record'));
         const shown = rows.length;
         hdSetText(cfg.prefix + 'Note', total !== null && total > shown ? 'Showing latest ' + shown + ' of ' + total + ' records' : hdPlural(shown, 'record'));
         // FIX-2e #7: apply a filter requested by another screen (e.g. an HR Setup tile)
@@ -4036,7 +4178,7 @@
     const HD_LISTS = {
       employee: {
         prefix: 'employee', doctype: 'Employee', limit: 0, order_by: 'employee_name asc',
-        fields: ['name', 'first_name', 'last_name', 'employee_name', 'department', 'designation', 'branch', 'status', 'company', 'date_of_joining', 'relieving_date'],
+        fields: ['name', 'first_name', 'last_name', 'employee_name', 'gender', 'department', 'designation', 'branch', 'status', 'company', 'date_of_joining', 'relieving_date'],
         pill: (rows) => rows.filter(r => r.status === 'Active').length + ' Active · ' + rows.length + ' Total',
         metrics: (rows) => [
           ['emerald', rows.filter(r => r.status === 'Active').length, 'Active', 'users', r => r.status === 'Active'],
@@ -4240,27 +4382,35 @@
     async function hdLoadSetupCounts() {
       const box = document.getElementById('setupMetrics');
       if (!box) return;
-      const [emps, comps, leaves, slips] = await Promise.all([
-        hdGetCount('Employee', [['status', '=', 'Active']]),
-        hdGetCount('Company'),
-        hdGetCount('Leave Application', [['status', '=', 'Open'], ['docstatus', '!=', 2]]),
-        hdGetCount('Salary Slip', [['docstatus', '=', 0]])
+      const [allEmps, allComps, allLeaves, allOffers, allSeps] = await Promise.all([
+        hdFetch('Employee', ['name', 'status', 'company', 'department', 'designation', 'gender', 'date_of_joining', 'relieving_date'], { limit: 0 }),
+        hdFetchList('Company', ['name']),
+        hdFetch('Leave Application', ['name', 'company', 'status'], { filters: [['status', '=', 'Open'], ['docstatus', '!=', 2]], limit: 500 }),
+        hdFetch('Job Offer', ['name', 'company', 'status', 'docstatus'], { filters: [['docstatus', '!=', 2]], limit: 500 }),
+        hdFetch('Employee Separation', ['name', 'company', 'boarding_status'], { filters: [['docstatus', '!=', 2]], limit: 200 }).catch(() => [])
       ]);
-      const v = (x) => (x === null || x === undefined ? '-' : x);
-      box.innerHTML = hdMetric('emerald', v(emps), 'Active Employees', 'users') +
-        hdMetric('indigo', v(comps), 'Companies', 'building') +
-        hdMetric('amber', v(leaves), 'Pending Leave Requests', 'users') +
-        hdMetric('blue', v(slips), 'Draft Salary Slips', 'currency');
-      // FIX-2e #7: each tile opens its screen, already filtered (was: display only)
+      const emps = (allEmps || []).filter(e => hdMatchCompany(e.company));
+      const activeEmps = emps.filter(e => e.status === 'Active');
+      const comps = (allComps || []).filter(c => hdMatchCompany(c.name));
+      const leaves = (allLeaves || []).filter(l => hdMatchCompany(l.company));
+      const pendingJoin = (allOffers || []).filter(o => hdMatchCompany(o.company) && o.docstatus === 1 && o.status !== 'Joined' && o.status !== 'Rejected' && o.status !== 'Cancelled');
+      const pendingResign = (allSeps || []).filter(s => hdMatchCompany(s.company) && s.boarding_status !== 'Completed');
+      box.innerHTML =
+        hdMetric('emerald', activeEmps.length, 'Active Employees', 'users') +
+        hdMetric('indigo', comps.length, 'Companies (Circle & GCS)', 'building') +
+        hdMetric('amber', leaves.length, 'Pending Leave Approvals', 'users') +
+        hdMetric('blue', pendingJoin.length, 'Pending Joinings', 'users') +
+        hdMetric('purple', pendingResign.length, 'Pending Resignations', 'users');
       const go = [
         () => hdShowFiltered('Employee Master', 'employee', { card: 'Active', label: 'Active', test: r => r.status === 'Active' }),
         () => navigateSidebar(null, 'Company'),
         () => hdShowFiltered('Leave Applications', 'leave', { card: 'Pending', label: 'Pending', test: r => r.status === 'Open' }),
-        () => hdShowFiltered('Salary Slips', 'slip', { label: 'Draft (all periods)', test: r => r.docstatus === 0 })
+        () => navigateSidebar(null, 'Job Offers'),
+        () => hdOpenRecords('Employee Separation')
       ];
-      const tips = ['Open Employee Master: active employees', 'Open Company', 'Open Leave Applications: pending', 'Open Salary Slips: draft'];
+      const tips = ['Open Employee Master', 'Open Company Profile', 'Open Pending Leaves', 'Open Job Offers', 'Open Resignations / Exits'];
       box.querySelectorAll('.metric-card').forEach((c, i) => hdClickable(c, go[i], tips[i]));
-      hdLoadSetupCharts();
+      hdLoadSetupCharts(emps, activeEmps, leaves, pendingJoin, pendingResign);
     }
 
     // ---- SVG Data Visualization Engine ----
@@ -4338,21 +4488,27 @@
       if (insertBefore) anchorEl.parentNode.insertBefore(wrap, anchorEl);
       else anchorEl.insertAdjacentElement('afterend', wrap);
     }
-    async function hdLoadSetupCharts() {
+    async function hdLoadSetupCharts(emps, activeEmps, leaves, pendingJoin, pendingResign) {
       const box = document.getElementById('setupMetrics');
       if (!box) return;
       try {
-        const [emps, offers] = await Promise.all([
-          hdActiveEmployees(),
-          hdFetch('Job Offer', ['name', 'status', 'company'], { filters: [['docstatus', '!=', 2]], limit: 500 })
-        ]);
-        const byComp = hdGroupCount(emps || [], e => e.company || 'Unassigned');
-        const byDept = hdGroupCount(emps || [], e => e.department || 'Unassigned').sort((a, b) => b.value - a.value).slice(0, 6);
-        const byOffer = hdGroupCount(offers || [], o => o.status || 'Draft');
+        if (!emps) emps = (await hdFetch('Employee', ['name', 'status', 'company', 'department', 'designation', 'gender', 'date_of_joining', 'relieving_date'], { limit: 0 })).filter(e => hdMatchCompany(e.company));
+        if (!activeEmps) activeEmps = emps.filter(e => e.status === 'Active');
+        const byComp = hdGroupCount(activeEmps, e => e.company || 'Unassigned');
+        const byGender = hdGroupCount(activeEmps, e => e.gender || 'Unspecified');
+        const byDesig = hdGroupCount(activeEmps, e => e.designation || 'Unassigned').sort((a, b) => b.value - a.value).slice(0, 6);
+        const byJoinYr = hdGroupCount(emps.filter(e => e.date_of_joining), e => String(e.date_of_joining).slice(0, 4)).sort((a, b) => a.label.localeCompare(b.label)).slice(-6);
+        const pendency = [
+          { label: 'Leave Approvals', value: (leaves || []).length, color: '#f59e0b' },
+          { label: 'Resignations', value: (pendingResign || []).length, color: '#f43f5e' },
+          { label: 'Pending Joinings', value: (pendingJoin || []).length, color: '#6366f1' }
+        ];
         hdMountCharts(box, [
-          hdDonutChart('Workforce by Company', 'Active employees', byComp),
-          hdBarChart('Top Departments', 'Active headcount', byDept),
-          hdBarChart('Recruitment Pipeline', 'Job offers by stage', byOffer)
+          hdDonutChart('Workforce by Company', 'Circle vs GCS', byComp),
+          hdDonutChart('Gender Distribution', 'Male / Female / Other', byGender),
+          hdBarChart('Top Designations', 'Active headcount', byDesig),
+          hdTrendChart('Joining Trend', 'Year-wise', byJoinYr, false, '#10b981'),
+          hdBarChart('Pendency Overview', 'Approvals & Joinings', pendency)
         ].join(''));
       } catch (e) { /* keep setup clean if fetch fails */ }
     }
@@ -4365,10 +4521,19 @@
       if (p === 'employee') {
         const active = rows.filter(r => r.status === 'Active');
         const byYear = hdGroupCount(rows.filter(r => r.date_of_joining), r => String(r.date_of_joining).slice(0, 4)).sort((a, b) => a.label.localeCompare(b.label)).slice(-6);
+        const byGender = hdGroupCount(active, r => r.gender || 'Unspecified');
+        const byDesig = hdGroupCount(active, r => r.designation || 'Unassigned').sort((a, b) => b.value - a.value).slice(0, 6);
+        const attrition = [
+          { label: 'Active', value: active.length, color: '#10b981' },
+          { label: 'Left / Exited', value: rows.filter(r => r.status === 'Left').length, color: '#f43f5e' }
+        ];
         html = [
           hdDonutChart('Headcount by Company', active.length + ' active', hdGroupCount(active, r => r.company || 'Unassigned')),
+          hdDonutChart('Gender Mix', 'Male / Female / Other', byGender),
+          hdBarChart('Top Designations', 'Active staff', byDesig),
           hdBarChart('Top Departments', 'Active staff', hdGroupCount(active, r => r.department || 'Unassigned').sort((a, b) => b.value - a.value).slice(0, 6)),
-          hdTrendChart('Hiring Trend by Year', 'Date of Joining', byYear, false, '#10b981')
+          hdTrendChart('Hiring Trend by Year', 'Date of Joining', byYear, false, '#10b981'),
+          hdDonutChart('Attrition Overview', rows.length + ' total', attrition)
         ].join('');
       } else if (p === 'ssa') {
         const brackets = [
@@ -5009,7 +5174,7 @@
     }
     async function hdEnsureEmployeeForOffer(f) {
       const d = f.doc;
-      if (f.doctype !== 'Job Offer' || d.docstatus !== 1 || d.status !== 'Accepted') return;
+      if (f.doctype !== 'Job Offer' || d.docstatus !== 1 || !['Accepted', 'Joined'].includes(d.status)) return;
       let empName = (d.__onload && d.__onload.employee) || f.__existingEmployee || '';
       if (!empName && d.job_applicant) {
         const rows = await hdFetch('Employee', ['name'], { filters: [['job_applicant', '=', d.job_applicant]], limit: 1 });
@@ -5075,7 +5240,7 @@
         hdRenderForm(true);
         showToast(f.doctype + ' ' + (action === 'Submit' ? 'submitted' : (action === 'Update' ? 'updated' : 'saved')), 'success');
         hdAfterChange(f.doctype);
-        if (f.doctype === 'Job Offer' && f.doc.docstatus === 1 && f.doc.status === 'Accepted') {
+        if (f.doctype === 'Job Offer' && f.doc.docstatus === 1 && ['Accepted', 'Joined'].includes(f.doc.status)) {
           try { await hdEnsureEmployeeForOffer(f); } catch (empErr) { console.warn('Auto employee sync failed:', empErr); }
         }
         if (wasNew && f.opts.onSaved) f.opts.onSaved(f.doc);
@@ -5818,6 +5983,85 @@
       f.doc.status = status;
       if (!(await hdSave(f, 'Submit'))) { f.doc.status = before; hdRenderForm(true); }
     }
+    // ---- Job Offer Preview, Email (HR in CC), Document Upload & Post-Offer Status ----
+    function hdPreviewOfferLetter(doc) {
+      const ov = document.createElement('div');
+      ov.className = 'hd-preview-overlay';
+      const url = '/printview?doctype=Job%20Offer&name=' + encodeURIComponent(doc.name) + '&format=Exact%20Corporate%20Offer%20Letter&no_letterhead=0';
+      ov.innerHTML =
+        '<div class="hd-preview-box">' +
+          '<div class="hd-preview-head">' +
+            '<strong>Offer Letter Preview — ' + hdEsc(doc.applicant_name || doc.name) + '</strong>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button type="button" class="hd-mini" id="hdPvPdf">Download PDF</button>' +
+              '<button type="button" class="hd-mini" id="hdPvMail" style="background:#6366f1;color:#fff;border-color:#6366f1;">Send Email (HR in CC)</button>' +
+              '<button type="button" class="hd-mini" id="hdPvClose">Close</button>' +
+            '</div>' +
+          '</div>' +
+          '<iframe class="hd-preview-frame" src="' + url + '"></iframe>' +
+        '</div>';
+      ov.querySelector('#hdPvClose').onclick = () => ov.remove();
+      ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+      ov.querySelector('#hdPvPdf').onclick = () => window.open('/api/method/frappe.utils.print_format.download_pdf?doctype=Job%20Offer&name=' + encodeURIComponent(doc.name) + '&format=Exact%20Corporate%20Offer%20Letter&no_letterhead=0', '_blank');
+      ov.querySelector('#hdPvMail').onclick = () => { ov.remove(); hdEmailOfferLetter(doc); };
+      document.body.appendChild(ov);
+    }
+    async function hdEmailOfferLetter(doc) {
+      const to = prompt('Candidate Email Address:', doc.applicant_email || '');
+      if (!to) return;
+      const cc = prompt('HR CC Email (keep HR in loop):', (window.hrDesk && window.hrDesk.user) || '');
+      const subject = 'Offer Letter - ' + (doc.designation || 'Position') + ' at ' + (doc.company || '');
+      hdBusy(true, 'Sending Offer Letter…');
+      try {
+        await hdApi('frappe.core.doctype.communication.email.make', {
+          recipients: to,
+          cc: cc || '',
+          subject: subject,
+          content: '<p>Dear ' + hdEsc(doc.applicant_name || 'Candidate') + ',</p><p>Please find attached your Offer Letter from <strong>' + hdEsc(doc.company || '') + '</strong>.</p><p>Regards,<br>HR Team</p>',
+          doctype: 'Job Offer',
+          name: doc.name,
+          send_email: 1,
+          print_format: 'Exact Corporate Offer Letter',
+          print_html: ''
+        });
+        showToast('Offer Letter emailed to ' + to + (cc ? ' (CC: ' + cc + ')' : ''), 'success');
+      } catch (e) { showToast('Email failed: ' + e.message, 'error'); }
+      finally { hdBusy(false); }
+    }
+    function hdUploadOfferDoc(f) {
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.multiple = true;
+      inp.onchange = async () => {
+        if (!inp.files || !inp.files.length) return;
+        hdBusy(true, 'Uploading document(s)…');
+        try {
+          for (const file of inp.files) {
+            const fd = new FormData();
+            fd.append('file', file);
+            fd.append('doctype', f.doctype);
+            fd.append('docname', f.doc.name);
+            fd.append('is_private', '1');
+            const r = await fetch('/api/method/upload_file', {
+              method: 'POST', credentials: 'include',
+              headers: { 'X-Frappe-CSRF-Token': window.csrf_token },
+              body: fd
+            });
+            if (!r.ok) throw new Error('Upload failed for ' + file.name);
+          }
+          showToast(inp.files.length + ' document(s) uploaded to ' + f.doc.name, 'success');
+        } catch (e) { showToast(e.message, 'error'); }
+        finally { hdBusy(false); }
+      };
+      inp.click();
+    }
+    async function hdSetOfferStatus(f, newStatus) {
+      if (!(await hdConfirm('Update Offer Status?', 'Mark ' + (f.doc.applicant_name || f.doc.name) + ' as ' + newStatus + '?', 'Mark ' + newStatus))) return;
+      const before = f.doc.status;
+      f.doc.status = newStatus;
+      if (!(await hdSave(f, 'Update'))) { f.doc.status = before; hdRenderForm(true); }
+    }
+
     // ---- doctype buttons inside the form ----
     const HD_ACTIONS = {
       'Job Offer': f => {
@@ -5834,6 +6078,14 @@
         });
         if (!f.doc['__islocal']) {
           a.push({
+            label: '👁️ Preview Letter',
+            run: () => hdPreviewOfferLetter(f.doc)
+          });
+          a.push({
+            label: '✉️ Send Email (HR CC)',
+            run: () => hdEmailOfferLetter(f.doc)
+          });
+          a.push({
             label: '📄 Offer Letter (PDF)',
             run: () => {
               window.open('/api/method/frappe.utils.print_format.download_pdf?doctype=Job%20Offer&name=' + encodeURIComponent(f.doc.name) + '&format=Exact%20Corporate%20Offer%20Letter&no_letterhead=0', '_blank');
@@ -5845,7 +6097,18 @@
               window.open('/api/method/frappe.utils.print_format.download_pdf?doctype=Job%20Offer&name=' + encodeURIComponent(f.doc.name) + '&format=Exact%20Corporate%20Appointment%20Letter&no_letterhead=0', '_blank');
             }
           });
+          a.push({
+            label: '📎 Upload Documents',
+            run: () => hdUploadOfferDoc(f)
+          });
+          if (f.doc.docstatus === 1 && !['Accepted', 'Joined', 'Rejected'].includes(f.doc.status)) {
+            a.push({ label: '✅ Mark Accepted', primary: true, run: () => hdSetOfferStatus(f, 'Accepted') });
+            a.push({ label: '❌ Mark Rejected', danger: true, run: () => hdSetOfferStatus(f, 'Rejected') });
+          }
           if (f.doc.docstatus === 1 && f.doc.status === 'Accepted') {
+            a.push({ label: '🎉 Mark Joined', primary: false, run: () => hdSetOfferStatus(f, 'Joined') });
+          }
+          if (f.doc.docstatus === 1 && ['Accepted', 'Joined'].includes(f.doc.status)) {
             const existingEmp = (f.doc.__onload && f.doc.__onload.employee) || f.__existingEmployee || '';
             if (!existingEmp && !f.__checkedEmp) {
               f.__checkedEmp = true;
@@ -6195,9 +6458,10 @@
 
     function hdLoadReportsIndex() {
       const box = document.getElementById('reportCards');
-      const groups = {};
-      Object.keys(HD_REPORTS).forEach(n => { (groups[HD_REPORTS[n].group] = groups[HD_REPORTS[n].group] || []).push(n); });
-      box.innerHTML = Object.keys(groups).map(g => '<div class="hd-report-group"><h3 class="hd-sec-title">' + hdEsc(g) + '</h3><div class="hd-report-list">' +
+      const keySet = new Set(['Monthly Attendance Sheet', 'Salary Register', 'Payroll Register', 'Employee Leave Balance', 'Employee Birthday', 'Recruitment Analytics']);
+      const groups = { 'Key Reports': [], 'Other Reports': [] };
+      Object.keys(HD_REPORTS).forEach(n => { (keySet.has(n) ? groups['Key Reports'] : groups['Other Reports']).push(n); });
+      box.innerHTML = Object.keys(groups).filter(g => groups[g].length).map(g => '<div class="hd-report-group"><h3 class="hd-sec-title">' + hdEsc(g) + '</h3><div class="hd-report-list">' +
         groups[g].map(n => '<button type="button" class="hd-report-card" data-report="' + hdEsc(n) + '"><strong>' + hdEsc(n) + '</strong><span class="hd-sub">' + hdEsc(HD_REPORTS[n].sub) + '</span></button>').join('') + '</div></div>').join('');
       box.querySelectorAll('[data-report]').forEach(b => b.addEventListener('click', () => hdOpenReport(b.dataset.report)));
     }
@@ -6358,6 +6622,64 @@
       if (dt) hdOpenImport(dt);
     }
 
+    async function hdLoadMasterAdmin() {
+      const box = document.getElementById('masterAdminMetrics');
+      if (!box) return;
+      try {
+        const [comps, depts, desigs, branches] = await Promise.all([
+          hdFetchList('Company', ['name']),
+          hdGetCount('Department'),
+          hdGetCount('Designation'),
+          hdGetCount('Branch')
+        ]);
+        const allowedComps = (comps || []).filter(c => hdIsAllowedCompany(c.name)).length;
+        box.innerHTML =
+          hdMetric('indigo', allowedComps, 'Companies (Circle & GCS)', 'building') +
+          hdMetric('blue', depts ?? '-', 'Departments', 'building') +
+          hdMetric('emerald', desigs ?? '-', 'Designations', 'users') +
+          hdMetric('purple', branches ?? '-', 'Work Locations', 'pin');
+      } catch (e) {}
+    }
+    async function hdLoadEngagement() {
+      const grid = document.getElementById('engGrid');
+      const metrics = document.getElementById('engMetrics');
+      if (!grid) return;
+      try {
+        const userEmail = window.hrDesk && window.hrDesk.user;
+        const [emps, slips, holidays, leaves, notes, ssas] = await Promise.all([
+          hdFetch('Employee', ['name', 'employee_name', 'designation', 'company', 'department', 'date_of_joining', 'user_id', 'personal_email'], { limit: 100 }),
+          hdFetch('Salary Slip', ['name', 'employee_name', 'start_date', 'end_date', 'net_pay', 'docstatus'], { filters: [['docstatus', '=', 1]], order_by: 'start_date desc', limit: 6 }),
+          hdFetch('Holiday List', ['name', 'holiday_list_name', 'from_date', 'to_date'], { limit: 5 }).catch(() => []),
+          hdFetch('Leave Application', ['name', 'employee_name', 'leave_type', 'from_date', 'status'], { order_by: 'creation desc', limit: 5 }),
+          hdFetch('Note', ['name', 'title', 'public'], { order_by: 'modified desc', limit: 5 }).catch(() => []),
+          hdFetch('Salary Structure Assignment', ['name', 'employee_name', 'from_date', 'base'], { filters: [['docstatus', '=', 1]], order_by: 'from_date desc', limit: 5 })
+        ]);
+        const myEmp = (emps || []).find(e => e.user_id === userEmail || e.personal_email === userEmail) || (emps || [])[0];
+        if (metrics) {
+          metrics.innerHTML =
+            hdMetric('indigo', myEmp ? myEmp.name : '-', 'My Employee Code', 'users') +
+            hdMetric('emerald', (slips || []).length, 'Recent Salary Slips', 'currency') +
+            hdMetric('amber', (leaves || []).length, 'Leave Requests', 'users') +
+            hdMetric('blue', (holidays || []).length, 'Holiday Lists', 'building');
+        }
+        grid.innerHTML =
+          '<div class="hd-eng-card"><h3>Employee Profile ' + (myEmp ? '<button type="button" class="hd-mini" onclick="hdOpenForm(\'Employee\', \'' + hdEsc(myEmp.name) + '\')">Open</button>' : '') + '</h3>' +
+            (myEmp ? '<ul class="hd-eng-list"><li class="hd-eng-item"><span>Name</span><strong>' + hdEsc(myEmp.employee_name) + '</strong></li><li class="hd-eng-item"><span>Code</span><strong>' + hdEsc(myEmp.name) + '</strong></li><li class="hd-eng-item"><span>Company</span><span>' + hdEsc(myEmp.company || '-') + '</span></li><li class="hd-eng-item"><span>Designation</span><span>' + hdEsc(myEmp.designation || '-') + '</span></li></ul>' : '<div class="hd-sub">No linked employee profile found.</div>') +
+          '</div>' +
+          '<div class="hd-eng-card"><h3>Announcements &amp; Holiday List <button type="button" class="hd-mini" onclick="hdOpenRecords(\'Holiday List\')">Holidays</button></h3><ul class="hd-eng-list">' +
+            ((notes || []).length ? notes.map(n => '<li class="hd-eng-item"><span>📢 ' + hdEsc(n.title || n.name) + '</span></li>').join('') : '<li class="hd-eng-item"><span>No announcements yet</span></li>') +
+            (holidays || []).map(h => '<li class="hd-eng-item"><span>📅 ' + hdEsc(h.holiday_list_name || h.name) + '</span><span class="hd-sub">' + hdDate(h.from_date) + '</span></li>').join('') +
+          '</ul></div>' +
+          '<div class="hd-eng-card"><h3>Leave, Resignation &amp; Grievances</h3><ul class="hd-eng-list">' +
+            (leaves || []).map(l => '<li class="hd-eng-item"><span>' + hdEsc(l.employee_name) + ' · ' + hdEsc(l.leave_type) + '</span>' + hdBadge(l.status) + '</li>').join('') +
+          '</ul></div>' +
+          '<div class="hd-eng-card"><h3>Salary Slips &amp; Increment Letters</h3><ul class="hd-eng-list">' +
+            (slips || []).slice(0, 4).map(s => '<li class="hd-eng-item"><span>' + hdEsc(s.employee_name) + ' (' + hdDate(s.start_date) + ')</span>' + hdPdfBtn('Salary Slip', s.name, 'Salary Slip Standard', 'PDF') + '</li>').join('') +
+            (ssas || []).slice(0, 2).map(a => '<li class="hd-eng-item"><span>Increment: ' + hdEsc(a.employee_name) + '</span>' + hdPdfBtn('Salary Structure Assignment', a.name, 'Corporate Salary Increment Letter', 'Increment') + '</li>').join('') +
+          '</ul></div>';
+      } catch (e) { hdState(grid, e.message, true); }
+    }
+
     function hdLoadView(viewId) {
       const loaders = {
         'view-company': hdLoadCompanies,
@@ -6365,6 +6687,8 @@
         'view-designations': hdLoadDesignations,
         'view-work-locations': hdLoadBranches,
         'view-hr-setup': hdLoadSetupCounts,
+        'view-master-admin': hdLoadMasterAdmin,
+        'view-engagement': hdLoadEngagement,
         'view-employee-master': () => hdLoadList(HD_LISTS.employee),
         'view-salary-structure': () => hdLoadList(HD_LISTS.ssa),
         'view-process-payroll': () => hdLoadList(HD_LISTS.payroll),
