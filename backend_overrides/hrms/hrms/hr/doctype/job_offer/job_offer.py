@@ -171,7 +171,7 @@ class JobOffer(Document):
 
 	def on_change(self):
 		update_job_applicant(self.status, self.job_applicant)
-		if self.docstatus == 1 and self.status == "Accepted":
+		if self.docstatus == 1 and self.status in ("Accepted", "Joined"):
 			try:
 				self.auto_create_employee_from_offer()
 			except Exception:

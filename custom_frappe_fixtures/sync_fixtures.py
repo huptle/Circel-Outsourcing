@@ -166,11 +166,37 @@ def sync_company_logos():
             print("  ✓ Linked Global Complete Solutions logo")
     frappe.db.commit()
 
+def sync_employee_custom_fields():
+    import frappe
+    fields = [
+        {"fieldname": "custom_aadhaar_number", "label": "Aadhaar Number", "fieldtype": "Data", "insert_after": "personal_email"},
+        {"fieldname": "custom_fathers_name", "label": "Father's Name", "fieldtype": "Data", "insert_after": "custom_aadhaar_number"},
+        {"fieldname": "custom_spouse_name", "label": "Spouse Name", "fieldtype": "Data", "insert_after": "custom_fathers_name"},
+        {"fieldname": "custom_referred_by", "label": "Referred By", "fieldtype": "Data", "insert_after": "custom_spouse_name"},
+        {"fieldname": "custom_probation_period_days", "label": "Probation Period (Days)", "fieldtype": "Int", "insert_after": "custom_referred_by"},
+        {"fieldname": "custom_allow_self_onboarding", "label": "Allow employee to fill in their information", "fieldtype": "Check", "insert_after": "custom_probation_period_days"},
+    ]
+    for f in fields:
+        name = f"Employee-{f['fieldname']}"
+        if not frappe.db.exists("Custom Field", name):
+            doc = frappe.get_doc({
+                "doctype": "Custom Field",
+                "dt": "Employee",
+                "fieldname": f["fieldname"],
+                "label": f["label"],
+                "fieldtype": f["fieldtype"],
+                "insert_after": f["insert_after"],
+            })
+            doc.insert(ignore_permissions=True)
+            print(f"  + Created Custom Field: {name}")
+    frappe.db.commit()
+
 def sync_all():
     import frappe
     sync_client_scripts()
     sync_print_formats()
     sync_company_logos()
+    sync_employee_custom_fields()
     frappe.clear_cache()
     print("✓ All custom fixtures synced successfully and cache cleared!")
 
