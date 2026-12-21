@@ -5767,6 +5767,12 @@
 
     // ---- doctype rules that the classic desk runs in its form scripts ----
     const HD_HOOKS = {
+      'Salary Structure Assignment': {
+        __new: async (f) => {
+          if (!f.doc.currency) f.doc.currency = 'INR';
+          if (!f.doc.from_date) f.doc.from_date = hdToday();
+        }
+      },
       '*': {
         company: async (f) => {
           // currency follows the company, as in the desk
@@ -6618,6 +6624,7 @@
 
     function hdLoadReportsIndex() {
       const box = document.getElementById('reportCards');
+      hdSetText('reportsPill', Object.keys(HD_REPORTS).length + ' Reports');
       const keySet = new Set(['Monthly Attendance Sheet', 'Salary Register', 'Payroll Register', 'Employee Leave Balance', 'Employee Birthday', 'Recruitment Analytics']);
       const groups = { 'Key Reports': [], 'Other Reports': [] };
       Object.keys(HD_REPORTS).forEach(n => { (keySet.has(n) ? groups['Key Reports'] : groups['Other Reports']).push(n); });
