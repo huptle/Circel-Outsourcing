@@ -4495,7 +4495,11 @@
       'Employee Grade': { sub: 'Employee grades and their default salary structures.', cols: [['Grade', r => '<strong>' + hdEsc(r.name) + '</strong>'], ['Default Salary Structure', r => hdEsc(r.default_salary_structure || '-')]] },
       'Employee Group': { sub: 'Groups of employees.', cols: [['Group', r => '<strong>' + hdEsc(r.employee_group_name || r.name) + '</strong>']] },
       'Daily Work Summary Group': { sub: 'Daily work summary email groups.', cols: [['Group', r => '<strong>' + hdEsc(r.name) + '</strong>'], ['Enabled', r => hdBadge(r.enabled ? 'Yes' : 'No')], ['Send Emails At', r => hdEsc(r.send_emails_at || '-')]] },
-      'Compliance Rule': { sub: 'Company compliance rules.', cols: [['Rule', r => '<strong>' + hdEsc(r.name) + '</strong>'], ['Last Updated', r => hdDate(r.modified)]] }
+      'Compliance Rule': { sub: 'Company compliance rules.', cols: [['Rule', r => '<strong>' + hdEsc(r.name) + '</strong>'], ['Last Updated', r => hdDate(r.modified)]] },
+      'Salary Component': { sub: 'Earning and deduction salary components (Basic, HRA, PF, ESI, etc.).', cols: [['Component', r => '<strong>' + hdEsc(r.salary_component || r.name) + '</strong>'], ['Type', r => hdBadge(r.type || '-')], ['Abbr', r => hdEsc(r.salary_component_abbr || '-')]] },
+      'Holiday List': { sub: 'Company-wise and state-wise holiday calendars.', cols: [['Holiday List', r => '<strong>' + hdEsc(r.holiday_list_name || r.name) + '</strong>'], ['From', r => hdDate(r.from_date)], ['To', r => hdDate(r.to_date)]] },
+      'Leave Type': { sub: 'Leave categories, accrual rules, and carry-forward settings.', cols: [['Leave Type', r => '<strong>' + hdEsc(r.leave_type_name || r.name) + '</strong>'], ['LWP', r => hdBadge(r.is_lwp ? 'Yes' : 'No')], ['Carry Forward', r => hdBadge(r.is_carry_forward ? 'Yes' : 'No')]] },
+      'Salary Structure': { sub: 'Company-wise salary structures and formula templates.', cols: [['Structure', r => '<strong>' + hdEsc(r.name) + '</strong>'], ['Company', r => hdEsc(r.company || '-')], ['Frequency', r => hdEsc(r.payroll_frequency || '-')], ['Status', r => hdBadge(r.is_active || hdDocStatus(r.docstatus))]] }
     };
     let HD_RECORDS_CURRENT = null;
     async function hdOpenRecords(doctype, refresh) {
@@ -6601,9 +6605,15 @@
         { f: 'department', l: 'Department', t: 'Link', o: 'Department', list: 1 }, { f: 'branch', l: 'Branch', t: 'Link', o: 'Branch', list: 1 },
         { f: 'group_by', l: 'Group By', t: 'Select', o: ['', 'Employee', 'Department', 'Branch'] }] },
       'Recruitment Analytics': { group: 'Recruitment', sub: 'Staffing plans, openings and job offers.', filters: [
-        { f: 'company', l: 'Company', t: 'Link', o: 'Company', d: hdCo, reqd: 1 }, { f: 'on_date', l: 'On Date', t: 'Date', d: hdToday, reqd: 1 }] }
+        { f: 'company', l: 'Company', t: 'Link', o: 'Company', d: hdCo, reqd: 1 }, { f: 'on_date', l: 'On Date', t: 'Date', d: hdToday, reqd: 1 }] },
+      'Salary Register': { group: 'Payroll', sub: 'Monthly earnings, deductions (PF, ESI, PT, TDS) and net pay register.', filters: [
+        { f: 'from_date', l: 'From Date', t: 'Date', d: hdYearStart, reqd: 1 },
+        { f: 'to_date', l: 'To Date', t: 'Date', d: hdToday, reqd: 1 },
+        { f: 'company', l: 'Company', t: 'Link', o: 'Company', d: hdCo, reqd: 1 },
+        { f: 'currency', l: 'Currency', t: 'Link', o: 'Currency', d: () => 'INR' },
+        { f: 'docstatus', l: 'Document Status', t: 'Select', o: ['', 'Draft', 'Submitted', 'Cancelled'], d: 'Submitted' }] }
     };
-    const HD_REPORT_ALIASES = { 'Employee Exits Report': 'Employee Exits' };
+    const HD_REPORT_ALIASES = { 'Employee Exits Report': 'Employee Exits', 'Payroll Register': 'Salary Register' };
     let HD_REPORT_CURRENT = null;
 
     function hdLoadReportsIndex() {
