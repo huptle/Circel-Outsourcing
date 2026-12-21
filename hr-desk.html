@@ -5852,6 +5852,12 @@
           if (!f.doc.from_date) f.doc.from_date = hdToday();
         }
       },
+      'Employee Separation': {
+        __new: async (f) => {
+          if (!f.doc.boarding_begins_on) f.doc.boarding_begins_on = hdToday();
+          if (!f.doc.resignation_letter_date) f.doc.resignation_letter_date = hdToday();
+        }
+      },
       '*': {
         company: async (f) => {
           // currency follows the company, as in the desk
@@ -7402,7 +7408,7 @@
           fresh.reviewer_remarks = remarks;
           fresh.reviewed_by = (window.hrDesk && window.hrDesk.user) || '';
           fresh.reviewed_on = new Date().toISOString().slice(0, 19).replace('T', ' ');
-          await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(fresh), action: 'Save' });
+          await hdApi('frappe.client.save', { doc: hdCleanDoc(fresh) });
           ov.remove(); showToast('Submission rejected with remarks.', 'info'); hdLoadOnboardingApprovals();
         } catch (e) { showToast(e.message, 'error'); } finally { hdBusy(false); }
       };
@@ -7445,14 +7451,16 @@
             custom_fathers_name: fresh.fathers_name || empDoc.custom_fathers_name,
             custom_spouse_name: fresh.spouse_name || empDoc.custom_spouse_name
           });
-          const empRes = await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(empDoc), action: 'Save' });
-          const savedEmp = (empRes.docs && empRes.docs[0] && empRes.docs[0].name) || empId;
+          const empRes = empId
+            ? await hdApi('frappe.client.save', { doc: hdCleanDoc(empDoc) })
+            : await hdApi('frappe.client.insert', { doc: hdCleanDoc(empDoc) });
+          const savedEmp = (empRes.message && empRes.message.name) || (empRes.docs && empRes.docs[0] && empRes.docs[0].name) || empId;
           fresh.employee = savedEmp;
           fresh.status = 'Approved';
           fresh.reviewer_remarks = 'Approved & synced to ' + savedEmp;
           fresh.reviewed_by = (window.hrDesk && window.hrDesk.user) || '';
           fresh.reviewed_on = new Date().toISOString().slice(0, 19).replace('T', ' ');
-          await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(fresh), action: 'Save' });
+          await hdApi('frappe.client.save', { doc: hdCleanDoc(fresh) });
           ov.remove();
           showToast('Approved! Employee ' + savedEmp + ' updated in Employee Master.', 'success');
           hdAfterChange('Employee');
