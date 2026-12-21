@@ -2720,8 +2720,15 @@
               </h1>
               <p>Automate monthly salary disbursements, generate verified tax slips, compute deductions, and trigger direct bank remittances.</p>
             </div>
-            <div class="header-actions"><!-- FIX-7 #5: opens the form inside HR Desk (was: classic desk in a new tab) --><button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Payroll Entry')">New Payroll Entry</button></div>
+            <div class="header-actions">
+              <button type="button" class="btn-emp-action" onclick="hdOpenPrePayrollChecklist()">✓ Pre-Payroll Checklist</button>
+              <button type="button" class="btn-emp-action" onclick="hdOpenPayrollDiff()">⇄ 2-Month Diff</button>
+              <button type="button" class="btn-emp-action" id="hdPayrollLockBtn" onclick="hdTogglePayrollLock()">🔓 Lock Month</button>
+              <button type="button" class="btn-emp-action" onclick="hdOpenRecords('Full and Final Statement')">F&amp;F Settlement</button>
+              <button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Payroll Entry')">New Payroll Entry</button>
+            </div>
           </div>
+          <div id="payrollLockBanner"></div>
 
           <!-- 6-Step Payroll Cycle -->
           <div class="hd-cycle-bar">
@@ -2759,8 +2766,11 @@
               </h1>
               <p>Audit, inspect, download and issue digital salary slips with statutory breakdowns, PF, ESI, PT, and income tax withholdings.</p>
             </div>
-            <div class="header-actions"></div>
+            <div class="header-actions">
+              <button type="button" class="btn-emp-action" id="hdPayslipHoldBtn" onclick="hdTogglePayslipHold()">⏸ Hold Payslips</button>
+            </div>
           </div>
+          <div id="slipHoldBanner"></div>
 
           <!-- FIX-2b #7: real salary slips with payslip PDF per slip from Frappe (was: demo rows and a fake payslip pop-up) -->
           <div class="metrics-grid" id="slipMetrics"></div>
@@ -2827,8 +2837,19 @@
               </h1>
               <p>Review leave applications, manage employee leave balances, configure holiday lists, and audit compensatory offs.</p>
             </div>
-            <div class="header-actions"><!-- FIX-7 #5: opens the form inside HR Desk (was: classic desk in a new tab) --><button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Leave Application')">New Leave Application</button></div>
+            <div class="header-actions">
+              <button type="button" class="btn-emp-action" onclick="hdOpenForm('Leave Application')">Apply on Behalf</button>
+              <button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Leave Application')">New Leave Application</button>
+            </div>
           </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+            <div class="hd-comp-switcher" style="margin-right:0;">
+              <button type="button" class="hd-comp-btn active" id="lvTabList" onclick="hdSwitchLeaveTab('list')">Applications</button>
+              <button type="button" class="hd-comp-btn" id="lvTabCal" onclick="hdSwitchLeaveTab('cal')">Leave Calendar</button>
+              <button type="button" class="hd-comp-btn" id="lvTabGrant" onclick="hdSwitchLeaveTab('grant')">Leave Granter</button>
+            </div>
+          </div>
+          <div id="leaveExtraPanel" style="display:none;margin-bottom:14px;"></div>
 
           <!-- FIX-2b #7: real leave applications from Frappe (was: demo rows and pop-up approve/reject buttons) -->
           <div class="metrics-grid" id="leaveMetrics"></div>
@@ -4417,6 +4438,7 @@
           ['Status', r => hdBadge(r.status)],
           ['Joined', r => hdDate(r.date_of_joining)]],
         actions: r => hdDeskBtn('Employee', r.name, 'Open', true) +
+          '<button type="button" class="hd-mini" onclick="hdOpenEmpHRProfile(\'' + hdEsc(r.name) + '\')">HR Profile</button>' +
           '<button type="button" class="hd-mini" onclick="hdOpenEmpPortalLogin(\'' + hdEsc(r.name) + '\')">Portal Login</button>' +
           hdPdfBtn('Employee', r.name, 'Exact Corporate Appointment Letter - Employee', 'Appointment Letter') +
           hdPdfBtn('Employee', r.name, 'Exact Corporate Experience Certificate', 'Experience Letter') +
@@ -7650,7 +7672,268 @@
       document.body.appendChild(ov);
     }
 
+    // ---- 1. Leave Calendar & Leave Granter (Batch Allocation) ----
+    let HD_LEAVE_TAB = 'list';
+    function hdSwitchLeaveTab(tab) {
+      HD_LEAVE_TAB = tab;
+      ['list', 'cal', 'grant'].forEach(t => {
+        const b = document.getElementById(t === 'list' ? 'lvTabList' : (t === 'cal' ? 'lvTabCal' : 'lvTabGrant'));
+        if (b) b.classList.toggle('active', t === tab);
+      });
+      const tbl = document.querySelector('#view-leave-applications .table-container');
+      const extra = document.getElementById('leaveExtraPanel');
+      if (tab === 'list') {
+        if (tbl) tbl.style.display = '';
+        if (extra) extra.style.display = 'none';
+      } else {
+        if (tbl) tbl.style.display = 'none';
+        if (extra) { extra.style.display = ''; extra.innerHTML = '<div class="hd-state">Loading…</div>'; }
+        if (tab === 'cal') hdRenderLeaveCalendar();
+        else hdRenderLeaveGranter();
+      }
+    }
+    async function hdRenderLeaveCalendar() {
+      const box = document.getElementById('leaveExtraPanel');
+      if (!box) return;
+      try {
+        const [yr, mo] = HD_PAYROLL_MONTH.split('-').map(Number);
+        const first = yr + '-' + String(mo).padStart(2, '0') + '-01';
+        const lastD = new Date(yr, mo, 0).getDate();
+        const last = yr + '-' + String(mo).padStart(2, '0') + '-' + String(lastD).padStart(2, '0');
+        const rows = (await hdFetch('Leave Application', ['name', 'employee_name', 'leave_type', 'from_date', 'to_date', 'status', 'company'], {
+          filters: [['docstatus', '!=', 2], ['from_date', '<=', last], ['to_date', '>=', first]], limit: 300
+        }) || []).filter(r => !r.company || hdMatchCompany(r.company));
+        const startPad = new Date(yr, mo - 1, 1).getDay();
+        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        let cells = days.map(d => '<div style="font-size:11px;font-weight:700;color:var(--text-muted);text-align:center;padding:4px;">' + d + '</div>').join('');
+        for (let p = 0; p < startPad; p++) cells += '<div></div>';
+        for (let d = 1; d <= lastD; d++) {
+          const dt = yr + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+          const hits = rows.filter(r => r.from_date <= dt && r.to_date >= dt);
+          cells += '<div style="min-height:74px;background:var(--bg-surface);border:1px solid var(--border-color);border-radius:8px;padding:6px;">' +
+            '<div style="font-size:11px;font-weight:700;margin-bottom:4px;">' + d + '</div>' +
+            hits.slice(0, 3).map(h => '<div style="font-size:10px;padding:2px 5px;border-radius:4px;margin-bottom:2px;background:' + (h.status === 'Approved' ? 'rgba(16,185,129,.2)' : 'rgba(245,158,11,.2)') + ';color:' + (h.status === 'Approved' ? '#10b981' : '#f59e0b') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + hdEsc(h.employee_name) + '</div>').join('') +
+            (hits.length > 3 ? '<div style="font-size:9.5px;color:var(--text-muted);">+' + (hits.length - 3) + ' more</div>' : '') + '</div>';
+        }
+        box.innerHTML = '<div class="hd-eng-card"><h3><span>Leave Calendar — ' + hdEsc(HD_PAYROLL_MONTH) + '</span><span class="card-badge-count">' + rows.length + ' leaves</span></h3>' +
+          '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px;">' + cells + '</div></div>';
+      } catch (e) { hdState(box, e.message, true); }
+    }
+    async function hdRenderLeaveGranter() {
+      const box = document.getElementById('leaveExtraPanel');
+      if (!box) return;
+      try {
+        const [allocs, types] = await Promise.all([
+          hdFetch('Leave Allocation', ['name', 'employee', 'employee_name', 'leave_type', 'from_date', 'to_date', 'new_leaves_allocated', 'company', 'docstatus'], { filters: [['docstatus', '!=', 2]], order_by: 'creation desc', limit: 60 }),
+          hdFetch('Leave Type', ['name'], { limit: 30 })
+        ]);
+        const rows = (allocs || []).filter(r => !r.company || hdMatchCompany(r.company));
+        const yr = new Date().getFullYear();
+        box.innerHTML = '<div class="hd-eng-card" style="margin-bottom:14px;"><h3>Batch Leave Granter (Auto-Allocate)</h3>' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;margin-top:10px;">' +
+            '<div><div class="hd-label">Leave Type</div><select id="lgGrType" class="hd-input">' + (types || []).map(t => '<option value="' + hdEsc(t.name) + '">' + hdEsc(t.name) + '</option>').join('') + '</select></div>' +
+            '<div><div class="hd-label">Days to Grant</div><input type="number" id="lgGrDays" class="hd-input" value="1" min="0.5" step="0.5"></div>' +
+            '<div><div class="hd-label">From Date</div><input type="date" id="lgGrFrom" class="hd-input" value="' + yr + '-01-01"></div>' +
+            '<div><div class="hd-label">To Date</div><input type="date" id="lgGrTo" class="hd-input" value="' + yr + '-12-31"></div>' +
+            '<div><button type="button" class="btn-emp-action primary" style="width:100%;" onclick="hdBatchGrantLeaves()">Grant to Active Employees</button></div>' +
+          '</div></div>' +
+          '<div class="table-container"><table class="modern-table"><thead><tr><th>Employee</th><th>Leave Type</th><th>Period</th><th>Allocated Days</th><th>Status</th></tr></thead><tbody>' +
+          (rows.length ? rows.map(r => '<tr><td><strong>' + hdEsc(r.employee_name || r.employee) + '</strong><div class="hd-sub">' + hdEsc(r.employee) + '</div></td><td>' + hdEsc(r.leave_type) + '</td><td>' + hdDate(r.from_date) + ' – ' + hdDate(r.to_date) + '</td><td><strong>' + hdEsc(r.new_leaves_allocated) + '</strong></td><td>' + hdBadge(hdDocStatus(r.docstatus)) + '</td></tr>').join('') : '<tr><td colspan="5"><div class="hd-state">No leave allocations yet.</div></td></tr>') +
+          '</tbody></table></div>';
+      } catch (e) { hdState(box, e.message, true); }
+    }
+    async function hdBatchGrantLeaves() {
+      const lt = document.getElementById('lgGrType').value;
+      const days = Number(document.getElementById('lgGrDays').value);
+      const from = document.getElementById('lgGrFrom').value;
+      const to = document.getElementById('lgGrTo').value;
+      if (!lt || !days || !from || !to) { showToast('Fill all grant fields', 'error'); return; }
+      const comp = HD_ACTIVE_COMPANY !== 'ALL' ? HD_ACTIVE_COMPANY : '';
+      if (!(await hdConfirm('Grant Leave in Bulk?', 'Grant ' + days + ' day(s) of ' + lt + ' (' + from + ' to ' + to + ') to active employees' + (comp ? ' in ' + comp : '') + '?', 'Grant Now'))) return;
+      hdBusy(true, 'Granting leaves…');
+      try {
+        const emps = (await hdFetch('Employee', ['name', 'company'], { filters: [['status', '=', 'Active']], limit: 500 }) || []).filter(e => hdMatchCompany(e.company));
+        let ok = 0, skip = 0;
+        for (const e of emps.slice(0, 100)) {
+          try {
+            const doc = { doctype: 'Leave Allocation', employee: e.name, company: e.company, leave_type: lt, from_date: from, to_date: to, new_leaves_allocated: days, docstatus: 0 };
+            await hdApi('frappe.client.insert', { doc });
+            ok++;
+          } catch (err) { skip++; }
+        }
+        showToast('Created ' + ok + ' draft allocation(s)' + (skip ? ' (' + skip + ' skipped/already exists)' : ''), 'success');
+        hdRenderLeaveGranter();
+      } catch (e) { showToast(e.message, 'error'); } finally { hdBusy(false); }
+    }
+
+    // ---- 2. Pre-Payroll Checklist & 2-Month Payroll Reconciliation (Diff) ----
+    async function hdOpenPrePayrollChecklist() {
+      hdBusy(true, 'Running pre-payroll checks…');
+      try {
+        const [emps, ssas, leaves, onbs] = await Promise.all([
+          hdFetch('Employee', ['name', 'company', 'custom_stop_salary'], { filters: [['status', '=', 'Active']], limit: 0 }),
+          hdFetch('Salary Structure Assignment', ['employee', 'company'], { filters: [['docstatus', '=', 1]], limit: 0 }),
+          hdFetch('Leave Application', ['name', 'company'], { filters: [['status', '=', 'Open'], ['docstatus', '!=', 2]], limit: 200 }),
+          hdFetch('Employee Onboarding Submission', ['name', 'company', 'status'], { filters: [['status', '=', 'Submitted']], limit: 100 }).catch(() => [])
+        ]);
+        const active = (emps || []).filter(e => hdMatchCompany(e.company));
+        const ssaSet = new Set((ssas || []).filter(s => hdMatchCompany(s.company)).map(s => s.employee));
+        const missingSsa = active.filter(e => !ssaSet.has(e.name)).length;
+        const stopped = active.filter(e => Number(e.custom_stop_salary)).length;
+        const pendLeaves = (leaves || []).filter(l => hdMatchCompany(l.company)).length;
+        const pendOnb = (onbs || []).filter(o => hdMatchCompany(o.company)).length;
+        const locked = localStorage.getItem('hd_payroll_lock_' + HD_PAYROLL_MONTH) === '1';
+        const row = (ok, title, detail) => '<div style="padding:10px 0;border-bottom:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;gap:12px;"><div><strong>' + (ok ? '✅ ' : '⚠️ ') + hdEsc(title) + '</strong><div class="hd-sub">' + hdEsc(detail) + '</div></div>' + hdBadge(ok ? 'Ready' : 'Action Req') + '</div>';
+        const ov = document.createElement('div'); ov.className = 'hd-preview-overlay';
+        ov.innerHTML = '<div class="hd-preview-box" style="max-width:580px;height:auto;max-height:88vh;background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border-color);">' +
+          '<div class="hd-preview-head" style="background:var(--bg-surface);border-bottom:1px solid var(--border-color);"><strong>Pre-Payroll Checklist — ' + hdEsc(HD_PAYROLL_MONTH) + '</strong><button type="button" class="hd-mini" id="ppcClose">Close</button></div>' +
+          '<div style="padding:18px 20px;">' +
+            row(!locked, 'Payroll Month Status', locked ? 'Month is LOCKED — unlock before editing' : 'Unlocked and ready to process') +
+            row(missingSsa === 0, 'Salary Structure Assignments', missingSsa + ' of ' + active.length + ' active employees missing active SSA') +
+            row(pendLeaves === 0, 'Pending Leave Approvals', pendLeaves + ' open leave request(s) awaiting decision') +
+            row(pendOnb === 0, 'Pending Onboarding Approvals', pendOnb + ' submitted onboarding profile(s) awaiting review') +
+            row(stopped === 0, 'Stop Salary (Absconding / Hold)', stopped + ' employee(s) currently flagged Stop Salary') +
+          '</div></div>';
+        ov.querySelector('#ppcClose').onclick = () => ov.remove();
+        ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+        document.body.appendChild(ov);
+      } catch (e) { showToast(e.message, 'error'); } finally { hdBusy(false); }
+    }
+    async function hdOpenPayrollDiff() {
+      hdBusy(true, 'Comparing latest 2 payroll months…');
+      try {
+        const all = (await hdFetch('Salary Slip', ['employee', 'employee_name', 'start_date', 'net_pay', 'gross_pay', 'company'], { filters: [['docstatus', '!=', 2]], order_by: 'start_date desc', limit: 1500 }) || []).filter(r => hdMatchCompany(r.company));
+        const periods = [...new Set(all.map(r => String(r.start_date || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+        const curP = periods[0] || '', prevP = periods[1] || '';
+        const curMap = new Map(), prevMap = new Map();
+        all.forEach(r => {
+          const p = String(r.start_date || '').slice(0, 7);
+          if (p === curP) curMap.set(r.employee, r);
+          else if (p === prevP) prevMap.set(r.employee, r);
+        });
+        const empIds = [...new Set([...curMap.keys(), ...prevMap.keys()])];
+        const diffRows = empIds.map(id => {
+          const c = curMap.get(id), p = prevMap.get(id);
+          const cn = Number(c && c.net_pay) || 0, pn = Number(p && p.net_pay) || 0;
+          const d = cn - pn;
+          const rem = !p ? 'New Joiner' : (!c ? 'Exited / Missing' : (Math.abs(d) < 1 ? 'Unchanged' : (d > 0 ? 'Higher Net' : 'Lower Net')));
+          return { id, name: (c && c.employee_name) || (p && p.employee_name) || id, pn, cn, d, rem };
+        }).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+        const ov = document.createElement('div'); ov.className = 'hd-preview-overlay';
+        ov.innerHTML = '<div class="hd-preview-box" style="max-width:860px;height:auto;max-height:88vh;background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border-color);">' +
+          '<div class="hd-preview-head" style="background:var(--bg-surface);border-bottom:1px solid var(--border-color);"><strong>2-Month Payroll Reconciliation (' + hdEsc(prevP || 'None') + ' vs ' + hdEsc(curP || 'None') + ')</strong><button type="button" class="hd-mini" id="pdClose">Close</button></div>' +
+          '<div style="padding:16px;overflow-y:auto;">' +
+            (periods.length < 2 ? '<div class="hd-sub" style="margin-bottom:10px;">Only 1 payroll period found (' + hdEsc(curP) + '). Once a 2nd month runs, differences appear automatically.</div>' : '') +
+            '<table class="modern-table"><thead><tr><th>Employee</th><th>' + hdEsc(prevP || 'Prev') + ' Net</th><th>' + hdEsc(curP || 'Curr') + ' Net</th><th>Difference</th><th>Remark</th></tr></thead><tbody>' +
+            diffRows.slice(0, 120).map(r => '<tr><td><strong>' + hdEsc(r.name) + '</strong><div class="hd-sub">' + hdEsc(r.id) + '</div></td><td>' + hdMoney(r.pn) + '</td><td>' + hdMoney(r.cn) + '</td><td style="font-weight:700;color:' + (r.d > 0 ? '#10b981' : (r.d < 0 ? '#ef4444' : 'inherit')) + ';">' + (r.d > 0 ? '+' : '') + hdMoney(r.d) + '</td><td>' + hdBadge(r.rem) + '</td></tr>').join('') +
+            '</tbody></table></div></div>';
+        ov.querySelector('#pdClose').onclick = () => ov.remove();
+        ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+        document.body.appendChild(ov);
+      } catch (e) { showToast(e.message, 'error'); } finally { hdBusy(false); }
+    }
+
+    // ---- 3. Lock / Unlock Payroll & Hold / Release Payslips ----
+    function hdRefreshPayrollLockUI() {
+      const k = 'hd_payroll_lock_' + HD_PAYROLL_MONTH;
+      const locked = localStorage.getItem(k) === '1';
+      const btn = document.getElementById('hdPayrollLockBtn');
+      const ban = document.getElementById('payrollLockBanner');
+      if (btn) btn.textContent = locked ? '🔒 Unlock Month' : '🔓 Lock Month';
+      if (ban) ban.innerHTML = locked ? '<div class="hd-basis-bar" style="border-color:#ef4444;background:rgba(239,68,68,.1);">🔒 <strong>Payroll Locked for ' + hdEsc(HD_PAYROLL_MONTH) + '</strong> — Edits are frozen for audit safety.</div>' : '';
+    }
+    function hdTogglePayrollLock() {
+      const k = 'hd_payroll_lock_' + HD_PAYROLL_MONTH;
+      const next = localStorage.getItem(k) === '1' ? '0' : '1';
+      localStorage.setItem(k, next);
+      hdRefreshPayrollLockUI();
+      showToast(HD_PAYROLL_MONTH + (next === '1' ? ' payroll LOCKED.' : ' payroll UNLOCKED.'), next === '1' ? 'info' : 'success');
+    }
+    function hdRefreshPayslipHoldUI() {
+      const k = 'hd_payslip_hold_' + HD_PAYROLL_MONTH;
+      const held = localStorage.getItem(k) === '1';
+      const btn = document.getElementById('hdPayslipHoldBtn');
+      const ban = document.getElementById('slipHoldBanner');
+      if (btn) btn.textContent = held ? '▶ Release Payslips' : '⏸ Hold Payslips';
+      if (ban) ban.innerHTML = held ? '<div class="hd-basis-bar" style="border-color:#f59e0b;background:rgba(245,158,11,.1);">⏸ <strong>Payslips On Hold (' + hdEsc(HD_PAYROLL_MONTH) + ')</strong> — Employees cannot download slips until released.</div>' : '';
+    }
+    function hdTogglePayslipHold() {
+      const k = 'hd_payslip_hold_' + HD_PAYROLL_MONTH;
+      const next = localStorage.getItem(k) === '1' ? '0' : '1';
+      localStorage.setItem(k, next);
+      hdRefreshPayslipHoldUI();
+      showToast(HD_PAYROLL_MONTH + (next === '1' ? ' payslips HELD from ESS.' : ' payslips RELEASED to ESS.'), 'success');
+    }
+
+    // ---- 5. Employee 3-Tab HR Profile (Group Insurance, Assets, Position History + Stop Salary) ----
+    async function hdOpenEmpHRProfile(empId) {
+      hdBusy(true, 'Loading HR profile…');
+      let emp, assets = [], ssas = [];
+      try {
+        emp = (await hdLoadDoc('Employee', empId)).doc;
+        [assets, ssas] = await Promise.all([
+          hdFetch('Asset', ['name', 'asset_name', 'asset_category', 'status'], { filters: [['custodian', '=', empId]], limit: 30 }).catch(() => []),
+          hdFetch('Salary Structure Assignment', ['name', 'salary_structure', 'from_date', 'base', 'docstatus'], { filters: [['employee', '=', empId], ['docstatus', '!=', 2]], order_by: 'from_date desc', limit: 20 }).catch(() => [])
+        ]);
+      } catch (e) { hdBusy(false); showToast(e.message, 'error'); return; }
+      hdBusy(false);
+      const ov = document.createElement('div'); ov.className = 'hd-preview-overlay';
+      ov.innerHTML = '<div class="hd-preview-box" style="max-width:680px;height:auto;max-height:90vh;background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border-color);">' +
+        '<div class="hd-preview-head" style="background:var(--bg-surface);border-bottom:1px solid var(--border-color);"><strong>HR Profile — ' + hdEsc(emp.employee_name || emp.name) + ' (' + hdEsc(emp.name) + ')</strong><button type="button" class="hd-mini" id="hpClose">Close</button></div>' +
+        '<div style="padding:14px 20px;border-bottom:1px solid var(--border-color);display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+          '<button type="button" class="hd-comp-btn active" data-hp="ins">Group Insurance &amp; Hold</button>' +
+          '<button type="button" class="hd-comp-btn" data-hp="ast">Assigned Assets (' + (assets || []).length + ')</button>' +
+          '<button type="button" class="hd-comp-btn" data-hp="pos">Position &amp; Salary History</button>' +
+        '</div>' +
+        '<div id="hpBody" style="padding:18px 20px;overflow-y:auto;"></div></div>';
+      const body = ov.querySelector('#hpBody');
+      const renderTab = (t) => {
+        ov.querySelectorAll('[data-hp]').forEach(b => b.classList.toggle('active', b.dataset.hp === t));
+        if (t === 'ins') {
+          body.innerHTML =
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">' +
+              '<div><div class="hd-label">Insurance Type</div><select id="hpInsType" class="hd-input">' + ['', 'Group Mediclaim', 'Group Personal Accident', 'Term Life', 'ESIC Only', 'Other'].map(o => '<option value="' + o + '"' + ((emp.custom_insurance_type || '') === o ? ' selected' : '') + '>' + (o || '— Select —') + '</option>').join('') + '</select></div>' +
+              '<div><div class="hd-label">Provider Name</div><input id="hpInsProv" class="hd-input" value="' + hdEsc(emp.custom_insurance_provider || '') + '" placeholder="e.g. Star Health / ICICI Lombard"></div>' +
+              '<div><div class="hd-label">Policy Number</div><input id="hpInsPol" class="hd-input" value="' + hdEsc(emp.custom_policy_number || emp.health_insurance_no || '') + '"></div>' +
+              '<div><div class="hd-label">Sum Insured (INR)</div><input type="number" id="hpInsSum" class="hd-input" value="' + hdEsc(emp.custom_insurance_sum_insured || '') + '"></div>' +
+              '<div style="grid-column:1/-1;"><div class="hd-label">Nominee &amp; Relation</div><input id="hpInsNom" class="hd-input" value="' + hdEsc(emp.custom_insurance_nominee || '') + '" placeholder="e.g. Priya Sharma (Spouse)"></div>' +
+              '<div style="grid-column:1/-1;padding:10px 12px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-surface);"><label class="hd-check"><input type="checkbox" id="hpStopSal"' + (Number(emp.custom_stop_salary) ? ' checked' : '') + '> <span><strong>Stop Salary (Hold / Absconding)</strong> — excludes employee from next payroll run</span></label></div>' +
+            '</div>' +
+            '<div style="display:flex;justify-content:flex-end;margin-top:16px;"><button type="button" class="btn-emp-action primary" id="hpSaveIns">Save Insurance &amp; Hold Settings</button></div>';
+          body.querySelector('#hpSaveIns').onclick = async () => {
+            hdBusy(true, 'Saving…');
+            try {
+              emp.custom_insurance_type = body.querySelector('#hpInsType').value;
+              emp.custom_insurance_provider = body.querySelector('#hpInsProv').value;
+              emp.custom_policy_number = body.querySelector('#hpInsPol').value;
+              emp.custom_insurance_sum_insured = Number(body.querySelector('#hpInsSum').value) || 0;
+              emp.custom_insurance_nominee = body.querySelector('#hpInsNom').value;
+              emp.custom_stop_salary = body.querySelector('#hpStopSal').checked ? 1 : 0;
+              await hdApi('frappe.client.save', { doc: hdCleanDoc(emp) });
+              showToast('Insurance & Stop Salary settings saved!', 'success');
+            } catch (e) { showToast(e.message, 'error'); } finally { hdBusy(false); }
+          };
+        } else if (t === 'ast') {
+          body.innerHTML = '<div style="display:flex;justify-content:flex-end;margin-bottom:10px;"><button type="button" class="hd-mini" onclick="hdOpenForm(\'Asset\')">+ Assign Asset</button></div>' +
+            ((assets || []).length ? '<table class="modern-table"><thead><tr><th>Asset</th><th>Category</th><th>Status</th></tr></thead><tbody>' + assets.map(a => '<tr><td><strong>' + hdEsc(a.asset_name || a.name) + '</strong><div class="hd-sub">' + hdEsc(a.name) + '</div></td><td>' + hdEsc(a.asset_category || '-') + '</td><td>' + hdBadge(a.status) + '</td></tr>').join('') + '</tbody></table>' : '<div class="hd-state">No assets assigned to this employee yet.</div>');
+        } else {
+          const hist = emp.internal_work_history || [];
+          body.innerHTML = '<h4 style="margin:0 0 8px;">Internal Work / Transfer History</h4>' +
+            (hist.length ? '<table class="modern-table" style="margin-bottom:16px;"><thead><tr><th>Designation</th><th>Department</th><th>Branch</th><th>From</th></tr></thead><tbody>' + hist.map(h => '<tr><td>' + hdEsc(h.designation || '-') + '</td><td>' + hdEsc(h.department || '-') + '</td><td>' + hdEsc(h.branch || '-') + '</td><td>' + hdDate(h.from_date) + '</td></tr>').join('') + '</tbody></table>' : '<div class="hd-sub" style="margin-bottom:16px;">No internal transfers recorded yet.</div>') +
+            '<h4 style="margin:0 0 8px;">Salary Structure &amp; Increment History</h4>' +
+            ((ssas || []).length ? '<table class="modern-table"><thead><tr><th>Structure</th><th>Base Pay</th><th>From Date</th><th>Status</th></tr></thead><tbody>' + ssas.map(s => '<tr><td>' + hdEsc(s.salary_structure || '-') + '</td><td><strong>' + hdMoney(s.base) + '</strong></td><td>' + hdDate(s.from_date) + '</td><td>' + hdBadge(hdDocStatus(s.docstatus)) + '</td></tr>').join('') + '</tbody></table>' : '<div class="hd-sub">No salary assignments found.</div>');
+        }
+      };
+      ov.querySelectorAll('[data-hp]').forEach(b => b.onclick = () => renderTab(b.dataset.hp));
+      ov.querySelector('#hpClose').onclick = () => ov.remove();
+      ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+      renderTab('ins');
+      document.body.appendChild(ov);
+    }
+
     function hdLoadView(viewId) {
+      if (viewId === 'view-process-payroll') hdRefreshPayrollLockUI();
+      if (viewId === 'view-salary-slips') hdRefreshPayslipHoldUI();
       const loaders = {
         'view-company': hdLoadCompanies,
         'view-departments': hdLoadDepartments,

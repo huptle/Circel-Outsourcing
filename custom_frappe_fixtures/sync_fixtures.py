@@ -184,6 +184,13 @@ def sync_employee_custom_fields():
         {"fieldname": "custom_pf_employee_contrib", "label": "Retirals PF Employee Contribution", "fieldtype": "Currency", "insert_after": "custom_pf_employer_contrib"},
         {"fieldname": "custom_lwf_employee_contrib", "label": "Retirals LWF Employee Contribution", "fieldtype": "Currency", "insert_after": "custom_esi_employee_contrib"},
         {"fieldname": "custom_lwf_employer_contrib", "label": "Retirals LWF Employer Contribution", "fieldtype": "Currency", "insert_after": "custom_lwf_employee_contrib"},
+        # greytHR Phase: Stop Salary (absconding) & Group Insurance sub-tab
+        {"fieldname": "custom_stop_salary", "label": "Stop Salary (Hold / Absconding)", "fieldtype": "Check", "insert_after": "status"},
+        {"fieldname": "custom_insurance_type", "label": "Insurance Type", "fieldtype": "Select", "options": "\nGroup Mediclaim\nGroup Personal Accident\nTerm Life\nESIC Only\nOther", "insert_after": "health_insurance_no"},
+        {"fieldname": "custom_insurance_provider", "label": "Insurance Provider Name", "fieldtype": "Data", "insert_after": "custom_insurance_type"},
+        {"fieldname": "custom_policy_number", "label": "Insurance Policy Number", "fieldtype": "Data", "insert_after": "custom_insurance_provider"},
+        {"fieldname": "custom_insurance_nominee", "label": "Insurance Nominee & Relation", "fieldtype": "Data", "insert_after": "custom_policy_number"},
+        {"fieldname": "custom_insurance_sum_insured", "label": "Sum Insured (INR)", "fieldtype": "Currency", "insert_after": "custom_insurance_nominee"},
     ]
     for f in fields:
         name = f"Employee-{f['fieldname']}"
