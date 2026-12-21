@@ -270,6 +270,22 @@ def sync_onboarding_submission_doctype():
     frappe.db.commit()
     print(f"  + Created DocType: {dt_name}")
 
+def sync_employee_portal_access():
+    import frappe
+    if not frappe.db.exists("DocType", "Employee Onboarding Submission"):
+        return
+    if not frappe.db.exists("Role", "Employee"):
+        return
+    emails = frappe.get_all("Employee Onboarding Submission", pluck="employee_email")
+    for email in set(e for e in emails if e):
+        if frappe.db.exists("User", email):
+            u = frappe.get_doc("User", email)
+            if "Employee" not in [r.role for r in u.roles]:
+                u.append("roles", {"role": "Employee"})
+                u.save(ignore_permissions=True)
+                print(f"  + Granted Employee role to {email}")
+    frappe.db.commit()
+
 def sync_all():
     import frappe
     sync_client_scripts()
@@ -277,6 +293,7 @@ def sync_all():
     sync_company_logos()
     sync_employee_custom_fields()
     sync_onboarding_submission_doctype()
+    sync_employee_portal_access()
     frappe.clear_cache()
     print("✓ All custom fixtures synced successfully and cache cleared!")
 
