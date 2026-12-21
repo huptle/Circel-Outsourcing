@@ -175,6 +175,15 @@ def sync_employee_custom_fields():
         {"fieldname": "custom_referred_by", "label": "Referred By", "fieldtype": "Data", "insert_after": "custom_spouse_name"},
         {"fieldname": "custom_probation_period_days", "label": "Probation Period (Days)", "fieldtype": "Int", "insert_after": "custom_referred_by"},
         {"fieldname": "custom_allow_self_onboarding", "label": "Allow employee to fill in their information", "fieldtype": "Check", "insert_after": "custom_probation_period_days"},
+        # 8 missing columns from Master data Cirlce and GCS.xlsx (A–BJ, 62/62 coverage)
+        {"fieldname": "custom_last_working_date", "label": "Last Working Date", "fieldtype": "Date", "insert_after": "relieving_date"},
+        {"fieldname": "custom_anniversary_date", "label": "Anniversary Date", "fieldtype": "Date", "insert_after": "marital_status"},
+        {"fieldname": "custom_notice_period_probation", "label": "Notice Period In Probation (Days)", "fieldtype": "Int", "insert_after": "notice_number_of_days"},
+        {"fieldname": "custom_onboarding_status", "label": "Onboarding Status", "fieldtype": "Select", "options": "\nPending\nIn Progress\nCompleted\nApproved", "insert_after": "status"},
+        {"fieldname": "custom_esi_employee_contrib", "label": "Retirals ESI Employee Contribution", "fieldtype": "Currency", "insert_after": "custom_esi_employer_contrib"},
+        {"fieldname": "custom_pf_employee_contrib", "label": "Retirals PF Employee Contribution", "fieldtype": "Currency", "insert_after": "custom_pf_employer_contrib"},
+        {"fieldname": "custom_lwf_employee_contrib", "label": "Retirals LWF Employee Contribution", "fieldtype": "Currency", "insert_after": "custom_esi_employee_contrib"},
+        {"fieldname": "custom_lwf_employer_contrib", "label": "Retirals LWF Employer Contribution", "fieldtype": "Currency", "insert_after": "custom_lwf_employee_contrib"},
     ]
     for f in fields:
         name = f"Employee-{f['fieldname']}"
@@ -185,6 +194,7 @@ def sync_employee_custom_fields():
                 "fieldname": f["fieldname"],
                 "label": f["label"],
                 "fieldtype": f["fieldtype"],
+                "options": f.get("options"),
                 "insert_after": f["insert_after"],
             })
             doc.insert(ignore_permissions=True)
