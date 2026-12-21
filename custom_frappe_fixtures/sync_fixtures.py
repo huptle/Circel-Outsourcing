@@ -272,17 +272,61 @@ def sync_onboarding_submission_doctype():
 
 def sync_employee_portal_access():
     import frappe
-    if not frappe.db.exists("DocType", "Employee Onboarding Submission"):
-        return
     if not frappe.db.exists("Role", "Employee"):
         return
-    emails = frappe.get_all("Employee Onboarding Submission", pluck="employee_email")
-    for email in set(e for e in emails if e):
+
+    # 1. Ensure Employee role has read/create/write permissions needed for Self-Service Portal
+    portal_perms = [
+        ("Employee", 1, 0, 0),
+        ("Employee Onboarding Submission", 1, 1, 1),
+        ("Leave Application", 1, 1, 1),
+        ("Salary Slip", 1, 0, 0),
+        ("Salary Structure Assignment", 1, 0, 0),
+        ("Holiday List", 1, 0, 0),
+        ("Note", 1, 0, 0),
+        ("Employee Separation", 1, 1, 1),
+        ("Employee Grievance", 1, 1, 1),
+    ]
+    for dt, r, w, c in portal_perms:
+        if not frappe.db.exists("DocType", dt):
+            continue
+        existing = frappe.db.exists("Custom DocPerm", {"parent": dt, "role": "Employee", "permlevel": 0})
+        if existing:
+            frappe.db.set_value("Custom DocPerm", existing, {"read": r, "write": w, "create": c})
+        else:
+            perm = frappe.get_doc({
+                "doctype": "Custom DocPerm",
+                "parent": dt,
+                "parenttype": "DocType",
+                "parentfield": "permissions",
+                "role": "Employee",
+                "permlevel": 0,
+                "read": r,
+                "write": w,
+                "create": c,
+            })
+            perm.insert(ignore_permissions=True)
+
+    # 2. Ensure every invited/linked employee User has the Employee role AND Employee.user_id linked
+    emails = set()
+    if frappe.db.exists("DocType", "Employee Onboarding Submission"):
+        for row in frappe.get_all("Employee Onboarding Submission", fields=["name", "employee_email", "employee"]):
+            if row.employee_email:
+                emails.add(row.employee_email)
+            if row.employee and row.employee_email and frappe.db.exists("User", row.employee_email):
+                cur_uid = frappe.db.get_value("Employee", row.employee, "user_id")
+                if not cur_uid:
+                    frappe.db.set_value("Employee", row.employee, "user_id", row.employee_email)
+    for e_row in frappe.get_all("Employee", fields=["name", "user_id", "personal_email"]):
+        uid = e_row.user_id or (e_row.personal_email if e_row.personal_email and frappe.db.exists("User", e_row.personal_email) else None)
+        if uid and frappe.db.exists("User", uid):
+            emails.add(uid)
+
+    for email in emails:
         if frappe.db.exists("User", email):
             u = frappe.get_doc("User", email)
             if "Employee" not in [r.role for r in u.roles]:
-                u.append("roles", {"role": "Employee"})
-                u.save(ignore_permissions=True)
+                u.add_roles("Employee")
                 print(f"  + Granted Employee role to {email}")
     frappe.db.commit()
 
