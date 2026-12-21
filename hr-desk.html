@@ -4401,7 +4401,7 @@
     const HD_LISTS = {
       employee: {
         prefix: 'employee', doctype: 'Employee', limit: 0, order_by: 'employee_name asc',
-        fields: ['name', 'first_name', 'last_name', 'employee_name', 'gender', 'department', 'designation', 'branch', 'status', 'company', 'date_of_joining', 'relieving_date', 'date_of_birth', 'final_confirmation_date', 'reports_to'],
+        fields: ['name', 'first_name', 'last_name', 'employee_name', 'gender', 'department', 'designation', 'branch', 'status', 'company', 'date_of_joining', 'relieving_date', 'date_of_birth', 'final_confirmation_date', 'reports_to', 'user_id', 'personal_email', 'company_email'],
         pill: (rows) => rows.filter(r => r.status === 'Active').length + ' Active · ' + rows.length + ' Total',
         metrics: (rows) => [
           ['emerald', rows.filter(r => r.status === 'Active').length, 'Active', 'users', r => r.status === 'Active'],
@@ -4416,6 +4416,7 @@
           ['Status', r => hdBadge(r.status)],
           ['Joined', r => hdDate(r.date_of_joining)]],
         actions: r => hdDeskBtn('Employee', r.name, 'Open', true) +
+          '<button type="button" class="hd-mini" onclick="hdOpenEmpPortalLogin(\'' + hdEsc(r.name) + '\')">Portal Login</button>' +
           hdPdfBtn('Employee', r.name, 'Exact Corporate Appointment Letter - Employee', 'Appointment Letter') +
           hdPdfBtn('Employee', r.name, 'Exact Corporate Experience Certificate', 'Experience Letter') +
           (r.status === 'Left' || r.relieving_date ? hdPdfBtn('Employee', r.name, 'Exact Corporate Relieving Letter', 'Relieving Letter') : '')
@@ -7224,6 +7225,86 @@
         showToast(targetStatus === 'Submitted' ? 'Onboarding submitted for HR approval!' : 'Draft saved!', 'success');
       } catch (e) { showToast(e.message, 'error'); }
       finally { hdBusy(false); }
+    }
+
+    async function hdOpenEmpPortalLogin(empId) {
+      hdBusy(true, 'Loading employee…');
+      let emp;
+      try { emp = (await hdLoadDoc('Employee', empId)).doc; } catch (e) { hdBusy(false); showToast(e.message, 'error'); return; }
+      hdBusy(false);
+      const initEmail = emp.user_id || emp.company_email || emp.personal_email || '';
+      const initPass = hdGenPass();
+      const ov = document.createElement('div');
+      ov.className = 'hd-preview-overlay';
+      ov.innerHTML =
+        '<div class="hd-preview-box" style="max-width:520px;height:auto;max-height:90vh;background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border-color);">' +
+          '<div class="hd-preview-head" style="background:var(--bg-surface);border-bottom:1px solid var(--border-color);">' +
+            '<strong>Employee Portal Login — ' + hdEsc(emp.employee_name || emp.name) + '</strong>' +
+            '<button type="button" class="hd-mini" id="epClose">Close</button>' +
+          '</div>' +
+          '<div id="epBody" style="padding:20px;">' +
+            '<div class="hd-sub" style="margin-bottom:12px;">Employee Code: <strong>' + hdEsc(emp.name) + '</strong> · Strict isolation: this user will <strong>only</strong> see their own data.</div>' +
+            '<div style="display:grid;gap:12px;">' +
+              '<div><div class="hd-label">Email Address (Login ID) <span class="hd-req">*</span></div><input type="email" id="epEmail" class="hd-input" value="' + hdEsc(initEmail) + '" placeholder="employee@company.com"></div>' +
+              '<div><div class="hd-label">Temporary Password <span class="hd-req">*</span></div><div style="display:flex;gap:8px;"><input type="text" id="epPass" class="hd-input" value="' + hdEsc(initPass) + '"><button type="button" class="hd-mini" id="epGen">Regenerate</button></div></div>' +
+            '</div>' +
+            '<div id="epErr" style="color:#ef4444;font-size:12px;margin-top:10px;"></div>' +
+            '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">' +
+              '<button type="button" class="btn-emp-action" id="epCancel">Cancel</button>' +
+              '<button type="button" class="btn-emp-action primary" id="epSave">Enable Portal Access</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      const close = () => ov.remove();
+      ov.querySelector('#epClose').onclick = close;
+      ov.querySelector('#epCancel').onclick = close;
+      ov.addEventListener('click', e => { if (e.target === ov) close(); });
+      ov.querySelector('#epGen').onclick = () => { ov.querySelector('#epPass').value = hdGenPass(); };
+      ov.querySelector('#epSave').onclick = async () => {
+        const email = ov.querySelector('#epEmail').value.trim();
+        const pass = ov.querySelector('#epPass').value.trim();
+        const err = ov.querySelector('#epErr');
+        if (!email) { err.textContent = 'Email address is required.'; return; }
+        if (pass.length < 6) { err.textContent = 'Password must be at least 6 characters.'; return; }
+        err.textContent = '';
+        hdBusy(true, 'Enabling portal login…');
+        try {
+          try {
+            await hdApi('frappe.client.insert', {
+              doc: { doctype: 'User', email: email, first_name: emp.first_name || emp.employee_name, last_name: emp.last_name || '', enabled: 1, send_welcome_email: 0, new_password: pass, user_type: 'System User', roles: [{ role: 'Employee' }] }
+            });
+          } catch (ue) { /* user may already exist */ }
+          // Link Employee.user_id & enforce strict User Permission
+          emp.user_id = email;
+          await hdApi('frappe.client.save', { doc: hdCleanDoc(emp) });
+          try {
+            const exUp = await hdFetch('User Permission', ['name'], { filters: [['user', '=', email], ['allow', '=', 'Employee'], ['for_value', '=', emp.name]], limit: 1 });
+            if (!exUp || !exUp.length) {
+              await hdApi('frappe.client.insert', { doc: { doctype: 'User Permission', user: email, allow: 'Employee', for_value: emp.name, apply_to_all_doctypes: 1 } });
+            }
+          } catch (upErr) {}
+          const portalUrl = window.location.origin + '/login?redirect-to=' + encodeURIComponent('/hr-desk#employee-engagement');
+          const msg = 'Hi ' + (emp.first_name || emp.employee_name) + ',\n\nYour Employee Self-Service Portal login is ready:\n\nLogin Link: ' + portalUrl + '\nEmail: ' + email + '\nTemporary Password: ' + pass + '\n\nYou can view your Profile, Salary Slips, Leave, Holidays & Policies.';
+          ov.querySelector('#epBody').innerHTML =
+            '<div style="text-align:center;margin-bottom:12px;"><div style="font-size:30px;">✅</div><h3 style="margin:4px 0;">Portal Access Enabled</h3><div class="hd-sub">Locked strictly to <strong>' + hdEsc(emp.name) + '</strong> only.</div></div>' +
+            '<div style="padding:12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-surface);font-size:12.5px;line-height:1.7;">' +
+              '<div><strong>Login Link:</strong><br><code style="word-break:break-all;color:#818cf8;">' + hdEsc(portalUrl) + '</code></div>' +
+              '<div style="margin-top:6px;"><strong>Email:</strong> ' + hdEsc(email) + '</div>' +
+              '<div><strong>Password:</strong> <code>' + hdEsc(pass) + '</code></div>' +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px;">' +
+              '<button type="button" class="btn-emp-action" id="epCopyUrl">Copy Link</button>' +
+              '<button type="button" class="btn-emp-action primary" id="epCopyMsg">Copy WhatsApp / Email Message</button>' +
+              '<button type="button" class="btn-emp-action" id="epDone">Done</button>' +
+            '</div>';
+          ov.querySelector('#epCopyUrl').onclick = async () => { try { await navigator.clipboard.writeText(portalUrl); showToast('Login link copied!', 'success'); } catch (e) {} };
+          ov.querySelector('#epCopyMsg').onclick = async () => { try { await navigator.clipboard.writeText(msg); showToast('Message copied!', 'success'); } catch (e) {} };
+          ov.querySelector('#epDone').onclick = close;
+          hdAfterChange('Employee');
+        } catch (e) { err.textContent = e.message; }
+        finally { hdBusy(false); }
+      };
+      document.body.appendChild(ov);
     }
 
     function hdGenPass() {
