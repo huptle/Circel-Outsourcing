@@ -5852,6 +5852,12 @@
           if (!f.doc.from_date) f.doc.from_date = hdToday();
         }
       },
+      'Employee Separation': {
+        __new: async (f) => {
+          if (!f.doc.boarding_begins_on) f.doc.boarding_begins_on = hdToday();
+          if (!f.doc.resignation_letter_date) f.doc.resignation_letter_date = hdToday();
+        }
+      },
       '*': {
         company: async (f) => {
           // currency follows the company, as in the desk
@@ -7209,8 +7215,11 @@
       if (targetStatus === 'Submitted') HD_ONB.doc.submitted_on = new Date().toISOString().slice(0, 19).replace('T', ' ');
       hdBusy(true, targetStatus === 'Submitted' ? 'Submitting…' : 'Saving draft…');
       try {
-        const res = await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(HD_ONB.doc), action: 'Save' });
-        if (res.docs && res.docs[0]) HD_ONB.doc = res.docs[0];
+        const res = HD_ONB.doc.__islocal
+          ? await hdApi('frappe.client.insert', { doc: hdCleanDoc(HD_ONB.doc) })
+          : await hdApi('frappe.client.save', { doc: hdCleanDoc(HD_ONB.doc) });
+        if (res.message) HD_ONB.doc = res.message;
+        else if (res.docs && res.docs[0]) HD_ONB.doc = res.docs[0];
         hdMyOnbRender();
         showToast(targetStatus === 'Submitted' ? 'Onboarding submitted for HR approval!' : 'Draft saved!', 'success');
       } catch (e) { showToast(e.message, 'error'); }
@@ -7284,24 +7293,24 @@
           if (makeUser) {
             try {
               const userDoc = {
-                doctype: 'User', __islocal: 1,
+                doctype: 'User',
                 email: email, first_name: first, last_name: last, mobile_no: mobile,
                 enabled: 1, send_welcome_email: 0, new_password: pass,
                 user_type: 'System User',
-                roles: [{ doctype: 'Has Role', role: 'Employee' }]
+                roles: [{ role: 'Employee' }]
               };
-              await hdApi('frappe.desk.form.save.savedocs', { doc: userDoc, action: 'Save' });
+              await hdApi('frappe.client.insert', { doc: userDoc });
               userNote = 'Login account created!';
             } catch (ue) {
               userNote = 'User account already exists (or skipped: ' + ue.message + ')';
             }
           }
           const onbDoc = {
-            doctype: HD_ONB_DT, __islocal: 1,
+            doctype: HD_ONB_DT,
             employee_email: email, first_name: first, last_name: last,
             mobile_no: mobile, company: comp, status: 'Draft'
           };
-          await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(onbDoc), action: 'Save' });
+          await hdApi('frappe.client.insert', { doc: onbDoc });
           hdLoadOnboardingApprovals();
           const portalUrl = window.location.origin + '/login?redirect-to=' + encodeURIComponent('/hr-desk#my-onboarding');
           const msg = 'Hi ' + first + ',\n\nWelcome to ' + comp + '! Please complete your onboarding details & upload your documents using your dedicated login:\n\n' +
@@ -7399,7 +7408,7 @@
           fresh.reviewer_remarks = remarks;
           fresh.reviewed_by = (window.hrDesk && window.hrDesk.user) || '';
           fresh.reviewed_on = new Date().toISOString().slice(0, 19).replace('T', ' ');
-          await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(fresh), action: 'Save' });
+          await hdApi('frappe.client.save', { doc: hdCleanDoc(fresh) });
           ov.remove(); showToast('Submission rejected with remarks.', 'info'); hdLoadOnboardingApprovals();
         } catch (e) { showToast(e.message, 'error'); } finally { hdBusy(false); }
       };
@@ -7442,14 +7451,16 @@
             custom_fathers_name: fresh.fathers_name || empDoc.custom_fathers_name,
             custom_spouse_name: fresh.spouse_name || empDoc.custom_spouse_name
           });
-          const empRes = await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(empDoc), action: 'Save' });
-          const savedEmp = (empRes.docs && empRes.docs[0] && empRes.docs[0].name) || empId;
+          const empRes = empId
+            ? await hdApi('frappe.client.save', { doc: hdCleanDoc(empDoc) })
+            : await hdApi('frappe.client.insert', { doc: hdCleanDoc(empDoc) });
+          const savedEmp = (empRes.message && empRes.message.name) || (empRes.docs && empRes.docs[0] && empRes.docs[0].name) || empId;
           fresh.employee = savedEmp;
           fresh.status = 'Approved';
           fresh.reviewer_remarks = 'Approved & synced to ' + savedEmp;
           fresh.reviewed_by = (window.hrDesk && window.hrDesk.user) || '';
           fresh.reviewed_on = new Date().toISOString().slice(0, 19).replace('T', ' ');
-          await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(fresh), action: 'Save' });
+          await hdApi('frappe.client.save', { doc: hdCleanDoc(fresh) });
           ov.remove();
           showToast('Approved! Employee ' + savedEmp + ' updated in Employee Master.', 'success');
           hdAfterChange('Employee');
