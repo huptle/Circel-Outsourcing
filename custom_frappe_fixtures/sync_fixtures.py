@@ -191,12 +191,82 @@ def sync_employee_custom_fields():
             print(f"  + Created Custom Field: {name}")
     frappe.db.commit()
 
+def sync_onboarding_submission_doctype():
+    import frappe
+    dt_name = "Employee Onboarding Submission"
+    if frappe.db.exists("DocType", dt_name):
+        return
+    doc = frappe.get_doc({
+        "doctype": "DocType",
+        "name": dt_name,
+        "module": "HR",
+        "custom": 1,
+        "autoname": "format:ONB-{YYYY}-{#####}",
+        "title_field": "first_name",
+        "track_changes": 1,
+        "fields": [
+            {"fieldname": "employee", "label": "Employee", "fieldtype": "Link", "options": "Employee"},
+            {"fieldname": "employee_email", "label": "Employee Email", "fieldtype": "Data", "reqd": 1, "in_list_view": 1},
+            {"fieldname": "company", "label": "Company", "fieldtype": "Link", "options": "Company", "in_list_view": 1},
+            {"fieldname": "status", "label": "Status", "fieldtype": "Select", "options": "Draft\nSubmitted\nApproved\nRejected", "default": "Draft", "in_list_view": 1},
+            {"fieldname": "sec_personal", "label": "Personal & Photo", "fieldtype": "Section Break"},
+            {"fieldname": "first_name", "label": "First Name", "fieldtype": "Data", "reqd": 1, "in_list_view": 1},
+            {"fieldname": "middle_name", "label": "Middle Name", "fieldtype": "Data"},
+            {"fieldname": "last_name", "label": "Last Name", "fieldtype": "Data"},
+            {"fieldname": "date_of_birth", "label": "Date of Birth", "fieldtype": "Date"},
+            {"fieldname": "gender", "label": "Gender", "fieldtype": "Select", "options": "\nMale\nFemale\nOther\nPrefer not to say"},
+            {"fieldname": "mobile_no", "label": "Mobile Number", "fieldtype": "Data"},
+            {"fieldname": "blood_group", "label": "Blood Group", "fieldtype": "Select", "options": "\nA+\nA-\nB+\nB-\nAB+\nAB-\nO+\nO-"},
+            {"fieldname": "marital_status", "label": "Marital Status", "fieldtype": "Select", "options": "\nSingle\nMarried\nDivorced\nWidowed"},
+            {"fieldname": "profile_photo", "label": "Profile Photo", "fieldtype": "Attach Image"},
+            {"fieldname": "sec_family", "label": "Family & Emergency", "fieldtype": "Section Break"},
+            {"fieldname": "fathers_name", "label": "Father's Name", "fieldtype": "Data"},
+            {"fieldname": "spouse_name", "label": "Spouse Name", "fieldtype": "Data"},
+            {"fieldname": "emergency_contact_name", "label": "Emergency Contact Name", "fieldtype": "Data"},
+            {"fieldname": "emergency_contact_number", "label": "Emergency Contact Number", "fieldtype": "Data"},
+            {"fieldname": "current_address", "label": "Current Address", "fieldtype": "Small Text"},
+            {"fieldname": "permanent_address", "label": "Permanent Address", "fieldtype": "Small Text"},
+            {"fieldname": "address_proof", "label": "Address Proof", "fieldtype": "Attach"},
+            {"fieldname": "sec_kyc", "label": "KYC & Bank Details", "fieldtype": "Section Break"},
+            {"fieldname": "aadhaar_number", "label": "Aadhaar Number", "fieldtype": "Data"},
+            {"fieldname": "aadhaar_doc", "label": "Aadhaar Document", "fieldtype": "Attach"},
+            {"fieldname": "pan_number", "label": "PAN Number", "fieldtype": "Data"},
+            {"fieldname": "pan_doc", "label": "PAN Document", "fieldtype": "Attach"},
+            {"fieldname": "uan_number", "label": "UAN Number", "fieldtype": "Data"},
+            {"fieldname": "esic_number", "label": "ESIC Number", "fieldtype": "Data"},
+            {"fieldname": "bank_name", "label": "Bank Name", "fieldtype": "Data"},
+            {"fieldname": "bank_ac_no", "label": "Bank Account Number", "fieldtype": "Data"},
+            {"fieldname": "ifsc_code", "label": "IFSC Code", "fieldtype": "Data"},
+            {"fieldname": "bank_proof", "label": "Cancelled Cheque / Passbook", "fieldtype": "Attach"},
+            {"fieldname": "sec_edu", "label": "Qualification & Experience", "fieldtype": "Section Break"},
+            {"fieldname": "highest_qualification", "label": "Highest Qualification", "fieldtype": "Data"},
+            {"fieldname": "qualification_doc", "label": "Qualification Certificate", "fieldtype": "Attach"},
+            {"fieldname": "previous_employer", "label": "Previous Employer", "fieldtype": "Data"},
+            {"fieldname": "total_experience", "label": "Total Experience (Years)", "fieldtype": "Data"},
+            {"fieldname": "sec_review", "label": "HR Verification", "fieldtype": "Section Break"},
+            {"fieldname": "reviewer_remarks", "label": "Reviewer Remarks", "fieldtype": "Small Text"},
+            {"fieldname": "submitted_on", "label": "Submitted On", "fieldtype": "Datetime"},
+            {"fieldname": "reviewed_by", "label": "Reviewed By", "fieldtype": "Data"},
+            {"fieldname": "reviewed_on", "label": "Reviewed On", "fieldtype": "Datetime"},
+        ],
+        "permissions": [
+            {"role": "System Manager", "read": 1, "write": 1, "create": 1, "delete": 1, "export": 1},
+            {"role": "HR Manager", "read": 1, "write": 1, "create": 1, "delete": 1, "export": 1},
+            {"role": "HR User", "read": 1, "write": 1, "create": 1, "export": 1},
+            {"role": "Employee", "read": 1, "write": 1, "create": 1},
+        ],
+    })
+    doc.insert(ignore_permissions=True)
+    frappe.db.commit()
+    print(f"  + Created DocType: {dt_name}")
+
 def sync_all():
     import frappe
     sync_client_scripts()
     sync_print_formats()
     sync_company_logos()
     sync_employee_custom_fields()
+    sync_onboarding_submission_doctype()
     frappe.clear_cache()
     print("✓ All custom fixtures synced successfully and cache cleared!")
 

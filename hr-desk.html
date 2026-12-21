@@ -2218,6 +2218,27 @@
         </span>
         <span class="menu-text">Org Chart</span>
       </a>
+
+      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'My Onboarding')">
+        <span class="menu-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="8.5" cy="7" r="4"></circle>
+            <polyline points="17 11 19 13 23 9"></polyline>
+          </svg>
+        </span>
+        <span class="menu-text">My Onboarding</span>
+      </a>
+
+      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Onboarding Approvals')">
+        <span class="menu-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </span>
+        <span class="menu-text">Onboarding Approvals</span>
+      </a>
     </nav>
 
     <!-- Sidebar User Footer -->
@@ -3164,6 +3185,62 @@
         </section>
       </div>
 
+      <!-- VIEW 15: EMPLOYEE SELF-ONBOARDING PORTAL (4-STEP WIZARD) -->
+      <div class="workspace-view" id="view-my-onboarding">
+        <section class="page-header">
+          <div class="header-row">
+            <div class="title-area">
+              <h1>
+                <span>My Onboarding</span>
+                <span class="live-status-pill"><span class="pulse-dot"></span><span id="myOnbPill">Loading…</span></span>
+              </h1>
+              <p>Complete your personal, family, KYC, bank &amp; qualification details with documents and submit for HR verification.</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn-emp-action" onclick="hdMyOnbSave('Draft')">Save Draft</button>
+              <button type="button" class="btn-emp-action primary" onclick="hdMyOnbSave('Submitted')">Submit for Approval</button>
+            </div>
+          </div>
+          <div id="myOnbBanner"></div>
+          <div class="hd-lg-wrap">
+            <div class="hd-lg-steps" id="myOnbSteps">
+              <div class="hd-lg-step active" data-step="1" onclick="hdMyOnbGo(1)"><span class="n">1</span><span>Personal &amp; Photo</span></div>
+              <div class="hd-lg-step" data-step="2" onclick="hdMyOnbGo(2)"><span class="n">2</span><span>Family &amp; Address</span></div>
+              <div class="hd-lg-step" data-step="3" onclick="hdMyOnbGo(3)"><span class="n">3</span><span>KYC &amp; Bank Details</span></div>
+              <div class="hd-lg-step" data-step="4" onclick="hdMyOnbGo(4)"><span class="n">4</span><span>Qualification &amp; Submit</span></div>
+              <div class="hd-lg-summary" id="myOnbSummary">Complete all 4 steps and click <strong>Submit for Approval</strong>.</div>
+            </div>
+            <div class="hd-lg-panel" id="myOnbPanel"><div class="hd-state">Loading your onboarding form…</div></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW 16: HR ADMIN ONBOARDING APPROVALS (MAKER-CHECKER) -->
+      <div class="workspace-view" id="view-onboarding-approvals">
+        <section class="page-header">
+          <div class="header-row">
+            <div class="title-area">
+              <h1>
+                <span>Onboarding Approvals</span>
+                <span class="live-status-pill"><span class="pulse-dot"></span><span id="onbAppPill">Loading…</span></span>
+              </h1>
+              <p>Review, verify documents, approve (auto-sync to Employee Master) or reject employee self-onboarding submissions with remarks.</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn-emp-action primary" onclick="hdInviteEmployeeOnboarding()">+ Invite Employee</button>
+              <button type="button" class="btn-emp-action" onclick="hdLoadOnboardingApprovals()">Refresh</button>
+            </div>
+          </div>
+          <div class="metrics-grid" id="onbAppMetrics"></div>
+          <div class="table-container">
+            <table class="modern-table">
+              <thead><tr><th>Employee</th><th>Email</th><th>Company</th><th>Submitted On</th><th>Status</th><th>Remarks</th><th>Actions</th></tr></thead>
+              <tbody id="onbAppRows"><tr><td colspan="7"><div class="hd-state">Loading submissions…</div></td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
     </div>
   </main>
 
@@ -3618,7 +3695,9 @@
       'Master & Company': 'view-master-admin',
       'Employee Engagement': 'view-engagement',
       'Generate Letter': 'view-letter-generator',
-      'Org Chart': 'view-org-chart'
+      'Org Chart': 'view-org-chart',
+      'My Onboarding': 'view-my-onboarding',
+      'Onboarding Approvals': 'view-onboarding-approvals'
     };
 
     function navigateSidebar(event, title) {
@@ -7001,6 +7080,292 @@
       } catch (e) { hdState(box, e.message, true); }
     }
 
+    // ---- Employee Self-Onboarding Portal (4-Step Wizard) & HR Admin Maker-Checker Approvals ----
+    let HD_ONB = { step: 1, doc: null };
+    const HD_ONB_DT = 'Employee Onboarding Submission';
+    async function hdOnbUploadFile(field) {
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.onchange = async () => {
+        if (!inp.files || !inp.files[0]) return;
+        hdBusy(true, 'Uploading ' + inp.files[0].name + '…');
+        try {
+          const fd = new FormData();
+          fd.append('file', inp.files[0]);
+          fd.append('is_private', '1');
+          const r = await fetch('/api/method/upload_file', {
+            method: 'POST', credentials: 'include',
+            headers: { 'X-Frappe-CSRF-Token': window.csrf_token },
+            body: fd
+          });
+          const j = await r.json();
+          if (!r.ok || !j.message || !j.message.file_url) throw new Error('Upload failed');
+          HD_ONB.doc[field] = j.message.file_url;
+          showToast('Uploaded ' + inp.files[0].name, 'success');
+          hdMyOnbRender();
+        } catch (e) { showToast(e.message, 'error'); }
+        finally { hdBusy(false); }
+      };
+      inp.click();
+    }
+    function hdOnbReadInputs() {
+      document.querySelectorAll('#myOnbPanel [data-onb]').forEach(el => {
+        HD_ONB.doc[el.dataset.onb] = el.value;
+      });
+    }
+    function hdMyOnbGo(step) {
+      if (HD_ONB.doc) hdOnbReadInputs();
+      HD_ONB.step = step;
+      hdMyOnbRender();
+    }
+    async function hdLoadMyOnboarding() {
+      const userEmail = (window.hrDesk && window.hrDesk.user) || '';
+      try {
+        const rows = await hdFetch(HD_ONB_DT, ['*'], { filters: [['employee_email', '=', userEmail]], order_by: 'modified desc', limit: 1 });
+        if (rows && rows.length) {
+          HD_ONB.doc = rows[0];
+        } else {
+          HD_ONB.doc = {
+            doctype: HD_ONB_DT, __islocal: 1,
+            employee_email: userEmail,
+            company: (HD_ACTIVE_COMPANY !== 'ALL' ? HD_ACTIVE_COMPANY : (window.hrDesk && window.hrDesk.defaultCompany)) || 'Circle Outsourcing',
+            status: 'Draft', first_name: '', middle_name: '', last_name: ''
+          };
+        }
+        hdMyOnbRender();
+      } catch (e) {
+        const panel = document.getElementById('myOnbPanel');
+        if (panel) hdState(panel, 'Onboarding form not initialized yet: ' + e.message, true);
+      }
+    }
+    function hdMyOnbRender() {
+      const d = HD_ONB.doc || {};
+      const locked = ['Submitted', 'Approved'].includes(d.status);
+      hdSetText('myOnbPill', d.status || 'Draft');
+      const banner = document.getElementById('myOnbBanner');
+      if (banner) {
+        if (d.status === 'Submitted') banner.innerHTML = '<div class="hd-basis-bar" style="border-color:#6366f1;background:rgba(99,102,241,.08);">⏳ <strong>Submitted for HR Review</strong> — Your onboarding details are locked while HR verifies them.</div>';
+        else if (d.status === 'Approved') banner.innerHTML = '<div class="hd-basis-bar" style="border-color:#10b981;background:rgba(16,185,129,.1);">✅ <strong>Approved!</strong> Welcome aboard — your details are synced to Employee Master' + (d.employee ? ' (Code: <strong>' + hdEsc(d.employee) + '</strong>)' : '') + '.</div>';
+        else if (d.status === 'Rejected') banner.innerHTML = '<div class="hd-basis-bar" style="border-color:#ef4444;background:rgba(239,68,68,.1);">❌ <strong>Action Required (Rejected by HR):</strong> ' + hdEsc(d.reviewer_remarks || 'Please review and resubmit.') + '</div>';
+        else banner.innerHTML = '';
+      }
+      document.querySelectorAll('#myOnbSteps .hd-lg-step').forEach(el => el.classList.toggle('active', Number(el.dataset.step) === HD_ONB.step));
+      const inp = (fn, label, type = 'text', req = false) =>
+        '<div><div class="hd-label">' + hdEsc(label) + (req ? ' <span class="hd-req">*</span>' : '') + '</div>' +
+        '<input type="' + type + '" class="hd-input" data-onb="' + fn + '" value="' + hdEsc(d[fn] || '') + '"' + (locked ? ' disabled' : '') + '></div>';
+      const sel = (fn, label, opts) =>
+        '<div><div class="hd-label">' + hdEsc(label) + '</div><select class="hd-input" data-onb="' + fn + '"' + (locked ? ' disabled' : '') + '>' +
+        opts.map(o => '<option value="' + hdEsc(o) + '"' + ((d[fn] || '') === o ? ' selected' : '') + '>' + hdEsc(o || '— Select —') + '</option>').join('') + '</select></div>';
+      const ta = (fn, label) =>
+        '<div style="grid-column:1/-1;"><div class="hd-label">' + hdEsc(label) + '</div><textarea class="hd-input" rows="2" data-onb="' + fn + '"' + (locked ? ' disabled' : '') + '>' + hdEsc(d[fn] || '') + '</textarea></div>';
+      const up = (fn, label) =>
+        '<div><div class="hd-label">' + hdEsc(label) + '</div><div style="display:flex;align-items:center;gap:8px;">' +
+        (locked ? '' : '<button type="button" class="hd-mini" onclick="hdOnbUploadFile(\'' + fn + '\')">📎 Upload</button>') +
+        (d[fn] ? '<a href="' + hdEsc(d[fn]) + '" target="_blank" class="hd-sub" style="color:#6366f1;font-weight:600;">View Uploaded File ↗</a>' : '<span class="hd-sub">Not uploaded</span>') + '</div></div>';
+      const grid = (inner) => '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">' + inner + '</div>';
+      let body = '';
+      if (HD_ONB.step === 1) {
+        body = '<h3 style="margin:0 0 14px;">Step 1: Personal &amp; Photo</h3>' + grid(
+          inp('first_name', 'First Name', 'text', true) + inp('middle_name', 'Middle Name') + inp('last_name', 'Last Name') +
+          inp('date_of_birth', 'Date of Birth', 'date') + sel('gender', 'Gender', ['', 'Male', 'Female', 'Other', 'Prefer not to say']) +
+          inp('mobile_no', 'Mobile Number') + sel('blood_group', 'Blood Group', ['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']) +
+          sel('marital_status', 'Marital Status', ['', 'Single', 'Married', 'Divorced', 'Widowed']) + up('profile_photo', 'Profile Photo')
+        );
+      } else if (HD_ONB.step === 2) {
+        body = '<h3 style="margin:0 0 14px;">Step 2: Family, Emergency &amp; Address</h3>' + grid(
+          inp('fathers_name', "Father's Name") + inp('spouse_name', 'Spouse Name') +
+          inp('emergency_contact_name', 'Emergency Contact Name') + inp('emergency_contact_number', 'Emergency Contact Number') +
+          ta('current_address', 'Current Address') + ta('permanent_address', 'Permanent Address') + up('address_proof', 'Address Proof (Aadhaar/Utility Bill)')
+        );
+      } else if (HD_ONB.step === 3) {
+        body = '<h3 style="margin:0 0 14px;">Step 3: KYC &amp; Bank Details</h3>' + grid(
+          inp('aadhaar_number', 'Aadhaar Number') + up('aadhaar_doc', 'Aadhaar Copy') +
+          inp('pan_number', 'PAN Number') + up('pan_doc', 'PAN Card Copy') +
+          inp('uan_number', 'UAN Number') + inp('esic_number', 'ESIC Number') +
+          inp('bank_name', 'Bank Name') + inp('bank_ac_no', 'Bank Account Number') +
+          inp('ifsc_code', 'IFSC Code') + up('bank_proof', 'Cancelled Cheque / Passbook')
+        );
+      } else {
+        body = '<h3 style="margin:0 0 14px;">Step 4: Qualification, Experience &amp; Submit</h3>' + grid(
+          inp('highest_qualification', 'Highest Qualification') + up('qualification_doc', 'Degree / Certificate') +
+          inp('previous_employer', 'Previous Employer') + inp('total_experience', 'Total Experience (Years)')
+        ) + (locked ? '' : '<p class="hd-sub" style="margin-top:16px;">Please review all 4 steps and click <strong>Submit for Approval</strong> to send your profile to HR for verification.</p>');
+      }
+      const nav = '<div style="display:flex;justify-content:space-between;margin-top:22px;">' +
+        '<button type="button" class="btn-emp-action" ' + (HD_ONB.step === 1 ? 'disabled' : 'onclick="hdMyOnbGo(' + (HD_ONB.step - 1) + ')"') + '>← Previous</button>' +
+        (HD_ONB.step < 4
+          ? '<button type="button" class="btn-emp-action primary" onclick="hdMyOnbGo(' + (HD_ONB.step + 1) + ')">Next →</button>'
+          : (locked ? '' : '<button type="button" class="btn-emp-action primary" onclick="hdMyOnbSave(\'Submitted\')">✅ Submit for HR Approval</button>')) +
+        '</div>';
+      const panel = document.getElementById('myOnbPanel');
+      if (panel) panel.innerHTML = '<div>' + body + '</div>' + nav;
+    }
+    async function hdMyOnbSave(targetStatus) {
+      if (!HD_ONB.doc) return;
+      hdOnbReadInputs();
+      if (!HD_ONB.doc.first_name) { showToast('Please enter your First Name in Step 1.', 'error'); hdMyOnbGo(1); return; }
+      if (targetStatus === 'Submitted' && !(await hdConfirm('Submit onboarding details?', 'HR will verify your details & documents before approving.', 'Submit'))) return;
+      HD_ONB.doc.status = targetStatus;
+      if (targetStatus === 'Submitted') HD_ONB.doc.submitted_on = new Date().toISOString().slice(0, 19).replace('T', ' ');
+      hdBusy(true, targetStatus === 'Submitted' ? 'Submitting…' : 'Saving draft…');
+      try {
+        const res = await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(HD_ONB.doc), action: 'Save' });
+        if (res.docs && res.docs[0]) HD_ONB.doc = res.docs[0];
+        hdMyOnbRender();
+        showToast(targetStatus === 'Submitted' ? 'Onboarding submitted for HR approval!' : 'Draft saved!', 'success');
+      } catch (e) { showToast(e.message, 'error'); }
+      finally { hdBusy(false); }
+    }
+
+    async function hdInviteEmployeeOnboarding() {
+      const email = prompt('New Employee Email Address (used for login):', '');
+      if (!email) return;
+      const first = prompt('Employee First Name:', '');
+      if (!first) return;
+      const last = prompt('Employee Last Name (optional):', '') || '';
+      const comp = HD_ACTIVE_COMPANY !== 'ALL' ? HD_ACTIVE_COMPANY : ((window.hrDesk && window.hrDesk.defaultCompany) || 'Circle Outsourcing');
+      hdBusy(true, 'Creating onboarding invite…');
+      try {
+        const doc = { doctype: HD_ONB_DT, __islocal: 1, employee_email: email.trim(), first_name: first.trim(), last_name: last.trim(), company: comp, status: 'Draft' };
+        await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(doc), action: 'Save' });
+        const link = window.location.origin + window.location.pathname + '#my-onboarding';
+        try { await navigator.clipboard.writeText(link); } catch (e) {}
+        showToast('Invite created! Share link: ' + link, 'success');
+        hdLoadOnboardingApprovals();
+      } catch (e) { showToast(e.message, 'error'); }
+      finally { hdBusy(false); }
+    }
+    async function hdLoadOnboardingApprovals() {
+      const tbody = document.getElementById('onbAppRows');
+      const metrics = document.getElementById('onbAppMetrics');
+      if (!tbody) return;
+      try {
+        const all = await hdFetch(HD_ONB_DT, ['*'], { order_by: 'modified desc', limit: 200 });
+        const rows = (all || []).filter(r => !r.company || hdMatchCompany(r.company));
+        const pending = rows.filter(r => r.status === 'Submitted').length;
+        const approved = rows.filter(r => r.status === 'Approved').length;
+        const rejected = rows.filter(r => r.status === 'Rejected').length;
+        hdSetText('onbAppPill', pending + ' Pending Review');
+        if (metrics) {
+          metrics.innerHTML =
+            hdMetric('amber', pending, 'Pending Review', 'users') +
+            hdMetric('emerald', approved, 'Approved', 'users') +
+            hdMetric('blue', rows.filter(r => r.status === 'Draft').length, 'In Progress (Draft)', 'users') +
+            hdMetric('purple', rejected, 'Rejected (Action Req)', 'users');
+        }
+        window.__HD_ONB_ROWS = rows;
+        if (!rows.length) { tbody.innerHTML = '<tr><td colspan="7"><div class="hd-state">No onboarding submissions yet. Click <strong>+ Invite Employee</strong> to start!</div></td></tr>'; return; }
+        tbody.innerHTML = rows.map((r, i) =>
+          '<tr><td><strong>' + hdEsc((r.first_name || '') + ' ' + (r.last_name || '')) + '</strong><div class="hd-sub">' + hdEsc(r.name) + '</div></td>' +
+          '<td>' + hdEsc(r.employee_email || '-') + '</td>' +
+          '<td>' + hdEsc(r.company || '-') + '</td>' +
+          '<td>' + hdDate(r.submitted_on || r.creation) + '</td>' +
+          '<td>' + hdBadge(r.status) + '</td>' +
+          '<td class="hd-sub">' + hdEsc(r.reviewer_remarks || '-') + '</td>' +
+          '<td><button type="button" class="btn-emp-action primary" style="padding:5px 10px;font-size:11.5px;" onclick="hdReviewOnboarding(' + i + ')">Review</button></td></tr>'
+        ).join('');
+      } catch (e) { hdState(tbody, e.message, true); }
+    }
+    function hdReviewOnboarding(idx) {
+      const r = (window.__HD_ONB_ROWS || [])[idx];
+      if (!r) return;
+      const ov = document.createElement('div');
+      ov.className = 'hd-preview-overlay';
+      const row = (l, v, isLink) => '<div style="padding:7px 0;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;gap:12px;font-size:12.5px;"><span style="color:#64748b;">' + hdEsc(l) + '</span>' + (isLink && v ? '<a href="' + hdEsc(v) + '" target="_blank" style="color:#4f46e5;font-weight:600;">View File ↗</a>' : '<strong>' + hdEsc(v || '-') + '</strong>') + '</div>';
+      ov.innerHTML =
+        '<div class="hd-preview-box" style="max-width:680px;height:auto;max-height:90vh;">' +
+          '<div class="hd-preview-head"><strong>Review Onboarding — ' + hdEsc((r.first_name || '') + ' ' + (r.last_name || '')) + ' (' + hdEsc(r.status) + ')</strong>' +
+            '<button type="button" class="hd-mini" id="onbRevClose">Close</button></div>' +
+          '<div style="padding:18px 20px;overflow-y:auto;">' +
+            row('Email', r.employee_email) + row('Company', r.company) + row('Date of Birth', r.date_of_birth) + row('Gender', r.gender) +
+            row('Mobile', r.mobile_no) + row('Blood Group', r.blood_group) + row('Marital Status', r.marital_status) +
+            row('Profile Photo', r.profile_photo, true) + row("Father's Name", r.fathers_name) + row('Spouse Name', r.spouse_name) +
+            row('Emergency Contact', (r.emergency_contact_name || '') + ' ' + (r.emergency_contact_number || '')) +
+            row('Current Address', r.current_address) + row('Permanent Address', r.permanent_address) + row('Address Proof', r.address_proof, true) +
+            row('Aadhaar Number', r.aadhaar_number) + row('Aadhaar Doc', r.aadhaar_doc, true) +
+            row('PAN Number', r.pan_number) + row('PAN Doc', r.pan_doc, true) +
+            row('UAN / ESIC', (r.uan_number || '-') + ' / ' + (r.esic_number || '-')) +
+            row('Bank / Account / IFSC', (r.bank_name || '-') + ' · ' + (r.bank_ac_no || '-') + ' · ' + (r.ifsc_code || '-')) +
+            row('Bank Proof', r.bank_proof, true) +
+            row('Qualification', r.highest_qualification) + row('Qualification Doc', r.qualification_doc, true) +
+            row('Previous Employer', r.previous_employer) + row('Total Experience', r.total_experience) +
+            (r.status !== 'Approved' ? '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">' +
+              '<button type="button" class="btn-emp-action" style="border-color:#ef4444;color:#ef4444;" id="onbRevReject">Reject with Remarks</button>' +
+              '<button type="button" class="btn-emp-action primary" id="onbRevApprove">✅ Approve &amp; Sync to Employee Master</button></div>' : '') +
+          '</div></div>';
+      ov.querySelector('#onbRevClose').onclick = () => ov.remove();
+      ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+      const rej = ov.querySelector('#onbRevReject');
+      if (rej) rej.onclick = async () => {
+        const remarks = prompt('Reason for rejection (employee will see this):', r.reviewer_remarks || '');
+        if (!remarks) return;
+        hdBusy(true, 'Rejecting…');
+        try {
+          const fresh = (await hdLoadDoc(HD_ONB_DT, r.name)).doc;
+          fresh.status = 'Rejected';
+          fresh.reviewer_remarks = remarks;
+          fresh.reviewed_by = (window.hrDesk && window.hrDesk.user) || '';
+          fresh.reviewed_on = new Date().toISOString().slice(0, 19).replace('T', ' ');
+          await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(fresh), action: 'Save' });
+          ov.remove(); showToast('Submission rejected with remarks.', 'info'); hdLoadOnboardingApprovals();
+        } catch (e) { showToast(e.message, 'error'); } finally { hdBusy(false); }
+      };
+      const app = ov.querySelector('#onbRevApprove');
+      if (app) app.onclick = async () => {
+        hdBusy(true, 'Approving & syncing to Employee Master…');
+        try {
+          const fresh = (await hdLoadDoc(HD_ONB_DT, r.name)).doc;
+          let empId = fresh.employee;
+          if (!empId && fresh.employee_email) {
+            const ex = await hdFetch('Employee', ['name'], { filters: [['personal_email', '=', fresh.employee_email]], limit: 1 });
+            if (ex && ex.length) empId = ex[0].name;
+          }
+          let empDoc;
+          if (empId) {
+            empDoc = (await hdLoadDoc('Employee', empId)).doc;
+          } else {
+            const md = await hdMeta('Employee');
+            empDoc = hdNewDoc(md, { status: 'Active', company: fresh.company || 'Circle Outsourcing', date_of_joining: hdToday() });
+          }
+          Object.assign(empDoc, {
+            first_name: fresh.first_name || empDoc.first_name,
+            middle_name: fresh.middle_name || empDoc.middle_name || '',
+            last_name: fresh.last_name || empDoc.last_name || '',
+            personal_email: fresh.employee_email || empDoc.personal_email,
+            date_of_birth: fresh.date_of_birth || empDoc.date_of_birth || '1995-01-01',
+            gender: fresh.gender || empDoc.gender || 'Prefer not to say',
+            cell_number: fresh.mobile_no || empDoc.cell_number,
+            blood_group: fresh.blood_group || empDoc.blood_group,
+            marital_status: fresh.marital_status || empDoc.marital_status,
+            person_to_be_contacted: fresh.emergency_contact_name || empDoc.person_to_be_contacted,
+            emergency_phone_number: fresh.emergency_contact_number || empDoc.emergency_phone_number,
+            current_address: fresh.current_address || empDoc.current_address,
+            permanent_address: fresh.permanent_address || empDoc.permanent_address,
+            pan_number: fresh.pan_number || empDoc.pan_number,
+            bank_name: fresh.bank_name || empDoc.bank_name,
+            bank_ac_no: fresh.bank_ac_no || empDoc.bank_ac_no,
+            ifsc_code: fresh.ifsc_code || empDoc.ifsc_code,
+            custom_aadhaar_number: fresh.aadhaar_number || empDoc.custom_aadhaar_number,
+            custom_fathers_name: fresh.fathers_name || empDoc.custom_fathers_name,
+            custom_spouse_name: fresh.spouse_name || empDoc.custom_spouse_name
+          });
+          const empRes = await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(empDoc), action: 'Save' });
+          const savedEmp = (empRes.docs && empRes.docs[0] && empRes.docs[0].name) || empId;
+          fresh.employee = savedEmp;
+          fresh.status = 'Approved';
+          fresh.reviewer_remarks = 'Approved & synced to ' + savedEmp;
+          fresh.reviewed_by = (window.hrDesk && window.hrDesk.user) || '';
+          fresh.reviewed_on = new Date().toISOString().slice(0, 19).replace('T', ' ');
+          await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(fresh), action: 'Save' });
+          ov.remove();
+          showToast('Approved! Employee ' + savedEmp + ' updated in Employee Master.', 'success');
+          hdAfterChange('Employee');
+          hdLoadOnboardingApprovals();
+        } catch (e) { showToast(e.message, 'error'); } finally { hdBusy(false); }
+      };
+      document.body.appendChild(ov);
+    }
+
     function hdLoadView(viewId) {
       const loaders = {
         'view-company': hdLoadCompanies,
@@ -7012,6 +7377,8 @@
         'view-engagement': hdLoadEngagement,
         'view-letter-generator': hdLgRender,
         'view-org-chart': hdLoadOrgChart,
+        'view-my-onboarding': hdLoadMyOnboarding,
+        'view-onboarding-approvals': hdLoadOnboardingApprovals,
         'view-employee-master': () => hdLoadList(HD_LISTS.employee),
         'view-salary-structure': () => hdLoadList(HD_LISTS.ssa),
         'view-process-payroll': () => hdLoadList(HD_LISTS.payroll),
