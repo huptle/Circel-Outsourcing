@@ -10,9 +10,16 @@ HR_DESK_ROLES = {"System Manager", "HR Manager", "HR User", "Employee"}
 
 
 def has_hr_desk_access() -> bool:
-    if frappe.session.user == "Administrator":
+    user = frappe.session.user
+    if user == "Administrator":
         return True
-    return bool(HR_DESK_ROLES & set(frappe.get_roles()))
+    if HR_DESK_ROLES & set(frappe.get_roles()):
+        return True
+    if frappe.db.exists("Employee", {"user_id": user}) or frappe.db.exists("Employee", {"personal_email": user}):
+        return True
+    if frappe.db.exists("Employee Onboarding Submission", {"employee_email": user}):
+        return True
+    return False
 
 
 # FIX-7b: Frappe reads this file only when the backend starts; the deploy workflows restart the backend when it changes.
