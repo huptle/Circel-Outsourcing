@@ -277,22 +277,22 @@ def sync_employee_portal_access():
 
     # 1. Ensure Employee role has read/create/write permissions needed for Self-Service Portal
     portal_perms = [
-        ("Employee", 1, 0, 0),
-        ("Employee Onboarding Submission", 1, 1, 1),
-        ("Leave Application", 1, 1, 1),
-        ("Salary Slip", 1, 0, 0),
-        ("Salary Structure Assignment", 1, 0, 0),
-        ("Holiday List", 1, 0, 0),
-        ("Note", 1, 0, 0),
-        ("Employee Separation", 1, 1, 1),
-        ("Employee Grievance", 1, 1, 1),
+        ("Employee", 1, 0, 0, 0),
+        ("Employee Onboarding Submission", 1, 1, 1, 1),
+        ("Leave Application", 1, 1, 1, 0),
+        ("Salary Slip", 1, 0, 0, 0),
+        ("Salary Structure Assignment", 1, 0, 0, 0),
+        ("Holiday List", 1, 0, 0, 0),
+        ("Note", 1, 0, 0, 0),
+        ("Employee Separation", 1, 1, 1, 0),
+        ("Employee Grievance", 1, 1, 1, 0),
     ]
-    for dt, r, w, c in portal_perms:
+    for dt, r, w, c, if_own in portal_perms:
         if not frappe.db.exists("DocType", dt):
             continue
         existing = frappe.db.exists("Custom DocPerm", {"parent": dt, "role": "Employee", "permlevel": 0})
         if existing:
-            frappe.db.set_value("Custom DocPerm", existing, {"read": r, "write": w, "create": c})
+            frappe.db.set_value("Custom DocPerm", existing, {"read": r, "write": w, "create": c, "if_owner": if_own})
         else:
             perm = frappe.get_doc({
                 "doctype": "Custom DocPerm",
@@ -304,15 +304,17 @@ def sync_employee_portal_access():
                 "read": r,
                 "write": w,
                 "create": c,
+                "if_owner": if_own,
             })
             perm.insert(ignore_permissions=True)
 
-    # 2. Ensure every invited/linked employee User has the Employee role AND Employee.user_id linked
-    emails = set()
+    # 2. Ensure every invited/linked employee User has the Employee role, Employee.user_id, AND strict User Permission
+    admin_roles = {"System Manager", "HR Manager", "HR User"}
+    emp_links = {}  # email -> emp_name
     if frappe.db.exists("DocType", "Employee Onboarding Submission"):
         for row in frappe.get_all("Employee Onboarding Submission", fields=["name", "employee_email", "employee"]):
             if row.employee_email:
-                emails.add(row.employee_email)
+                emp_links.setdefault(row.employee_email, row.employee)
             if row.employee and row.employee_email and frappe.db.exists("User", row.employee_email):
                 cur_uid = frappe.db.get_value("Employee", row.employee, "user_id")
                 if not cur_uid:
@@ -320,14 +322,28 @@ def sync_employee_portal_access():
     for e_row in frappe.get_all("Employee", fields=["name", "user_id", "personal_email"]):
         uid = e_row.user_id or (e_row.personal_email if e_row.personal_email and frappe.db.exists("User", e_row.personal_email) else None)
         if uid and frappe.db.exists("User", uid):
-            emails.add(uid)
+            emp_links[uid] = e_row.name
 
-    for email in emails:
-        if frappe.db.exists("User", email):
-            u = frappe.get_doc("User", email)
-            if "Employee" not in [r.role for r in u.roles]:
-                u.add_roles("Employee")
-                print(f"  + Granted Employee role to {email}")
+    for email, emp_name in emp_links.items():
+        if not frappe.db.exists("User", email):
+            continue
+        u = frappe.get_doc("User", email)
+        roles = {r.role for r in u.roles}
+        if "Employee" not in roles:
+            u.add_roles("Employee")
+            roles.add("Employee")
+            print(f"  + Granted Employee role to {email}")
+        # Strict row-level isolation: non-admin employees can ONLY see their own Employee record & linked docs
+        if emp_name and email != "Administrator" and not (admin_roles & roles):
+            if not frappe.db.exists("User Permission", {"user": email, "allow": "Employee", "for_value": emp_name}):
+                frappe.get_doc({
+                    "doctype": "User Permission",
+                    "user": email,
+                    "allow": "Employee",
+                    "for_value": emp_name,
+                    "apply_to_all_doctypes": 1,
+                }).insert(ignore_permissions=True)
+                print(f"  + Created strict User Permission for {email} -> {emp_name}")
     frappe.db.commit()
 
 def sync_all():
