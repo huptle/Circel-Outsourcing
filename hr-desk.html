@@ -7462,6 +7462,15 @@
           fresh.reviewed_by = (window.hrDesk && window.hrDesk.user) || '';
           fresh.reviewed_on = new Date().toISOString().slice(0, 19).replace('T', ' ');
           await hdApi('frappe.client.save', { doc: hdCleanDoc(fresh) });
+          // Create strict User Permission so this employee can ONLY see their own records across the entire HRMS
+          if (savedEmp && fresh.employee_email) {
+            try {
+              const exUp = await hdFetch('User Permission', ['name'], { filters: [['user', '=', fresh.employee_email], ['allow', '=', 'Employee'], ['for_value', '=', savedEmp]], limit: 1 });
+              if (!exUp || !exUp.length) {
+                await hdApi('frappe.client.insert', { doc: { doctype: 'User Permission', user: fresh.employee_email, allow: 'Employee', for_value: savedEmp, apply_to_all_doctypes: 1 } });
+              }
+            } catch (upErr) { /* ignore if permission already exists */ }
+          }
           ov.remove();
           showToast('Approved! Employee ' + savedEmp + ' updated in Employee Master.', 'success');
           hdAfterChange('Employee');
@@ -7514,6 +7523,10 @@
       const pm = document.getElementById('hdPayrollMonth');
       if (cs) cs.style.display = 'none';
       if (pm) pm.style.display = 'none';
+      // Hide Export/Import buttons for Employee-only users
+      document.querySelectorAll('.hd-toolbar-actions .hd-mini').forEach(btn => {
+        if (/export|import/i.test(btn.textContent || '')) btn.style.display = 'none';
+      });
       if (!window.location.hash || window.location.hash === '#hr-setup') {
         navigateSidebar(null, 'My Onboarding');
       }
