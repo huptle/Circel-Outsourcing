@@ -2056,7 +2056,7 @@
 
     <!-- Sidebar Navigation Menu -->
     <nav class="sidebar-menu">
-      <a href="#" class="menu-item active" onclick="navigateSidebar(event, 'HR Setup')">
+      <a href="#" class="menu-item active" onclick="navigateSidebar(event, 'Dashboard')">
         <span class="menu-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="3" width="7" height="7"></rect>
@@ -2065,7 +2065,7 @@
             <rect x="3" y="14" width="7" height="7"></rect>
           </svg>
         </span>
-        <span class="menu-text">HR Setup</span>
+        <span class="menu-text">Dashboard</span>
       </a>
 
       <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Employee Master')">
@@ -2293,7 +2293,7 @@
           <span class="breadcrumb-sep">/</span>
           <a href="#" class="breadcrumb-item-parent" onclick="navigateSidebar(event, 'HR Setup'); return false;">HR</a>
           <span class="breadcrumb-sep breadcrumb-item-parent">/</span>
-          <span class="breadcrumb-current">HR Setup</span>
+          <span class="breadcrumb-current">Dashboard</span>
         </nav>
       </div>
 
@@ -2340,7 +2340,7 @@
           <div class="header-row">
             <div class="title-area">
               <h1>
-                <span>HR Setup &amp; Company Analytics</span>
+                <span>Dashboard</span>
                 <span class="live-status-pill">
                   <span class="pulse-dot"></span>
                   <span id="setupCompanyLabel">Circle &amp; GCS</span>
@@ -3670,6 +3670,7 @@
 
     // Multi-View Navigation Router
     const viewTitleMap = {
+      'Dashboard': 'view-hr-setup',
       'HR Setup': 'view-hr-setup',
       'Employee Master': 'view-employee-master',
       'Salary Structure Assignment': 'view-salary-structure',
