@@ -7217,23 +7217,116 @@
       finally { hdBusy(false); }
     }
 
-    async function hdInviteEmployeeOnboarding() {
-      const email = prompt('New Employee Email Address (used for login):', '');
-      if (!email) return;
-      const first = prompt('Employee First Name:', '');
-      if (!first) return;
-      const last = prompt('Employee Last Name (optional):', '') || '';
-      const comp = HD_ACTIVE_COMPANY !== 'ALL' ? HD_ACTIVE_COMPANY : ((window.hrDesk && window.hrDesk.defaultCompany) || 'Circle Outsourcing');
-      hdBusy(true, 'Creating onboarding invite…');
-      try {
-        const doc = { doctype: HD_ONB_DT, __islocal: 1, employee_email: email.trim(), first_name: first.trim(), last_name: last.trim(), company: comp, status: 'Draft' };
-        await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(doc), action: 'Save' });
-        const link = window.location.origin + window.location.pathname + '#my-onboarding';
-        try { await navigator.clipboard.writeText(link); } catch (e) {}
-        showToast('Invite created! Share link: ' + link, 'success');
-        hdLoadOnboardingApprovals();
-      } catch (e) { showToast(e.message, 'error'); }
-      finally { hdBusy(false); }
+    function hdGenPass() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#';
+      let p = 'Hr@';
+      for (let i = 0; i < 7; i++) p += chars[Math.floor(Math.random() * chars.length)];
+      return p;
+    }
+    function hdInviteEmployeeOnboarding() {
+      const defComp = HD_ACTIVE_COMPANY !== 'ALL' ? HD_ACTIVE_COMPANY : ((window.hrDesk && window.hrDesk.defaultCompany) || 'Circle Outsourcing');
+      const initPass = hdGenPass();
+      const ov = document.createElement('div');
+      ov.className = 'hd-preview-overlay';
+      ov.id = 'hdInviteModal';
+      ov.innerHTML =
+        '<div class="hd-preview-box" style="max-width:560px;height:auto;max-height:92vh;background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border-color);">' +
+          '<div class="hd-preview-head" style="background:var(--bg-surface);border-bottom:1px solid var(--border-color);">' +
+            '<strong>Invite Employee &amp; Create Dedicated Login</strong>' +
+            '<button type="button" class="hd-mini" id="invClose">Close</button>' +
+          '</div>' +
+          '<div id="invBody" style="padding:20px;overflow-y:auto;">' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">' +
+              '<div><div class="hd-label">First Name <span class="hd-req">*</span></div><input type="text" id="invFirst" class="hd-input" placeholder="e.g. Rahul"></div>' +
+              '<div><div class="hd-label">Last Name</div><input type="text" id="invLast" class="hd-input" placeholder="e.g. Sharma"></div>' +
+              '<div style="grid-column:1/-1;"><div class="hd-label">Email Address (Employee Login ID) <span class="hd-req">*</span></div><input type="email" id="invEmail" class="hd-input" placeholder="rahul@example.com"></div>' +
+              '<div><div class="hd-label">Mobile Number</div><input type="text" id="invMobile" class="hd-input" placeholder="+91 9876543210"></div>' +
+              '<div><div class="hd-label">Company <span class="hd-req">*</span></div><select id="invComp" class="hd-input">' +
+                '<option value="Circle Outsourcing"' + (defComp === 'Circle Outsourcing' ? ' selected' : '') + '>Circle Outsourcing</option>' +
+                '<option value="Global Complete Solutions"' + (defComp === 'Global Complete Solutions' ? ' selected' : '') + '>Global Complete Solutions (GCS)</option>' +
+              '</select></div>' +
+              '<div style="grid-column:1/-1;padding:12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-surface);">' +
+                '<label class="hd-check" style="margin-bottom:10px;"><input type="checkbox" id="invCreateUser" checked> <span><strong>Create dedicated Employee Portal login</strong></span></label>' +
+                '<div id="invPassWrap"><div class="hd-label">Temporary Password</div><div style="display:flex;gap:8px;">' +
+                  '<input type="text" id="invPass" class="hd-input" value="' + hdEsc(initPass) + '">' +
+                  '<button type="button" class="hd-mini" id="invGenPass">Regenerate</button>' +
+                '</div><div class="hd-sub" style="margin-top:4px;">Employee will use this email &amp; password at the dedicated login link.</div></div>' +
+              '</div>' +
+            '</div>' +
+            '<div id="invErr" style="color:#ef4444;font-size:12px;margin-top:10px;"></div>' +
+            '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;">' +
+              '<button type="button" class="btn-emp-action" id="invCancel">Cancel</button>' +
+              '<button type="button" class="btn-emp-action primary" id="invSubmit">Create Invite &amp; Login Link</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      const close = () => ov.remove();
+      ov.querySelector('#invClose').onclick = close;
+      ov.querySelector('#invCancel').onclick = close;
+      ov.addEventListener('click', e => { if (e.target === ov) close(); });
+      ov.querySelector('#invGenPass').onclick = () => { ov.querySelector('#invPass').value = hdGenPass(); };
+      ov.querySelector('#invCreateUser').onchange = (e) => { ov.querySelector('#invPassWrap').style.display = e.target.checked ? '' : 'none'; };
+      ov.querySelector('#invSubmit').onclick = async () => {
+        const first = ov.querySelector('#invFirst').value.trim();
+        const last = ov.querySelector('#invLast').value.trim();
+        const email = ov.querySelector('#invEmail').value.trim();
+        const mobile = ov.querySelector('#invMobile').value.trim();
+        const comp = ov.querySelector('#invComp').value;
+        const makeUser = ov.querySelector('#invCreateUser').checked;
+        const pass = ov.querySelector('#invPass').value.trim();
+        const errBox = ov.querySelector('#invErr');
+        if (!first || !email) { errBox.textContent = 'First Name and Email Address are required.'; return; }
+        if (makeUser && pass.length < 6) { errBox.textContent = 'Password must be at least 6 characters.'; return; }
+        errBox.textContent = '';
+        hdBusy(true, 'Creating onboarding invite & login…');
+        let userNote = '';
+        try {
+          if (makeUser) {
+            try {
+              const userDoc = {
+                doctype: 'User', __islocal: 1,
+                email: email, first_name: first, last_name: last, mobile_no: mobile,
+                enabled: 1, send_welcome_email: 0, new_password: pass,
+                user_type: 'System User',
+                roles: [{ doctype: 'Has Role', role: 'Employee' }]
+              };
+              await hdApi('frappe.desk.form.save.savedocs', { doc: userDoc, action: 'Save' });
+              userNote = 'Login account created!';
+            } catch (ue) {
+              userNote = 'User account already exists (or skipped: ' + ue.message + ')';
+            }
+          }
+          const onbDoc = {
+            doctype: HD_ONB_DT, __islocal: 1,
+            employee_email: email, first_name: first, last_name: last,
+            mobile_no: mobile, company: comp, status: 'Draft'
+          };
+          await hdApi('frappe.desk.form.save.savedocs', { doc: hdCleanDoc(onbDoc), action: 'Save' });
+          hdLoadOnboardingApprovals();
+          const portalUrl = window.location.origin + '/login?redirect-to=' + encodeURIComponent('/hr-desk#my-onboarding');
+          const msg = 'Hi ' + first + ',\n\nWelcome to ' + comp + '! Please complete your onboarding details & upload your documents using your dedicated login:\n\n' +
+            'Login Link: ' + portalUrl + '\nEmail: ' + email + (makeUser ? '\nTemporary Password: ' + pass : '') + '\n\nOnce submitted, HR will verify and activate your profile.';
+          ov.querySelector('#invBody').innerHTML =
+            '<div style="text-align:center;margin-bottom:14px;"><div style="font-size:32px;">✅</div><h3 style="margin:6px 0 2px;">Invite Ready for ' + hdEsc(first + (last ? ' ' + last : '')) + '</h3><div class="hd-sub">' + hdEsc(userNote || 'Onboarding draft created.') + '</div></div>' +
+            '<div style="padding:12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-surface);font-size:12.5px;line-height:1.7;">' +
+              '<div><strong>Dedicated Login Link:</strong><br><code style="word-break:break-all;color:#818cf8;">' + hdEsc(portalUrl) + '</code></div>' +
+              '<div style="margin-top:6px;"><strong>Email:</strong> ' + hdEsc(email) + '</div>' +
+              (makeUser ? '<div><strong>Temporary Password:</strong> <code>' + hdEsc(pass) + '</code></div>' : '') +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px;">' +
+              '<button type="button" class="btn-emp-action" id="invCopyUrl">Copy Login Link</button>' +
+              '<button type="button" class="btn-emp-action primary" id="invCopyMsg">Copy WhatsApp / Email Message</button>' +
+              '<button type="button" class="btn-emp-action" id="invDone">Done</button>' +
+            '</div>';
+          ov.querySelector('#invCopyUrl').onclick = async () => { try { await navigator.clipboard.writeText(portalUrl); showToast('Login link copied!', 'success'); } catch (e) {} };
+          ov.querySelector('#invCopyMsg').onclick = async () => { try { await navigator.clipboard.writeText(msg); showToast('Invite message copied — ready to paste!', 'success'); } catch (e) {} };
+          ov.querySelector('#invDone').onclick = close;
+        } catch (e) {
+          errBox.textContent = e.message;
+        } finally { hdBusy(false); }
+      };
+      document.body.appendChild(ov);
+      ov.querySelector('#invFirst').focus();
     }
     async function hdLoadOnboardingApprovals() {
       const tbody = document.getElementById('onbAppRows');
