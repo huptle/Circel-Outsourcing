@@ -7499,9 +7499,29 @@
       loaders[viewId]();
     }
 
+    function hdApplyEmployeePortalMode() {
+      const roles = (window.hrDesk && window.hrDesk.roles) || [];
+      const isAdmin = (window.hrDesk && window.hrDesk.user === 'Administrator') ||
+        roles.some(r => ['System Manager', 'HR Manager', 'HR User'].includes(r));
+      if (isAdmin) return;
+      const allow = new Set(['My Onboarding', 'Employee Engagement', 'Leave Applications', 'Salary Slips']);
+      document.querySelectorAll('.sidebar-menu .menu-item').forEach(el => {
+        const txt = (el.querySelector('.menu-text')?.textContent || '').trim();
+        if (!allow.has(txt)) el.style.display = 'none';
+      });
+      const cs = document.getElementById('hdCompanySwitcher');
+      const pm = document.getElementById('hdPayrollMonth');
+      if (cs) cs.style.display = 'none';
+      if (pm) pm.style.display = 'none';
+      if (!window.location.hash || window.location.hash === '#hr-setup') {
+        navigateSidebar(null, 'My Onboarding');
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const pm = document.getElementById('hdPayrollMonth');
       if (pm && !pm.value) pm.value = HD_PAYROLL_MONTH;
+      hdApplyEmployeePortalMode();
       initRouteFromHash();
       syncLiveFrappeData();
     });

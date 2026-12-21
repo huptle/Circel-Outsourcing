@@ -6,7 +6,7 @@ from frappe import _
 
 no_cache = 1
 
-HR_DESK_ROLES = {"System Manager", "HR Manager", "HR User"}
+HR_DESK_ROLES = {"System Manager", "HR Manager", "HR User", "Employee"}
 
 
 def has_hr_desk_access() -> bool:
