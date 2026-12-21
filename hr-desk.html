@@ -6908,14 +6908,37 @@
           hdFetch('Salary Structure Assignment', ['name', 'employee_name', 'from_date', 'base'], { filters: [['docstatus', '=', 1]], order_by: 'from_date desc', limit: 5 })
         ]);
         const myEmp = (emps || []).find(e => e.user_id === userEmail || e.personal_email === userEmail) || (emps || [])[0];
+        let leaveAlloc = {};
+        if (myEmp) {
+          try {
+            const ld = await hdApi('hrms.hr.doctype.leave_application.leave_application.get_leave_details', { employee: myEmp.name, date: hdToday() }, 'GET');
+            leaveAlloc = (ld && ld.message && ld.message.leave_allocation) || {};
+          } catch (e) { leaveAlloc = {}; }
+        }
+        const leaveKeys = Object.keys(leaveAlloc);
+        const totalAvail = leaveKeys.reduce((s, k) => s + (Number(leaveAlloc[k].remaining_leaves) || 0), 0);
+        const leaveBalHtml = leaveKeys.length
+          ? leaveKeys.map(k => {
+              const info = leaveAlloc[k];
+              const total = Number(info.total_leaves) || 0;
+              const rem = Number(info.remaining_leaves) || 0;
+              const used = Math.max(0, total - rem);
+              const pct = total > 0 ? Math.min(100, Math.round((rem / total) * 100)) : 0;
+              return '<li class="hd-eng-item" style="flex-direction:column;align-items:stretch;gap:6px;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;"><strong>' + hdEsc(k) + '</strong><span style="color:#10b981;font-weight:700;">' + rem + ' left</span></div>' +
+                '<div style="height:6px;border-radius:99px;background:var(--border-color);overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#10b981,#38bdf8);"></div></div>' +
+                '<div class="hd-sub">' + used + ' used of ' + total + ' allocated' + (info.leaves_pending_approval ? ' · ' + info.leaves_pending_approval + ' pending' : '') + '</div></li>';
+            }).join('')
+          : '<li class="hd-eng-item"><span class="hd-sub">No leave balance allocated yet. Ask HR to create a Leave Allocation.</span></li>';
         if (metrics) {
           metrics.innerHTML =
             hdMetric('indigo', myEmp ? myEmp.name : '-', 'My Employee Code', 'users') +
-            hdMetric('emerald', (slips || []).length, 'Recent Salary Slips', 'currency') +
+            hdMetric('emerald', totalAvail, 'Leaves Remaining', 'users') +
             hdMetric('amber', (leaves || []).length, 'Leave Requests', 'users') +
-            hdMetric('blue', (holidays || []).length, 'Holiday Lists', 'building');
+            hdMetric('blue', (slips || []).length, 'Recent Salary Slips', 'currency');
         }
         grid.innerHTML =
+          '<div class="hd-eng-card"><h3>My Leave Balance ' + (myEmp ? '<button type="button" class="hd-mini" onclick="hdOpenForm(\'Leave Application\')">+ Apply</button>' : '') + '</h3><ul class="hd-eng-list">' + leaveBalHtml + '</ul></div>' +
           '<div class="hd-eng-card"><h3>Employee Profile ' + (myEmp ? '<button type="button" class="hd-mini" onclick="hdOpenForm(\'Employee\', \'' + hdEsc(myEmp.name) + '\')">Open</button>' : '') + '</h3>' +
             (myEmp ? '<ul class="hd-eng-list"><li class="hd-eng-item"><span>Name</span><strong>' + hdEsc(myEmp.employee_name) + '</strong></li><li class="hd-eng-item"><span>Code</span><strong>' + hdEsc(myEmp.name) + '</strong></li><li class="hd-eng-item"><span>Company</span><span>' + hdEsc(myEmp.company || '-') + '</span></li><li class="hd-eng-item"><span>Designation</span><span>' + hdEsc(myEmp.designation || '-') + '</span></li></ul>' : '<div class="hd-sub">No linked employee profile found.</div>') +
           '</div>' +
@@ -7056,34 +7079,99 @@
       }
     }
 
-    // ---- Org Chart / Reporting Hierarchy ----
-    async function hdLoadOrgChart() {
+    // ---- Modern Organization Chart (Department Grid + Manager Hierarchy Tree) ----
+    let HD_ORG_STATE = { emps: [], mode: null, query: '' };
+    function hdSetOrgMode(mode) { HD_ORG_STATE.mode = mode; hdRenderOrgChart(); }
+    function hdFilterOrg(q) { HD_ORG_STATE.query = String(q || '').toLowerCase().trim(); hdRenderOrgChart(); }
+    function hdOrgAvatar(name, i) {
+      const g = hdGradients[i % hdGradients.length];
+      return '<div style="width:32px;height:32px;border-radius:9px;background:' + g + ';color:#fff;font-weight:700;font-size:11.5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + hdEsc(hdInitials(name)) + '</div>';
+    }
+    function hdRenderOrgChart() {
       const box = document.getElementById('orgChartBox');
       if (!box) return;
-      try {
-        const all = await hdFetch('Employee', ['name', 'employee_name', 'designation', 'company', 'reports_to', 'status'], { filters: [['status', '=', 'Active']], limit: 500 });
-        const emps = (all || []).filter(e => hdMatchCompany(e.company));
-        hdSetText('orgPill', emps.length + ' Active Employees');
-        if (!emps.length) { hdState(box, 'No active employees found.'); return; }
+      const allEmps = HD_ORG_STATE.emps || [];
+      const q = HD_ORG_STATE.query;
+      const emps = q ? allEmps.filter(e => ((e.employee_name || '') + ' ' + (e.designation || '') + ' ' + (e.department || '') + ' ' + (e.name || '')).toLowerCase().includes(q)) : allEmps;
+      const ids = new Set(allEmps.map(e => e.name));
+      const withMgr = allEmps.filter(e => e.reports_to && ids.has(e.reports_to)).length;
+      const depts = new Set(allEmps.map(e => e.department || 'Unassigned'));
+      const mgrSet = new Set(allEmps.filter(e => e.reports_to && ids.has(e.reports_to)).map(e => e.reports_to));
+      const mode = HD_ORG_STATE.mode || (withMgr >= 5 ? 'tree' : 'dept');
+
+      const header =
+        '<div class="metrics-grid" style="margin-bottom:14px;">' +
+          hdMetric('emerald', allEmps.length, 'Active Employees', 'users') +
+          hdMetric('indigo', depts.size, 'Departments', 'building') +
+          hdMetric('blue', mgrSet.size, 'Managers / Leads', 'users') +
+          hdMetric('amber', allEmps.length - withMgr, 'No Manager Assigned', 'users') +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px;">' +
+          '<input class="hd-search" type="search" placeholder="Search name, designation, department…" value="' + hdEsc(HD_ORG_STATE.query) + '" oninput="hdFilterOrg(this.value)" style="max-width:300px;">' +
+          '<div class="hd-comp-switcher" style="margin-right:0;">' +
+            '<button type="button" class="hd-comp-btn' + (mode === 'dept' ? ' active' : '') + '" onclick="hdSetOrgMode(\'dept\')">By Department</button>' +
+            '<button type="button" class="hd-comp-btn' + (mode === 'tree' ? ' active' : '') + '" onclick="hdSetOrgMode(\'tree\')">Manager Tree</button>' +
+          '</div>' +
+          (withMgr < 5 ? '<span class="hd-sub">Tip: Assign <strong>Reports To</strong> on employees to build the manager tree. Showing clean department view.</span>' : '') +
+        '</div>';
+
+      if (mode === 'dept') {
+        const grouped = new Map();
+        emps.forEach(e => {
+          const d = e.department || 'Unassigned';
+          if (!grouped.has(d)) grouped.set(d, []);
+          grouped.get(d).push(e);
+        });
+        const sorted = [...grouped.entries()].sort((a, b) => b[1].length - a[1].length);
+        const cards = sorted.map(([dept, list], di) => {
+          const shortDept = dept.replace(/ - [A-Z]+$/, '');
+          const shown = list.slice(0, 8);
+          const extra = list.length - shown.length;
+          return '<div class="hd-eng-card" style="padding:14px;">' +
+            '<h3 style="margin:0 0 10px;font-size:13.5px;"><span>' + hdEsc(shortDept) + '</span><span class="card-badge-count">' + list.length + '</span></h3>' +
+            '<div style="display:grid;gap:7px;">' +
+              shown.map((e, i) =>
+                '<div class="hd-org-node" style="display:flex;width:100%;margin:0;padding:7px 9px;" onclick="hdOpenForm(\'Employee\', \'' + hdEsc(e.name) + '\')">' +
+                  hdOrgAvatar(e.employee_name || e.name, di + i) +
+                  '<div style="min-width:0;flex:1;"><div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + hdEsc(e.employee_name) + '</div>' +
+                  '<div class="hd-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + hdEsc(e.designation || e.name) + '</div></div></div>'
+              ).join('') +
+              (extra > 0 ? '<div class="hd-sub" style="text-align:center;padding-top:4px;">+' + extra + ' more — use search or Employee Master</div>' : '') +
+            '</div></div>';
+        }).join('');
+        box.innerHTML = header + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;">' + (cards || '<div class="hd-sub">No matching employees.</div>') + '</div>';
+      } else {
         const byMgr = new Map();
-        const ids = new Set(emps.map(e => e.name));
         emps.forEach(e => {
           const m = e.reports_to && ids.has(e.reports_to) ? e.reports_to : '__ROOT__';
           if (!byMgr.has(m)) byMgr.set(m, []);
           byMgr.get(m).push(e);
         });
-        const renderTree = (mgrId, depth) => {
-          if (depth > 6) return '';
-          const kids = byMgr.get(mgrId) || [];
-          if (!kids.length) return '';
-          return '<ul class="hd-org-tree' + (depth === 0 ? ' root' : '') + '">' + kids.map(e => {
-            const sub = (byMgr.get(e.name) || []).length;
-            return '<li><div class="hd-org-node" onclick="hdOpenForm(\'Employee\', \'' + hdEsc(e.name) + '\')">' +
-              '<div><strong>' + hdEsc(e.employee_name) + '</strong><div class="hd-sub">' + hdEsc(e.designation || e.company || e.name) + (sub ? ' · ' + sub + ' direct report' + (sub > 1 ? 's' : '') : '') + '</div></div></div>' +
-              renderTree(e.name, depth + 1) + '</li>';
-          }).join('') + '</ul>';
+        const roots = (byMgr.get('__ROOT__') || []).slice(0, 60);
+        const renderTree = (list, depth) => {
+          if (depth > 5 || !list.length) return '';
+          return '<ul class="hd-org-tree' + (depth === 0 ? ' root' : '') + '" style="' + (depth === 0 ? 'display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;' : '') + '">' +
+            list.map((e, i) => {
+              const kids = byMgr.get(e.name) || [];
+              return '<li><div class="hd-org-node" style="display:flex;width:100%;" onclick="hdOpenForm(\'Employee\', \'' + hdEsc(e.name) + '\')">' +
+                hdOrgAvatar(e.employee_name || e.name, depth + i) +
+                '<div style="min-width:0;flex:1;"><div style="font-size:12.5px;font-weight:700;">' + hdEsc(e.employee_name) + '</div>' +
+                '<div class="hd-sub">' + hdEsc(e.designation || e.name) + (kids.length ? ' · ' + kids.length + ' report' + (kids.length > 1 ? 's' : '') : '') + '</div></div></div>' +
+                renderTree(kids, depth + 1) + '</li>';
+            }).join('') + '</ul>';
         };
-        box.innerHTML = renderTree('__ROOT__', 0) || '<div class="hd-sub">No hierarchy defined yet. Assign <em>Reports To</em> on employees.</div>';
+        box.innerHTML = header + renderTree(roots, 0);
+      }
+    }
+    async function hdLoadOrgChart() {
+      const box = document.getElementById('orgChartBox');
+      if (!box) return;
+      try {
+        const all = await hdFetch('Employee', ['name', 'employee_name', 'designation', 'department', 'company', 'reports_to', 'status'], { filters: [['status', '=', 'Active']], limit: 0 });
+        HD_ORG_STATE.emps = (all || []).filter(e => hdMatchCompany(e.company));
+        hdSetText('orgPill', HD_ORG_STATE.emps.length + ' Active Employees');
+        if (!HD_ORG_STATE.emps.length) { hdState(box, 'No active employees found.'); return; }
+        hdRenderOrgChart();
       } catch (e) { hdState(box, e.message, true); }
     }
 
