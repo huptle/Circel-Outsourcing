@@ -208,6 +208,29 @@ def sync_employee_custom_fields():
             print(f"  + Created Custom Field: {name}")
     frappe.db.commit()
 
+def sync_company_custom_fields():
+    import frappe
+    fields = [
+        {"fieldname": "custom_gst_number", "label": "GST Number (GSTIN)", "fieldtype": "Data", "insert_after": "tax_id"},
+        {"fieldname": "custom_pan_number", "label": "PAN Number", "fieldtype": "Data", "insert_after": "custom_gst_number"},
+        {"fieldname": "custom_cin_number", "label": "CIN Number", "fieldtype": "Data", "insert_after": "custom_pan_number"},
+        {"fieldname": "custom_registered_address", "label": "Registered Address", "fieldtype": "Small Text", "insert_after": "website"},
+    ]
+    for f in fields:
+        name = f"Company-{f['fieldname']}"
+        if not frappe.db.exists("Custom Field", name):
+            doc = frappe.get_doc({
+                "doctype": "Custom Field",
+                "dt": "Company",
+                "fieldname": f["fieldname"],
+                "label": f["label"],
+                "fieldtype": f["fieldtype"],
+                "insert_after": f["insert_after"],
+            })
+            doc.insert(ignore_permissions=True)
+            print(f"  + Created Custom Field: {name}")
+    frappe.db.commit()
+
 def sync_onboarding_submission_doctype():
     import frappe
     dt_name = "Employee Onboarding Submission"
@@ -359,6 +382,7 @@ def sync_all():
     sync_print_formats()
     sync_company_logos()
     sync_employee_custom_fields()
+    sync_company_custom_fields()
     sync_onboarding_submission_doctype()
     sync_employee_portal_access()
     frappe.clear_cache()
