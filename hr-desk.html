@@ -1998,6 +1998,110 @@
     .hd-org-node { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 9px; padding: 8px 12px; margin-bottom: 6px; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; transition: border-color .15s; }
     .hd-org-node:hover { border-color: var(--accent-primary, #6366f1); }
     .hd-basis-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; padding: 10px 12px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; font-size: 12px; }
+    /* Phase 1 Restructuring: Sidebar groups, Employee tabs/filters, Announcements, Inline Branches, Offer tabs */
+    .sidebar-section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 12px 12px 4px;
+      margin-top: 4px;
+      user-select: none;
+    }
+    .hd-phase-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0 0 14px;
+      padding: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      width: fit-content;
+      max-width: 100%;
+    }
+    .hd-phase-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .hd-phase-tab:hover { background: var(--sidebar-item-hover); color: var(--text-primary); }
+    .hd-phase-tab.active { background: var(--accent-primary); color: #fff; }
+    .hd-emp-filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin: 0 0 12px;
+      padding: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      align-items: end;
+    }
+    .hd-emp-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 10px 14px;
+      margin: 0 0 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      align-items: center;
+    }
+    .hd-emp-summary-bar strong { color: var(--text-primary); font-weight: 700; margin-left: 4px; }
+    .hd-ann-box {
+      margin-top: 18px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .hd-ann-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .hd-ann-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text-primary); }
+    .hd-ann-list { display: flex; flex-direction: column; gap: 8px; list-style: none; margin: 0; padding: 0; }
+    .hd-ann-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: rgba(99, 102, 241, 0.04);
+      font-size: 13px;
+    }
+    .hd-ann-item strong { color: var(--text-primary); display: block; margin-bottom: 2px; }
+    .hd-company-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .hd-company-logo-sm {
+      height: 36px;
+      max-width: 110px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #fff;
+      padding: 3px 6px;
+      border: 1px solid var(--border-color);
+    }
   </style>
 </head>
 <body>
@@ -2054,7 +2158,7 @@
       <span class="notif-count" id="notifCount" style="display: none;"></span>
     </div>
 
-    <!-- Sidebar Navigation Menu -->
+    <!-- Sidebar Navigation Menu (Client Phase 1 Reorganization) -->
     <nav class="sidebar-menu">
       <a href="#" class="menu-item active" onclick="navigateSidebar(event, 'Dashboard')">
         <span class="menu-icon">
@@ -2068,6 +2172,24 @@
         <span class="menu-text">Dashboard</span>
       </a>
 
+      <div class="sidebar-section-label">Offer &amp; Onboarding</div>
+      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Offer & Onboarding')">
+        <span class="menu-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></span>
+        <span class="menu-text">Offer &amp; Onboarding</span>
+      </a>
+
+      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'My Onboarding')">
+        <span class="menu-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="8.5" cy="7" r="4"></circle>
+            <polyline points="17 11 19 13 23 9"></polyline>
+          </svg>
+        </span>
+        <span class="menu-text">My Onboarding</span>
+      </a>
+
+      <div class="sidebar-section-label">HR &amp; Employees</div>
       <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Employee Master')">
         <span class="menu-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -2076,6 +2198,83 @@
           </svg>
         </span>
         <span class="menu-text">Employee Master</span>
+      </a>
+
+      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Org Chart')">
+        <span class="menu-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="2" width="6" height="4" rx="1"></rect>
+            <rect x="2" y="18" width="6" height="4" rx="1"></rect>
+            <rect x="16" y="18" width="6" height="4" rx="1"></rect>
+            <path d="M12 6v6M5 18v-3h14v3"></path>
+          </svg>
+        </span>
+        <span class="menu-text">Org Chart</span>
+      </a>
+
+      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Departments')">
+        <span class="menu-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 21h18"></path>
+            <path d="M5 21V7l8-4v18"></path>
+            <path d="M19 21V11l-6-3"></path>
+          </svg>
+        </span>
+        <span class="menu-text">Departments</span>
+      </a>
+
+      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Designations')">
+        <span class="menu-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+        </span>
+        <span class="menu-text">Designations</span>
+      </a>
+
+      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Work Locations')">
+        <span class="menu-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+        </span>
+        <span class="menu-text">Work Locations</span>
+      </a>
+
+      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Employee Engagement')">
+        <span class="menu-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </span>
+        <span class="menu-text">Employee Engagement</span>
+      </a>
+
+      <div class="sidebar-section-label">Attendance &amp; Payroll</div>
+      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Attendance')">
+        <span class="menu-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </span>
+        <span class="menu-text">Attendance</span>
+      </a>
+
+      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Leave Applications')">
+        <span class="menu-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </span>
+        <span class="menu-text">Leave Applications</span>
       </a>
 
       <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Salary Structure Assignment')">
@@ -2111,91 +2310,25 @@
         <span class="menu-text">Salary Slips</span>
       </a>
 
-      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Attendance')">
+      <div class="sidebar-section-label">Exit &amp; Settlement</div>
+      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Exit & Settlement')">
         <span class="menu-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
+            <path d="M16 17l5-5-5-5"></path>
+            <path d="M21 12H9"></path>
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
           </svg>
         </span>
-        <span class="menu-text">Attendance</span>
+        <span class="menu-text">Exit &amp; Settlement</span>
       </a>
 
-      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Leave Applications')">
-        <span class="menu-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-        </span>
-        <span class="menu-text">Leave Applications</span>
-      </a>
-
-      <!-- FIX-8 #6: Job Offers with offer and appointment letters; FIX-9 #4: reports inside HR Desk -->
-      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Job Offers')">
-        <span class="menu-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></span>
-        <span class="menu-text">Job Offers</span>
-      </a>
-
-      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Reports')">
+      <div class="sidebar-section-label">Reports &amp; Templates</div>
+      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Reports / MIS')">
         <span class="menu-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></span>
-        <span class="menu-text">Reports</span>
+        <span class="menu-text">Reports / MIS</span>
       </a>
 
-      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Departments')">
-        <span class="menu-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 21h18"></path>
-            <path d="M5 21V7l8-4v18"></path>
-            <path d="M19 21V11l-6-3"></path>
-          </svg>
-        </span>
-        <span class="menu-text">Departments</span>
-      </a>
-
-      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Designations')">
-        <span class="menu-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-          </svg>
-        </span>
-        <span class="menu-text">Designations</span>
-      </a>
-
-      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Work Locations')">
-        <span class="menu-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-            <circle cx="12" cy="10" r="3"></circle>
-          </svg>
-        </span>
-        <span class="menu-text">Work Locations</span>
-      </a>
-
-      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Master & Company Profile')">
-        <span class="menu-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-          </svg>
-        </span>
-        <span class="menu-text">Master &amp; Company</span>
-      </a>
-
-      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Employee Engagement')">
-        <span class="menu-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-          </svg>
-        </span>
-        <span class="menu-text">Employee Engagement</span>
-      </a>
-
-      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Generate Letter')">
+      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Templates & Letters')">
         <span class="menu-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -2204,40 +2337,17 @@
             <line x1="8" y1="17" x2="13" y2="17"></line>
           </svg>
         </span>
-        <span class="menu-text">Generate Letter</span>
+        <span class="menu-text">Templates &amp; Letters</span>
       </a>
 
-      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Org Chart')">
+      <div class="sidebar-section-label">Admin</div>
+      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Admin')">
         <span class="menu-icon">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="9" y="2" width="6" height="4" rx="1"></rect>
-            <rect x="2" y="18" width="6" height="4" rx="1"></rect>
-            <rect x="16" y="18" width="6" height="4" rx="1"></rect>
-            <path d="M12 6v6M5 18v-3h14v3"></path>
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
           </svg>
         </span>
-        <span class="menu-text">Org Chart</span>
-      </a>
-
-      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'My Onboarding')">
-        <span class="menu-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="8.5" cy="7" r="4"></circle>
-            <polyline points="17 11 19 13 23 9"></polyline>
-          </svg>
-        </span>
-        <span class="menu-text">My Onboarding</span>
-      </a>
-
-      <a href="#" class="menu-item" onclick="navigateSidebar(event, 'Onboarding Approvals')">
-        <span class="menu-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M9 11l3 3L22 4"></path>
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-          </svg>
-        </span>
-        <span class="menu-text">Onboarding Approvals</span>
+        <span class="menu-text">Admin</span>
       </a>
     </nav>
 
@@ -2346,7 +2456,7 @@
                   <span id="setupCompanyLabel">Circle &amp; GCS</span>
                 </span>
               </h1>
-              <p>Company-wise workforce analytics, headcount, pendency, hiring &amp; attrition trends, and quick HR configuration.</p>
+              <p>MIS analytics, workforce headcount, pendency, hiring trends &amp; company announcements for Circle Outsourcing &amp; GCS.</p>
             </div>
           </div>
 
@@ -2354,325 +2464,68 @@
           <div class="metrics-grid" id="setupMetrics"></div>
         </section>
 
-        <!-- Category Filter Tabs & Realtime Search -->
-        <div class="controls-bar">
-          <div class="category-pills">
-            <button class="pill-btn active" data-category="all" onclick="filterCategory('all', this)">
-              <span>Overview</span>
-            </button>
-            <button class="pill-btn" data-category="masters" onclick="filterCategory('masters', this)">
-              <span>Setup</span>
-            </button>
-            <button class="pill-btn" data-category="operations" onclick="filterCategory('operations', this)">
-              <span>Operations</span>
-            </button>
-            <button class="pill-btn" data-category="reports" onclick="filterCategory('reports', this)">
-              <span>Reports</span>
-            </button>
-          </div>
-
-          <div class="search-filter-wrapper">
-            <svg class="search-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input 
-              type="text" 
-              id="workspaceSearchInput" 
-              class="search-filter-input" 
-              placeholder="Search masters, reports..." 
-              oninput="handleWorkspaceFilter(this.value)"
-              autocomplete="off"
-            >
-            <button class="clear-search-btn" id="clearSearchBtn" onclick="clearWorkspaceFilter()" title="Clear filter">✕</button>
-          </div>
-        </div>
-
-        <!-- Workspace Cards Grid -->
-        <div class="workspace-grid" id="workspaceCardsGrid">
-
-          <!-- 1. Setup -->
-          <div class="workspace-card" data-category="masters" data-card-title="Setup">
-            <div class="card-header-row">
-              <div class="card-title-group">
-                <div class="card-icon-badge indigo">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M3 21h18"></path>
-                    <path d="M5 21V7l8-4v18"></path>
-                    <path d="M19 21V11l-6-3"></path>
-                  </svg>
-                </div>
-                <h3 class="card-title">Setup</h3>
-              </div>
-              <span class="card-badge-count">4 items</span>
+        <!-- Company Announcements Panel (visible to HR & synced to Employee Portal) -->
+        <div class="hd-ann-box" id="hdDashAnnouncements">
+          <div class="hd-ann-head">
+            <div>
+              <h3>📢 Company Announcements</h3>
+              <span class="hd-sub">Birthdays, recruitment referrals, policies &amp; HR notices — shown live on every employee's portal.</span>
             </div>
-            <ul class="link-list">
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Company')"><span class="link-left"><span class="link-bullet"></span><span>Company</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Branch')"><span class="link-left"><span class="link-bullet"></span><span>Branch</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Department')"><span class="link-left"><span class="link-bullet"></span><span>Department</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Designation')"><span class="link-left"><span class="link-bullet"></span><span>Designation</span></span><span class="arrow-icon">↗</span></a></li>
-            </ul>
+            <button type="button" class="btn-emp-action primary" onclick="hdOpenAnnouncementModal()">+ Post Announcement</button>
           </div>
-
-          <!-- 2. Employee -->
-          <div class="workspace-card" data-category="masters" data-card-title="Employee">
-            <div class="card-header-row">
-              <div class="card-title-group">
-                <div class="card-icon-badge blue">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="9" cy="7" r="4"></circle>
-                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                  </svg>
-                </div>
-                <h3 class="card-title">Employee</h3>
-              </div>
-              <span class="card-badge-count">3 items</span>
-            </div>
-            <ul class="link-list">
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Employee')"><span class="link-left"><span class="link-bullet"></span><span>Employee</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Employee Group')"><span class="link-left"><span class="link-bullet"></span><span>Employee Group</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Employee Grade')"><span class="link-left"><span class="link-bullet"></span><span>Employee Grade</span></span><span class="arrow-icon">↗</span></a></li>
-            </ul>
-          </div>
-
-          <!-- 3. Leaves -->
-          <div class="workspace-card" data-category="operations" data-card-title="Leaves">
-            <div class="card-header-row">
-              <div class="card-title-group">
-                <div class="card-icon-badge emerald">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                    <line x1="16" y1="2" x2="16" y2="6"></line>
-                    <line x1="8" y1="2" x2="8" y2="6"></line>
-                    <line x1="3" y1="10" x2="21" y2="10"></line>
-                  </svg>
-                </div>
-                <h3 class="card-title">Leaves</h3>
-              </div>
-              <span class="card-badge-count">2 items</span>
-            </div>
-            <ul class="link-list">
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Leave Application')"><span class="link-left"><span class="link-bullet"></span><span>Leave Application</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Compensatory Leave Request')"><span class="link-left"><span class="link-bullet"></span><span>Compensatory Leave Request</span></span><span class="arrow-icon">↗</span></a></li>
-            </ul>
-          </div>
-
-          <!-- 4. Settings -->
-          <div class="workspace-card" data-category="masters" data-card-title="Settings">
-            <div class="card-header-row">
-              <div class="card-title-group">
-                <div class="card-icon-badge amber">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="3"></circle>
-                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                  </svg>
-                </div>
-                <h3 class="card-title">Settings</h3>
-              </div>
-              <span class="card-badge-count">3 items</span>
-            </div>
-            <ul class="link-list">
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'HR Settings')"><span class="link-left"><span class="link-bullet"></span><span>HR Settings</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Payroll Settings')"><span class="link-left"><span class="link-bullet"></span><span>Payroll Settings</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Daily Work Summary Group')"><span class="link-left"><span class="link-bullet"></span><span>Daily Work Summary Group</span></span><span class="arrow-icon">↗</span></a></li>
-            </ul>
-          </div>
-
-          <!-- 5. Attendance -->
-          <div class="workspace-card" data-category="operations" data-card-title="Attendance">
-            <div class="card-header-row">
-              <div class="card-title-group">
-                <div class="card-icon-badge cyan">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polyline points="12 6 12 12 16 14"></polyline>
-                  </svg>
-                </div>
-                <h3 class="card-title">Attendance</h3>
-              </div>
-              <span class="card-badge-count">3 items</span>
-            </div>
-            <ul class="link-list">
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Attendance')"><span class="link-left"><span class="link-bullet"></span><span>Attendance</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Attendance Request')"><span class="link-left"><span class="link-bullet"></span><span>Attendance Request</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Employee Checkin')"><span class="link-left"><span class="link-bullet"></span><span>Employee Checkin</span></span><span class="arrow-icon">↗</span></a></li>
-            </ul>
-          </div>
-
-          <!-- 6. Expense Claim -->
-          <div class="workspace-card" data-category="operations" data-card-title="Expense Claim">
-            <div class="card-header-row">
-              <div class="card-title-group">
-                <div class="card-icon-badge rose">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="12" y1="1" x2="12" y2="23"></line>
-                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                  </svg>
-                </div>
-                <h3 class="card-title">Expense Claim</h3>
-              </div>
-              <span class="card-badge-count">3 items</span>
-            </div>
-            <ul class="link-list">
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Expense Claim')"><span class="link-left"><span class="link-bullet"></span><span>Expense Claim</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Employee Advance')"><span class="link-left"><span class="link-bullet"></span><span>Employee Advance</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Travel Request')"><span class="link-left"><span class="link-bullet"></span><span>Travel Request</span></span><span class="arrow-icon">↗</span></a></li>
-            </ul>
-          </div>
-
-          <!-- 7. Key Reports -->
-          <div class="workspace-card" data-category="reports" data-card-title="Key Reports">
-            <div class="card-header-row">
-              <div class="card-title-group">
-                <div class="card-icon-badge indigo">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="18" y1="20" x2="18" y2="10"></line>
-                    <line x1="12" y1="20" x2="12" y2="4"></line>
-                    <line x1="6" y1="20" x2="6" y2="14"></line>
-                  </svg>
-                </div>
-                <h3 class="card-title">Key Reports</h3>
-              </div>
-              <span class="card-badge-count">7 items</span>
-            </div>
-            <ul class="link-list">
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Monthly Attendance Sheet')"><span class="link-left"><span class="link-bullet"></span><span>Monthly Attendance Sheet</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Recruitment Analytics')"><span class="link-left"><span class="link-bullet"></span><span>Recruitment Analytics</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Employee Analytics')"><span class="link-left"><span class="link-bullet"></span><span>Employee Analytics</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Employee Leave Balance')"><span class="link-left"><span class="link-bullet"></span><span>Employee Leave Balance</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Employee Leave Balance Summary')"><span class="link-left"><span class="link-bullet"></span><span>Employee Leave Balance Summary</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Employee Advance Summary')"><span class="link-left"><span class="link-bullet"></span><span>Employee Advance Summary</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Employee Exits')"><span class="link-left"><span class="link-bullet"></span><span>Employee Exits</span></span><span class="arrow-icon">↗</span></a></li>
-            </ul>
-          </div>
-
-          <!-- 8. Other Reports -->
-          <div class="workspace-card" data-category="reports" data-card-title="Other Reports">
-            <div class="card-header-row">
-              <div class="card-title-group">
-                <div class="card-icon-badge blue">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    <polyline points="14 2 14 8 20 8"></polyline>
-                    <line x1="16" y1="13" x2="8" y2="13"></line>
-                    <line x1="16" y1="17" x2="8" y2="17"></line>
-                    <polyline points="10 9 9 9 8 9"></polyline>
-                  </svg>
-                </div>
-                <h3 class="card-title">Other Reports</h3>
-              </div>
-              <span class="card-badge-count">4 items</span>
-            </div>
-            <ul class="link-list">
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Employee Information')"><span class="link-left"><span class="link-bullet"></span><span>Employee Information</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Employee Birthday')"><span class="link-left"><span class="link-bullet"></span><span>Employee Birthday</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Employees Working on a Holiday')"><span class="link-left"><span class="link-bullet"></span><span>Employees Working on a Holiday</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Daily Work Summary Replies')"><span class="link-left"><span class="link-bullet"></span><span>Daily Work Summary Replies</span></span><span class="arrow-icon">↗</span></a></li>
-            </ul>
-          </div>
-
-          <!-- 9. Custom Documents -->
-          <div class="workspace-card" data-category="custom" data-card-title="Custom Documents">
-            <div class="card-header-row">
-              <div class="card-title-group">
-                <div class="card-icon-badge purple">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="16 18 22 12 16 6"></polyline>
-                    <polyline points="8 6 2 12 8 18"></polyline>
-                  </svg>
-                </div>
-                <h3 class="card-title">Custom Documents</h3>
-              </div>
-              <span class="card-badge-count">2 items</span>
-            </div>
-            <ul class="link-list">
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Compliance Rule')"><span class="link-left"><span class="link-bullet"></span><span>Compliance Rule</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Offer Letter Formula Settings')"><span class="link-left"><span class="link-bullet"></span><span>Offer Letter Formula Settings</span></span><span class="arrow-icon">↗</span></a></li>
-            </ul>
-          </div>
-
-          <!-- 10. Custom Reports -->
-          <div class="workspace-card" data-category="custom" data-card-title="Custom Reports">
-            <div class="card-header-row">
-              <div class="card-title-group">
-                <div class="card-icon-badge amber">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                    <line x1="12" y1="9" x2="12" y2="13"></line>
-                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                  </svg>
-                </div>
-                <h3 class="card-title">Custom Reports</h3>
-              </div>
-              <span class="card-badge-count">1 item</span>
-            </div>
-            <ul class="link-list">
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Employee KYC Exception Report')"><span class="link-left"><span class="link-bullet"></span><span>Employee KYC Exception Report</span></span><span class="arrow-icon">↗</span></a></li>
-            </ul>
-          </div>
-
-          <!-- 11. Exit & Settlement (FnF) -->
-          <div class="workspace-card" data-category="operations" data-card-title="Exit & Settlement (FnF)">
-            <div class="card-header-row">
-              <div class="card-title-group">
-                <div class="card-icon-badge rose">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M16 17l5-5-5-5"></path>
-                    <path d="M21 12H9"></path>
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                  </svg>
-                </div>
-                <h3 class="card-title">Exit &amp; Settlement (FnF)</h3>
-              </div>
-              <span class="card-badge-count">4 items</span>
-            </div>
-            <ul class="link-list">
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Full and Final Statement')"><span class="link-left"><span class="link-bullet"></span><span>Full and Final Statement</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Employee Separation')"><span class="link-left"><span class="link-bullet"></span><span>Employee Separation</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Employee Exits')"><span class="link-left"><span class="link-bullet"></span><span>Employee Exits Report</span></span><span class="arrow-icon">↗</span></a></li>
-              <li><a href="#" class="card-link" onclick="handleLinkClick(event, 'Relieving & Experience Letters')"><span class="link-left"><span class="link-bullet"></span><span>Relieving &amp; Experience Letters</span></span><span class="arrow-icon">↗</span></a></li>
-            </ul>
-          </div>
-
-          <!-- Empty search result card -->
-          <div class="empty-search-state" id="emptySearchState">
-            <div style="font-size: 32px; margin-bottom: 12px; color: var(--text-muted);">🔍</div>
-            <h4 style="font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">No matching items found</h4>
-            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;" id="emptySearchText">Try adjusting your keyword or reset filters.</p>
-            <button class="pill-btn active" onclick="clearWorkspaceFilter()" style="margin: 0 auto;">Reset Filter</button>
-          </div>
-
+          <ul class="hd-ann-list" id="hdDashAnnList"><li class="hd-ann-item"><span class="hd-sub">Loading announcements…</span></li></ul>
         </div>
       </div>
 
-      <!-- VIEW 2: EMPLOYEE MASTER DIRECTORY -->
+      <!-- VIEW 2: EMPLOYEE MASTER DIRECTORY (Phase 1: clean data sheet, no charts, 1-row summary, section tabs, filters) -->
       <div class="workspace-view" id="view-employee-master">
         <section class="page-header">
           <div class="header-row">
             <div class="title-area">
               <h1>
-                <span>Employee Directory</span>
+                <span>Employee Master</span>
                 <span class="live-status-pill">
                   <span class="pulse-dot"></span>
                   <span id="employeePill">Loading…</span>
                 </span>
               </h1>
-              <p>Search, manage, and inspect verified employee records, organizational departments, and active onboarding workflows.</p>
+              <p>Clean, searchable &amp; editable employee data for Circle Outsourcing &amp; GCS. Filter by code, name, project/client or location and export to Excel/CSV.</p>
             </div>
-            <div class="header-actions"><!-- FIX-7 #5: opens the form inside HR Desk (was: classic desk in a new tab) --><button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Employee')">New Employee</button><button type="button" class="btn-emp-action" onclick="hdOpenImport('Employee')">Import from Excel</button></div>
+            <div class="header-actions"><button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Employee')">New Employee</button><button type="button" class="btn-emp-action" onclick="hdOpenImport('Employee')">Import from Excel</button></div>
           </div>
 
-          <!-- FIX-2b #7: real employees, all records, searchable from Frappe (was: 248 invented records, fake metrics and demo people) -->
-          <div class="metrics-grid" id="employeeMetrics"></div>
-          <div class="hd-ov-grid" id="empOverviewCards"></div>
+          <div class="hd-emp-summary-bar" id="empSummaryBar">
+            <span>Total Employees:<strong id="empSumTotal">—</strong></span>
+            <span>Active:<strong id="empSumActive" style="color:#10b981;">—</strong></span>
+            <span>Yet to Join:<strong id="empSumPending" style="color:#6366f1;">—</strong></span>
+            <span>Left / Exited:<strong id="empSumLeft" style="color:#f43f5e;">—</strong></span>
+          </div>
+
+          <div class="hd-phase-tabs" id="empSectionTabs" role="tablist" aria-label="Employee Master Sections">
+            <button type="button" class="hd-phase-tab active" data-esec="all" onclick="hdSetEmpSection('all', this)">All Details</button>
+            <button type="button" class="hd-phase-tab" data-esec="personal" onclick="hdSetEmpSection('personal', this)">Employee Details</button>
+            <button type="button" class="hd-phase-tab" data-esec="address" onclick="hdSetEmpSection('address', this)">Address</button>
+            <button type="button" class="hd-phase-tab" data-esec="bank" onclick="hdSetEmpSection('bank', this)">Bank Details</button>
+            <button type="button" class="hd-phase-tab" data-esec="statutory" onclick="hdSetEmpSection('statutory', this)">PF / ESI Details</button>
+          </div>
+
+          <div class="hd-emp-filter-bar">
+            <div class="hd-filter-field"><label class="hd-label" for="empFCode">Employee Code</label><input type="search" id="empFCode" class="hd-input" placeholder="e.g. HR-EMP-00604" oninput="hdApplyEmpCustomFilters()"></div>
+            <div class="hd-filter-field"><label class="hd-label" for="empFName">Employee Name</label><input type="search" id="empFName" class="hd-input" placeholder="Search first / last name" oninput="hdApplyEmpCustomFilters()"></div>
+            <div class="hd-filter-field"><label class="hd-label" for="empFDept">Project / Department</label><input type="search" id="empFDept" class="hd-input" placeholder="e.g. Operations, Client" oninput="hdApplyEmpCustomFilters()"></div>
+            <div class="hd-filter-field"><label class="hd-label" for="empFLoc">Location / Branch</label><input type="search" id="empFLoc" class="hd-input" placeholder="e.g. Bhatinda, Delhi" oninput="hdApplyEmpCustomFilters()"></div>
+            <div class="hd-filter-field" style="display:flex;gap:8px;align-items:center;">
+              <button type="button" class="btn-emp-action" onclick="hdResetEmpCustomFilters()">Reset</button>
+              <button type="button" class="btn-emp-action primary" onclick="hdExportCsv('employee')">Export Excel/CSV</button>
+            </div>
+          </div>
+
           <div class="table-container">
-            <div class="table-toolbar"><input class="hd-search" type="search" placeholder="Search…" oninput="hdFilterRows('employeeRows', this.value)"><span class="hd-note" id="employeeNote"></span><!-- FIX-2e #7 --><a href="#" class="hd-clear" id="employeeClear" style="display: none;" onclick="hdSetFilter('employee', null); return false;">Clear filter</a><!-- FIX-2f / FIX-10 --><span class="hd-toolbar-actions"><button type="button" class="hd-mini" onclick="hdRefreshView()">Refresh</button><button type="button" class="hd-mini" onclick="hdExportCsv('employee')">Export CSV</button><button type="button" class="hd-mini" onclick="hdImportFor('employee')">Import</button></span></div>
-            <table class="modern-table">
+            <div class="table-toolbar"><input class="hd-search" type="search" placeholder="Quick search across all visible columns…" oninput="hdFilterRows('employeeRows', this.value)"><span class="hd-note" id="employeeNote"></span><a href="#" class="hd-clear" id="employeeClear" style="display: none;" onclick="hdSetFilter('employee', null); return false;">Clear filter</a><span class="hd-toolbar-actions"><button type="button" class="hd-mini" onclick="hdRefreshView()">Refresh</button><button type="button" class="hd-mini" onclick="hdExportCsv('employee')">Export CSV</button><button type="button" class="hd-mini" onclick="hdImportFor('employee')">Import</button></span></div>
+            <div class="hd-scroll-x"><table class="modern-table">
               <thead><tr id="employeeHead"></tr></thead>
               <tbody id="employeeRows"><tr><td colspan="20"><div class="hd-state">Loading…</div></td></tr></tbody>
-            </table>
+            </table></div>
           </div>
         </section>
       </div>
@@ -2890,21 +2743,27 @@
         </section>
       </div>
 
-      <!-- FIX-8 #6: Job Offers with offer / appointment letters (was: not in HR Desk) -->
+      <!-- VIEW: OFFER & ONBOARDING (MERGED FLOW) -->
       <div class="workspace-view" id="view-job-offers">
         <section class="page-header">
           <div class="header-row">
             <div class="title-area">
               <h1>
-                <span>Job Offers</span>
+                <span>Offer &amp; Onboarding</span>
                 <span class="live-status-pill">
                   <span class="pulse-dot"></span>
                   <span id="offerPill">Loading…</span>
                 </span>
               </h1>
-              <p>Offers to candidates, with offer and appointment letters.</p>
+              <p>Unified flow: release Offer Letter → Candidate accepts → Employee Code auto-generates → Onboarding verification &amp; approval.</p>
             </div>
-            <div class="header-actions"><button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Job Offer')">+ New Job Offer</button></div>
+            <div class="header-actions"><button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Job Offer')">+ New Job Offer</button><button type="button" class="btn-emp-action" onclick="hdInviteEmployeeOnboarding()">+ Invite Employee</button></div>
+          </div>
+
+          <div class="hd-phase-tabs" role="tablist" aria-label="Offer and Onboarding Tabs">
+            <button type="button" class="hd-phase-tab active" onclick="navigateSidebar(null, 'Offer & Onboarding')">Job Offers</button>
+            <button type="button" class="hd-phase-tab" onclick="navigateSidebar(null, 'Onboarding Approvals')">Onboarding Approvals</button>
+            <button type="button" class="hd-phase-tab" onclick="hdOpenForm('Offer Letter Formula Settings', 'Offer Letter Formula Settings')">Offer Letter Formula Settings</button>
           </div>
 
           <div class="metrics-grid" id="offerMetrics"></div>
@@ -2924,7 +2783,7 @@
           <div class="header-row">
             <div class="title-area">
               <h1>
-                <span>Reports</span>
+                <span>Reports / MIS</span>
                 <span class="live-status-pill">
                   <span class="pulse-dot"></span>
                   <span id="reportsPill">Loading…</span>
@@ -2998,26 +2857,31 @@
         </section>
       </div>
 
-      <!-- VIEW: COMPANY PROFILE & LEGAL ENTITY -->
+      <!-- VIEW: COMPANY PROFILE & LEGAL ENTITY (Phase 1: real fields, no charts, inline branches) -->
       <div class="workspace-view" id="view-company">
         <section class="page-header">
           <div class="header-row">
             <div class="title-area">
               <h1>
-                <span>Company Masters &amp; Legal Entities</span>
+                <span>Company Profile &amp; Legal Entities</span>
                 <span class="live-status-pill">
                   <span class="pulse-dot"></span>
                   <span id="companyPill">Loading…</span>
                 </span>
               </h1>
-              <p>Corporate registration credentials, statutory compliance settings, default currency, chart of accounts, and official letterheads.</p>
+              <p>Company Name, GST Number, PAN Number, Logo, Letterhead, Website, Tax ID, Registered Address, and Branches / Locations.</p>
             </div>
-            <div class="header-actions"><!-- FIX-7 #5: opens the form inside HR Desk (was: classic desk in a new tab) --><button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Company')">New Company</button><button type="button" class="btn-emp-action" onclick="hdRefreshView()">Refresh</button></div>
+            <div class="header-actions"><button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Company')">New Company</button><button type="button" class="btn-emp-action" onclick="hdRefreshView()">Refresh</button></div>
           </div>
 
-          <!-- FIX-2a #7: real companies from Frappe (was: one invented company with made-up CIN/GSTIN/address) -->
-          <div class="metrics-grid" id="companyMetrics"></div>
-          <div class="employee-grid" id="companyCards"><div class="hd-state">Loading companies…</div></div>
+          <div id="companyCards"><div class="hd-state">Loading companies…</div></div>
+          <div class="hd-ann-box" id="companyBranchesBox" style="margin-top:18px;">
+            <div class="hd-ann-head">
+              <h3>Branches &amp; Locations</h3>
+              <button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Branch')">+ Add Branch</button>
+            </div>
+            <div id="companyBranchesTable"><div class="hd-state">Loading branches…</div></div>
+          </div>
         </section>
       </div>
 
@@ -3102,16 +2966,16 @@
         </section>
       </div>
 
-      <!-- VIEW 11: MASTER & COMPANY PROFILE (ADMIN) -->
+      <!-- VIEW 11: ADMIN (Editable settings, Setup, Company Profile & Leave Policies only) -->
       <div class="workspace-view" id="view-master-admin">
         <section class="page-header">
           <div class="header-row">
             <div class="title-area">
               <h1>
-                <span>Master &amp; Company Profile</span>
-                <span class="live-status-pill"><span class="pulse-dot"></span><span>Admin Masters</span></span>
+                <span>Admin</span>
+                <span class="live-status-pill"><span class="pulse-dot"></span><span>Setup &amp; Policies</span></span>
               </h1>
-              <p>Centralized admin master configuration for Circle Outsourcing &amp; GCS. Updates here propagate across the entire HRMS.</p>
+              <p>Editable organization setup, leave policies, statutory rules &amp; system settings for Circle Outsourcing &amp; GCS.</p>
             </div>
             <div class="header-actions">
               <button type="button" class="btn-emp-action primary" onclick="navigateSidebar(null, 'Company')">Company Profile</button>
@@ -3121,21 +2985,60 @@
           <div class="metrics-grid" id="masterAdminMetrics"></div>
           <div class="hd-eng-grid" id="masterAdminGrid">
             <div class="hd-eng-card">
-              <h3>Organization Masters</h3>
+              <h3>Setup &amp; Company</h3>
               <ul class="hd-eng-list">
-                <li class="hd-eng-item"><span>Companies (Circle Outsourcing &amp; GCS)</span><button type="button" class="hd-mini" onclick="navigateSidebar(null, 'Company')">Manage</button></li>
+                <li class="hd-eng-item"><span>Company Profile (GST, PAN, Logo, Address, Branches)</span><button type="button" class="hd-mini" onclick="navigateSidebar(null, 'Company')">Manage</button></li>
                 <li class="hd-eng-item"><span>Departments (Company-wise)</span><button type="button" class="hd-mini" onclick="navigateSidebar(null, 'Departments')">Manage</button></li>
-                <li class="hd-eng-item"><span>Designations</span><button type="button" class="hd-mini" onclick="navigateSidebar(null, 'Designations')">Manage</button></li>
                 <li class="hd-eng-item"><span>Work Locations / Branches</span><button type="button" class="hd-mini" onclick="navigateSidebar(null, 'Work Locations')">Manage</button></li>
+                <li class="hd-eng-item"><span>Compliance Rules</span><button type="button" class="hd-mini" onclick="hdOpenRecords('Compliance Rule')">Manage</button></li>
               </ul>
             </div>
             <div class="hd-eng-card">
-              <h3>Policy, Leave &amp; Payroll Masters</h3>
+              <h3>Leave Policies &amp; Settings</h3>
               <ul class="hd-eng-list">
                 <li class="hd-eng-item"><span>Holiday Lists</span><button type="button" class="hd-mini" onclick="hdOpenRecords('Holiday List')">Manage</button></li>
                 <li class="hd-eng-item"><span>Leave Types &amp; Policies</span><button type="button" class="hd-mini" onclick="hdOpenRecords('Leave Type')">Manage</button></li>
+                <li class="hd-eng-item"><span>HR Settings</span><button type="button" class="hd-mini" onclick="hdOpenForm('HR Settings', 'HR Settings')">Open</button></li>
+                <li class="hd-eng-item"><span>Payroll Settings</span><button type="button" class="hd-mini" onclick="hdOpenForm('Payroll Settings', 'Payroll Settings')">Open</button></li>
                 <li class="hd-eng-item"><span>Salary Components</span><button type="button" class="hd-mini" onclick="hdOpenRecords('Salary Component')">Manage</button></li>
                 <li class="hd-eng-item"><span>Salary Structures</span><button type="button" class="hd-mini" onclick="hdOpenRecords('Salary Structure')">Manage</button></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW: DEDICATED EXIT & SETTLEMENT HUB -->
+      <div class="workspace-view" id="view-exit-settlement">
+        <section class="page-header">
+          <div class="header-row">
+            <div class="title-area">
+              <h1>
+                <span>Exit &amp; Settlement</span>
+                <span class="live-status-pill"><span class="pulse-dot"></span><span id="exitPill">Offboarding &amp; FnF</span></span>
+              </h1>
+              <p>Manage employee resignations, exit clearance, full &amp; final settlements, exit reports, and relieving/experience letters.</p>
+            </div>
+            <div class="header-actions">
+              <button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Employee Separation')">+ New Resignation / Separation</button>
+              <button type="button" class="btn-emp-action" onclick="hdOpenForm('Full and Final Statement')">+ New F&amp;F Settlement</button>
+            </div>
+          </div>
+          <div class="metrics-grid" id="exitMetrics"></div>
+          <div class="hd-eng-grid">
+            <div class="hd-eng-card">
+              <h3>Separation &amp; FnF Workflows</h3>
+              <ul class="hd-eng-list">
+                <li class="hd-eng-item"><span>Employee Separations (Resignations)</span><button type="button" class="hd-mini" onclick="hdOpenRecords('Employee Separation')">Open List</button></li>
+                <li class="hd-eng-item"><span>Full &amp; Final Statements (FnF)</span><button type="button" class="hd-mini" onclick="hdOpenRecords('Full and Final Statement')">Open List</button></li>
+                <li class="hd-eng-item"><span>Employee Exits Report</span><button type="button" class="hd-mini" onclick="hdOpenReport('Employee Exits')">View Report</button></li>
+              </ul>
+            </div>
+            <div class="hd-eng-card">
+              <h3>Exit Letters &amp; Clearance</h3>
+              <ul class="hd-eng-list">
+                <li class="hd-eng-item"><span>Experience Certificate</span><button type="button" class="hd-mini" onclick="navigateSidebar(null, 'Templates & Letters')">Generate</button></li>
+                <li class="hd-eng-item"><span>Relieving Letter</span><button type="button" class="hd-mini" onclick="navigateSidebar(null, 'Templates & Letters')">Generate</button></li>
               </ul>
             </div>
           </div>
@@ -3170,7 +3073,7 @@
           <div class="header-row">
             <div class="title-area">
               <h1>
-                <span>Generate Letter</span>
+                <span>Templates &amp; Letters</span>
                 <span class="live-status-pill"><span class="pulse-dot"></span><span>4-Step Wizard</span></span>
               </h1>
               <p>Generate, preview, email (HR in CC), and download Offer, Appointment, Increment, Experience, Relieving &amp; Address Proof letters.</p>
@@ -3236,13 +3139,13 @@
         </section>
       </div>
 
-      <!-- VIEW 16: HR ADMIN ONBOARDING APPROVALS (MAKER-CHECKER) -->
+      <!-- VIEW 16: HR ADMIN ONBOARDING APPROVALS (MERGED OFFER & ONBOARDING FLOW) -->
       <div class="workspace-view" id="view-onboarding-approvals">
         <section class="page-header">
           <div class="header-row">
             <div class="title-area">
               <h1>
-                <span>Onboarding Approvals</span>
+                <span>Offer &amp; Onboarding</span>
                 <span class="live-status-pill"><span class="pulse-dot"></span><span id="onbAppPill">Loading…</span></span>
               </h1>
               <p>Review, verify documents, approve (auto-sync to Employee Master) or reject employee self-onboarding submissions with remarks.</p>
@@ -3251,6 +3154,11 @@
               <button type="button" class="btn-emp-action primary" onclick="hdInviteEmployeeOnboarding()">+ Invite Employee</button>
               <button type="button" class="btn-emp-action" onclick="hdLoadOnboardingApprovals()">Refresh</button>
             </div>
+          </div>
+          <div class="hd-phase-tabs" role="tablist" aria-label="Offer and Onboarding Tabs">
+            <button type="button" class="hd-phase-tab" onclick="navigateSidebar(null, 'Offer & Onboarding')">Job Offers</button>
+            <button type="button" class="hd-phase-tab active" onclick="navigateSidebar(null, 'Onboarding Approvals')">Onboarding Approvals</button>
+            <button type="button" class="hd-phase-tab" onclick="hdOpenForm('Offer Letter Formula Settings', 'Offer Letter Formula Settings')">Offer Letter Formula Settings</button>
           </div>
           <div class="metrics-grid" id="onbAppMetrics"></div>
           <div class="table-container">
@@ -3710,13 +3618,18 @@
       'Salary Structure': 'view-salary-structure',
       // FIX-7 / FIX-8 / FIX-9: new screens
       'Job Offers': 'view-job-offers',
+      'Offer & Onboarding': 'view-job-offers',
       'Reports': 'view-reports',
+      'Reports / MIS': 'view-reports',
       'Report': 'view-report',
       'Mark Attendance': 'view-mark-attendance',
       'Master & Company Profile': 'view-master-admin',
       'Master & Company': 'view-master-admin',
+      'Admin': 'view-master-admin',
+      'Exit & Settlement': 'view-exit-settlement',
       'Employee Engagement': 'view-engagement',
       'Generate Letter': 'view-letter-generator',
+      'Templates & Letters': 'view-letter-generator',
       'Org Chart': 'view-org-chart',
       'My Onboarding': 'view-my-onboarding',
       'Onboarding Approvals': 'view-onboarding-approvals'
@@ -4060,37 +3973,54 @@
 
     async function hdLoadCompanies() {
       const box = document.getElementById('companyCards');
+      const brBox = document.getElementById('companyBranchesTable');
       try {
-        const [allCompanies, allEmps] = await Promise.all([hdFetchList('Company', ['*']), hdActiveEmployees()]);
+        const [allCompanies, allEmps, branches] = await Promise.all([
+          hdFetchList('Company', ['*']),
+          hdActiveEmployees(),
+          hdFetchList('Branch', ['*']).catch(() => [])
+        ]);
         const companies = (allCompanies || []).filter(c => hdMatchCompany(c.name));
         const emps = (allEmps || []).filter(e => hdMatchCompany(e.company));
         hdSetText('companyPill', companies.length + (companies.length === 1 ? ' Company' : ' Companies'));
         if (!companies.length) { hdState(box, 'No companies found.'); return; }
-        box.innerHTML = companies.map((c, i) => hdCard(i, c.company_name || c.name, c.country || '', [
-          ['Abbreviation', c.abbr || '-'],
-          ['Currency', c.default_currency || '-'],
-          ['Active Employees', hdCount(emps, 'company', c.name)],
-          ['Holiday List', c.default_holiday_list || '-'],
-          ['Email', c.email || '-'],
-          ['Tax ID', c.tax_id || '-']
-        ])).join('');
-        const currencies = [...new Set(companies.map(c => c.default_currency).filter(Boolean))].join(', ') || '-';
-        document.getElementById('companyMetrics').innerHTML =
-          hdMetric('indigo', companies.length, 'Companies', 'building') +
-          hdMetric('emerald', currencies, 'Base Currency', 'currency') +
-          hdMetric('blue', emps ? emps.length : '-', 'Active Employees', 'users') +
-          hdMetric('purple', emps ? new Set(emps.map(e => e.branch).filter(Boolean)).size : '-', 'Branches in Use', 'pin');
-        // FIX-2e #7: company cards and the employee / branch tiles open the matching screen
-        box.querySelectorAll('.employee-card').forEach((el, i) => hdClickable(el,
-          () => hdShowBy('Employee Master', 'employee', 'company', companies[i].name, 'Company', 'Companies'), 'Show employees of this company'));
-        hdEditButtons(box, 'Company', companies);
-        hdMountCharts(document.getElementById('companyMetrics'), [
-          hdDonutChart('Active Employees by Company', companies.length + ' companies', companies.map(c => ({ label: c.company_name || c.name, value: hdCount(emps, 'company', c.name) }))),
-          hdBarChart('Workforce Distribution', 'Active headcount', companies.map(c => ({ label: c.company_name || c.name, value: hdCount(emps, 'company', c.name) })))
-        ].join(''));
-        const tiles = document.querySelectorAll('#companyMetrics .metric-card');
-        hdClickable(tiles[2], () => hdShowFiltered('Employee Master', 'employee', { card: 'Active', label: 'Active', test: r => r.status === 'Active' }), 'Open Employee Master: active employees');
-        hdClickable(tiles[3], () => navigateSidebar(null, 'Work Locations'), 'Open Work Locations');
+        box.innerHTML = '<div class="hd-company-detail-grid">' + companies.map((c, i) => {
+          const logo = c.company_logo ? '<img src="' + hdEsc(c.company_logo) + '" class="hd-company-logo-sm" alt="Logo">' : '';
+          const row = (lbl, val) => '<div class="detail-row"><span class="detail-label">' + hdEsc(lbl) + '</span><span class="detail-value">' + hdEsc(val || '-') + '</span></div>';
+          return '<div class="employee-card" style="cursor:default;">' +
+            '<div class="emp-header" style="justify-content:space-between;align-items:center;">' +
+              '<div style="display:flex;align-items:center;gap:12px;">' + (logo || '<div class="emp-avatar" style="background:' + hdGradients[i % hdGradients.length] + '">' + hdEsc(hdInitials(c.company_name || c.name)) + '</div>') +
+                '<div class="emp-info"><h4>' + hdEsc(c.company_name || c.name) + '</h4><div class="emp-role">' + hdEsc(c.country || 'India') + ' · ' + hdEsc(c.default_currency || 'INR') + '</div></div>' +
+              '</div>' +
+              '<button type="button" class="btn-emp-action primary" data-dt="Company" data-dn="' + hdEsc(c.name) + '" onclick="hdOpenForm(this.dataset.dt, this.dataset.dn)">Edit Company</button>' +
+            '</div>' +
+            '<div class="emp-details">' +
+              row('GST Number (GSTIN)', c.custom_gst_number || c.gstin || c.tax_id) +
+              row('PAN Number', c.custom_pan_number || c.pan) +
+              row('CIN Number', c.custom_cin_number) +
+              row('Tax ID', c.tax_id) +
+              row('Website / Domain', c.website || c.domain) +
+              row('Registered Email', c.email) +
+              row('Phone', c.phone_no) +
+              row('Default Letterhead', c.default_letter_head) +
+              row('Registered Address', c.custom_registered_address) +
+              row('Company Logo Path', c.company_logo) +
+            '</div></div>';
+        }).join('') + '</div>';
+        if (brBox) {
+          const sortedBr = (branches || []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
+          if (!sortedBr.length) {
+            brBox.innerHTML = '<div class="hd-state">No branches found. Click <strong>+ Add Branch</strong> above to create one.</div>';
+          } else {
+            brBox.innerHTML = '<div class="hd-scroll-x"><table class="modern-table"><thead><tr><th>Branch / Location</th><th>Active Employees</th><th>Companies</th><th>Actions</th></tr></thead><tbody>' +
+              sortedBr.map(b => {
+                const mine = emps ? emps.filter(e => e.branch === b.name) : [];
+                const comps = [...new Set(mine.map(e => e.company).filter(Boolean))].join(', ') || '-';
+                return '<tr><td><strong>' + hdEsc(b.branch || b.name) + '</strong></td><td>' + mine.length + '</td><td>' + hdEsc(comps) + '</td><td>' +
+                  '<button type="button" class="btn-emp-action" data-dt="Branch" data-dn="' + hdEsc(b.name) + '" onclick="hdOpenForm(this.dataset.dt, this.dataset.dn)">Edit</button></td></tr>';
+              }).join('') + '</tbody></table></div>';
+          }
+        }
       } catch (e) { hdSetText('companyPill', 'Unavailable'); hdState(box, e.message, true); }
     }
 
@@ -4261,9 +4191,20 @@
       const f = st.filter;
       const trs = body.querySelectorAll('tr[data-row]');
       let shown = 0;
+      const isEmp = prefix === 'employee';
+      const eCode = isEmp ? (document.getElementById('empFCode')?.value || '').toLowerCase().trim() : '';
+      const eName = isEmp ? (document.getElementById('empFName')?.value || '').toLowerCase().trim() : '';
+      const eDept = isEmp ? (document.getElementById('empFDept')?.value || '').toLowerCase().trim() : '';
+      const eLoc  = isEmp ? (document.getElementById('empFLoc')?.value || '').toLowerCase().trim() : '';
       trs.forEach(tr => {
         const r = st.rows ? st.rows[Number(tr.dataset.i)] : null;
-        const ok = (!term || tr.textContent.toLowerCase().indexOf(term) !== -1) && (!f || (r && f.test(r)));
+        let ok = (!term || tr.textContent.toLowerCase().indexOf(term) !== -1) && (!f || (r && f.test(r)));
+        if (ok && isEmp && r) {
+          if (eCode && String(r.name || '').toLowerCase().indexOf(eCode) === -1) ok = false;
+          if (eName && (String(r.first_name || '') + ' ' + String(r.last_name || '') + ' ' + String(r.employee_name || '')).toLowerCase().indexOf(eName) === -1) ok = false;
+          if (eDept && (String(r.department || '') + ' ' + String(r.company || '')).toLowerCase().indexOf(eDept) === -1) ok = false;
+          if (eLoc && String(r.branch || '').toLowerCase().indexOf(eLoc) === -1) ok = false;
+        }
         tr.style.display = ok ? '' : 'none';
         if (ok) shown++;
       });
@@ -4395,7 +4336,7 @@
       body.dataset.term = search ? String(search.value || '').toLowerCase().trim() : '';
       const clear = document.getElementById(p + 'Clear'); if (clear) clear.style.display = 'none';
       hdRenderListCharts(cfg, rows);
-      if (p === 'employee') hdLoadEmpOverviewCards(rows);
+      if (p === 'employee') hdUpdateEmpSummaryBar(rows);
     }
     async function hdLoadList(cfg) {
       const body = document.getElementById(cfg.prefix + 'Rows');
@@ -4423,26 +4364,20 @@
     const HD_LISTS = {
       employee: {
         prefix: 'employee', doctype: 'Employee', limit: 0, order_by: 'employee_name asc',
-        fields: ['name', 'first_name', 'last_name', 'employee_name', 'gender', 'department', 'designation', 'branch', 'status', 'company', 'date_of_joining', 'relieving_date', 'date_of_birth', 'final_confirmation_date', 'reports_to', 'user_id', 'personal_email', 'company_email'],
+        fields: ['name', 'first_name', 'last_name', 'employee_name', 'gender', 'department', 'designation', 'branch', 'status', 'company', 'date_of_joining', 'relieving_date', 'date_of_birth', 'final_confirmation_date', 'reports_to', 'user_id', 'personal_email', 'company_email', 'cell_number', 'current_address', 'permanent_address', 'bank_name', 'bank_ac_no', 'pan_number', 'provident_fund_account', 'custom_fathers_name', 'custom_aadhaar_number'],
         pill: (rows) => rows.filter(r => r.status === 'Active').length + ' Active · ' + rows.length + ' Total',
-        metrics: (rows) => [
-          ['emerald', rows.filter(r => r.status === 'Active').length, 'Active', 'users', r => r.status === 'Active'],
-          ['amber', rows.filter(r => r.status === 'Left').length, 'Left', 'users', r => r.status === 'Left'],
-          ['indigo', new Set(rows.map(r => r.company).filter(Boolean)).size, 'Companies', 'building', { pick: 'company', name: 'Company' }],
-          ['blue', new Set(rows.map(r => r.department).filter(Boolean)).size, 'Departments', 'building', { pick: 'department', name: 'Department' }]],
         columns: [
+          ['Code', r => '<strong>' + hdEsc(r.name) + '</strong>'],
           ['First Name', hdFirstName],
           ['Last Name', hdLastName],
+          ['Project / Dept', r => hdEsc(r.department || '-') + '<div class="hd-sub">' + hdEsc(r.company || '') + '</div>'],
+          ['Location', r => hdEsc(r.branch || '-')],
           ['Designation', r => hdEsc(r.designation || '-')],
-          ['Department', r => hdEsc(r.department || '-') + '<div class="hd-sub">' + hdEsc(r.company || '') + '</div>'],
           ['Status', r => hdBadge(r.status)],
           ['Joined', r => hdDate(r.date_of_joining)]],
-        actions: r => hdDeskBtn('Employee', r.name, 'Open', true) +
+        actions: r => hdDeskBtn('Employee', r.name, 'Edit', true) +
           '<button type="button" class="hd-mini" onclick="hdOpenEmpHRProfile(\'' + hdEsc(r.name) + '\')">HR Profile</button>' +
-          '<button type="button" class="hd-mini" onclick="hdOpenEmpPortalLogin(\'' + hdEsc(r.name) + '\')">Portal Login</button>' +
-          hdPdfBtn('Employee', r.name, 'Exact Corporate Appointment Letter - Employee', 'Appointment Letter') +
-          hdPdfBtn('Employee', r.name, 'Exact Corporate Experience Certificate', 'Experience Letter') +
-          (r.status === 'Left' || r.relieving_date ? hdPdfBtn('Employee', r.name, 'Exact Corporate Relieving Letter', 'Relieving Letter') : '')
+          '<button type="button" class="hd-mini" onclick="hdOpenEmpPortalLogin(\'' + hdEsc(r.name) + '\')">Portal Login</button>'
       },
       ssa: {
         // FIX-2d #7: load all assignments so the summary cards count every one (was: latest 500 of 601)
@@ -4653,15 +4588,16 @@
         hdMetric('blue', pendingJoin.length, 'Pending Joinings', 'users') +
         hdMetric('purple', pendingResign.length, 'Pending Resignations', 'users');
       const go = [
-        () => hdShowFiltered('Employee Master', 'employee', { card: 'Active', label: 'Active', test: r => r.status === 'Active' }),
+        null, // Dashboard stays strictly MIS (no redirect to Employee Master)
         () => navigateSidebar(null, 'Company'),
         () => hdShowFiltered('Leave Applications', 'leave', { card: 'Pending', label: 'Pending', test: r => r.status === 'Open' }),
-        () => navigateSidebar(null, 'Job Offers'),
-        () => hdOpenRecords('Employee Separation')
+        () => navigateSidebar(null, 'Offer & Onboarding'),
+        () => navigateSidebar(null, 'Exit & Settlement')
       ];
-      const tips = ['Open Employee Master', 'Open Company Profile', 'Open Pending Leaves', 'Open Job Offers', 'Open Resignations / Exits'];
-      box.querySelectorAll('.metric-card').forEach((c, i) => hdClickable(c, go[i], tips[i]));
+      const tips = ['', 'Open Company Profile', 'Open Pending Leaves', 'Open Offer & Onboarding', 'Open Exit & Settlement'];
+      box.querySelectorAll('.metric-card').forEach((c, i) => { if (go[i]) hdClickable(c, go[i], tips[i]); });
       hdLoadSetupCharts(emps, activeEmps, leaves, pendingJoin, pendingResign);
+      hdLoadDashAnnouncements();
     }
 
     // ---- SVG Data Visualization Engine ----
@@ -4770,22 +4706,7 @@
       const insertBefore = anchor.classList.contains('table-container');
       let html = '';
       if (p === 'employee') {
-        const active = rows.filter(r => r.status === 'Active');
-        const byYear = hdGroupCount(rows.filter(r => r.date_of_joining), r => String(r.date_of_joining).slice(0, 4)).sort((a, b) => a.label.localeCompare(b.label)).slice(-6);
-        const byGender = hdGroupCount(active, r => r.gender || 'Unspecified');
-        const byDesig = hdGroupCount(active, r => r.designation || 'Unassigned').sort((a, b) => b.value - a.value).slice(0, 6);
-        const attrition = [
-          { label: 'Active', value: active.length, color: '#10b981' },
-          { label: 'Left / Exited', value: rows.filter(r => r.status === 'Left').length, color: '#f43f5e' }
-        ];
-        html = [
-          hdDonutChart('Headcount by Company', active.length + ' active', hdGroupCount(active, r => r.company || 'Unassigned')),
-          hdDonutChart('Gender Mix', 'Male / Female / Other', byGender),
-          hdBarChart('Top Designations', 'Active staff', byDesig),
-          hdBarChart('Top Departments', 'Active staff', hdGroupCount(active, r => r.department || 'Unassigned').sort((a, b) => b.value - a.value).slice(0, 6)),
-          hdTrendChart('Hiring Trend by Year', 'Date of Joining', byYear, false, '#10b981'),
-          hdDonutChart('Attrition Overview', rows.length + ' total', attrition)
-        ].join('');
+        return; // Client Phase 1: no duplicate charts in Employee Master
       } else if (p === 'ssa') {
         const brackets = [
           { label: 'Up to ₹21,000 (ESIC)', value: rows.filter(r => Number(r.base) > 0 && Number(r.base) <= 21000).length, color: '#10b981' },
@@ -6927,7 +6848,7 @@
           hdFetch('Salary Slip', ['name', 'employee_name', 'start_date', 'end_date', 'net_pay', 'docstatus'], { filters: [['docstatus', '=', 1]], order_by: 'start_date desc', limit: 6 }),
           hdFetch('Holiday List', ['name', 'holiday_list_name', 'from_date', 'to_date'], { limit: 5 }).catch(() => []),
           hdFetch('Leave Application', ['name', 'employee_name', 'leave_type', 'from_date', 'status'], { order_by: 'creation desc', limit: 5 }),
-          hdFetch('Note', ['name', 'title', 'public'], { order_by: 'modified desc', limit: 5 }).catch(() => []),
+          hdFetch('Note', ['name', 'title', 'content', 'public'], { order_by: 'modified desc', limit: 6 }).catch(() => []),
           hdFetch('Salary Structure Assignment', ['name', 'employee_name', 'from_date', 'base'], { filters: [['docstatus', '=', 1]], order_by: 'from_date desc', limit: 5 })
         ]);
         const myEmp = (emps || []).find(e => e.user_id === userEmail || e.personal_email === userEmail) || (emps || [])[0];
@@ -6965,8 +6886,8 @@
           '<div class="hd-eng-card"><h3>Employee Profile ' + (myEmp ? '<button type="button" class="hd-mini" onclick="hdOpenForm(\'Employee\', \'' + hdEsc(myEmp.name) + '\')">Open</button>' : '') + '</h3>' +
             (myEmp ? '<ul class="hd-eng-list"><li class="hd-eng-item"><span>Name</span><strong>' + hdEsc(myEmp.employee_name) + '</strong></li><li class="hd-eng-item"><span>Code</span><strong>' + hdEsc(myEmp.name) + '</strong></li><li class="hd-eng-item"><span>Company</span><span>' + hdEsc(myEmp.company || '-') + '</span></li><li class="hd-eng-item"><span>Designation</span><span>' + hdEsc(myEmp.designation || '-') + '</span></li></ul>' : '<div class="hd-sub">No linked employee profile found.</div>') +
           '</div>' +
-          '<div class="hd-eng-card"><h3>Announcements &amp; Holiday List <button type="button" class="hd-mini" onclick="hdOpenRecords(\'Holiday List\')">Holidays</button></h3><ul class="hd-eng-list">' +
-            ((notes || []).length ? notes.map(n => '<li class="hd-eng-item"><span>📢 ' + hdEsc(n.title || n.name) + '</span></li>').join('') : '<li class="hd-eng-item"><span>No announcements yet</span></li>') +
+          '<div class="hd-eng-card"><h3>📢 Announcements &amp; Holiday List <button type="button" class="hd-mini" onclick="hdOpenRecords(\'Holiday List\')">Holidays</button></h3><ul class="hd-eng-list">' +
+            ((notes || []).length ? notes.map(n => '<li class="hd-eng-item" style="flex-direction:column;align-items:flex-start;gap:2px;"><strong>📢 ' + hdEsc(n.title || n.name) + '</strong>' + (n.content ? '<span class="hd-sub">' + hdEsc(String(n.content).replace(/<[^>]+>/g, '').slice(0, 140)) + '</span>' : '') + '</li>').join('') : '<li class="hd-eng-item"><span>No announcements yet</span></li>') +
             (holidays || []).map(h => '<li class="hd-eng-item"><span>📅 ' + hdEsc(h.holiday_list_name || h.name) + '</span><span class="hd-sub">' + hdDate(h.from_date) + '</span></li>').join('') +
           '</ul></div>' +
           '<div class="hd-eng-card"><h3>Leave, Resignation &amp; Grievances</h3><ul class="hd-eng-list">' +
@@ -7036,7 +6957,9 @@
       { key: 'appt_emp', label: 'Appointment Letter (Employee)', doctype: 'Employee', format: 'Exact Corporate Appointment Letter - Employee' },
       { key: 'inc', label: 'Salary Increment Letter', doctype: 'Salary Structure Assignment', format: 'Corporate Salary Increment Letter' },
       { key: 'exp', label: 'Experience Certificate', doctype: 'Employee', format: 'Exact Corporate Experience Certificate' },
-      { key: 'rel', label: 'Relieving Letter', doctype: 'Employee', format: 'Exact Corporate Relieving Letter' }
+      { key: 'rel', label: 'Relieving Letter', doctype: 'Employee', format: 'Exact Corporate Relieving Letter' },
+      { key: 'warn', label: 'Warning Letter', doctype: 'Employee', format: 'Warning Letter' },
+      { key: 'addr', label: 'Address Proof Letter', doctype: 'Employee', format: 'Address Proof Letter' }
     ];
     let HD_LG = { step: 1, tpl: HD_LG_TEMPLATES[0], rec: '', recLabel: '', records: [] };
     function hdLgGo(step) { HD_LG.step = step; hdLgRender(); }
@@ -7095,7 +7018,9 @@
         panel.innerHTML = '<div><h3 style="margin:0 0 12px;">Step 4: Publish / Download</h3><p class="hd-sub">Ready: <strong>' + hdEsc(HD_LG.tpl.label) + '</strong> for <strong>' + hdEsc(HD_LG.recLabel) + '</strong></p>' +
           '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">' +
             '<button type="button" class="btn-emp-action primary" onclick="window.open(\'' + pdfUrl + '\', \'_blank\')">📄 Download PDF</button>' +
-            (HD_LG.tpl.doctype === 'Job Offer' ? '<button type="button" class="btn-emp-action" onclick="hdEmailOfferLetter({ name: \'' + hdEsc(HD_LG.rec) + '\', applicant_name: \'' + hdEsc(HD_LG.recLabel) + '\' })">✉️ Email (HR in CC)</button>' : '') +
+            (HD_LG.tpl.doctype === 'Job Offer'
+              ? '<button type="button" class="btn-emp-action" onclick="hdEmailOfferLetter({ name: \'' + hdEsc(HD_LG.rec) + '\', applicant_name: \'' + hdEsc(HD_LG.recLabel) + '\' })">✉️ Email (HR in CC)</button>'
+              : '<button type="button" class="btn-emp-action" onclick="hdEmailGenericLetter()">✉️ Email (HR in CC)</button>') +
             '<button type="button" class="btn-emp-action" onclick="showToast(\'Published to Employee Portal!\', \'success\')">🌐 Publish to ESS</button>' +
           '</div></div>' +
           '<div style="display:flex;justify-content:space-between;margin-top:20px;"><button type="button" class="btn-emp-action" onclick="hdLgGo(3)">← Previous</button><button type="button" class="btn-emp-action" onclick="hdLgGo(1)">Generate Another</button></div>';
@@ -7931,6 +7856,155 @@
       document.body.appendChild(ov);
     }
 
+    // ---- Phase 1 Helpers: Employee Master Sections/Filters, Summary Bar, Announcements, Exit Hub, Letter Email ----
+    const HD_EMP_SECTIONS = {
+      all: [
+        ['Code', r => '<strong>' + hdEsc(r.name) + '</strong>'],
+        ['First Name', hdFirstName],
+        ['Last Name', hdLastName],
+        ['Project / Dept', r => hdEsc(r.department || '-') + '<div class="hd-sub">' + hdEsc(r.company || '') + '</div>'],
+        ['Location', r => hdEsc(r.branch || '-')],
+        ['Designation', r => hdEsc(r.designation || '-')],
+        ['Status', r => hdBadge(r.status)],
+        ['Joined', r => hdDate(r.date_of_joining)]
+      ],
+      personal: [
+        ['Code', r => '<strong>' + hdEsc(r.name) + '</strong>'],
+        ['First Name', hdFirstName],
+        ['Last Name', hdLastName],
+        ['Father\'s Name', r => hdEsc(r.custom_fathers_name || '-')],
+        ['Gender', r => hdEsc(r.gender || '-')],
+        ['DOB', r => hdDate(r.date_of_birth)],
+        ['Mobile', r => hdEsc(r.cell_number || '-')],
+        ['Personal Email', r => hdEsc(r.personal_email || r.company_email || '-')]
+      ],
+      address: [
+        ['Code', r => '<strong>' + hdEsc(r.name) + '</strong>'],
+        ['First Name', hdFirstName],
+        ['Last Name', hdLastName],
+        ['Location / Branch', r => hdEsc(r.branch || '-')],
+        ['Current Address', r => hdEsc(r.current_address || '-')],
+        ['Permanent Address', r => hdEsc(r.permanent_address || '-')]
+      ],
+      bank: [
+        ['Code', r => '<strong>' + hdEsc(r.name) + '</strong>'],
+        ['First Name', hdFirstName],
+        ['Last Name', hdLastName],
+        ['Bank Name', r => hdEsc(r.bank_name || '-')],
+        ['Account Number', r => hdEsc(r.bank_ac_no || '-')],
+        ['Company', r => hdEsc(r.company || '-')]
+      ],
+      statutory: [
+        ['Code', r => '<strong>' + hdEsc(r.name) + '</strong>'],
+        ['First Name', hdFirstName],
+        ['Last Name', hdLastName],
+        ['PAN', r => hdEsc(r.pan_number || '-')],
+        ['Aadhaar', r => hdEsc(r.custom_aadhaar_number || '-')],
+        ['PF / UAN Account', r => hdEsc(r.provident_fund_account || '-')],
+        ['Status', r => hdBadge(r.status)]
+      ]
+    };
+    function hdSetEmpSection(sec, btn) {
+      document.querySelectorAll('#empSectionTabs .hd-phase-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      HD_LISTS.employee.columns = HD_EMP_SECTIONS[sec] || HD_EMP_SECTIONS.all;
+      const st = HD_VIEW.employee;
+      if (st && st.rows) { hdRenderList(HD_LISTS.employee, st.rows); hdApplyFilters('employee'); }
+    }
+    function hdApplyEmpCustomFilters() { hdApplyFilters('employee'); }
+    function hdResetEmpCustomFilters() {
+      ['empFCode', 'empFName', 'empFDept', 'empFLoc'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      hdApplyFilters('employee');
+    }
+    async function hdUpdateEmpSummaryBar(rows) {
+      const total = rows.length;
+      const active = rows.filter(r => r.status === 'Active').length;
+      const left = rows.filter(r => r.status === 'Left').length;
+      let pending = 0;
+      try {
+        const offers = await hdFetch('Job Offer', ['name', 'company', 'status', 'docstatus'], { filters: [['docstatus', '=', 1]], limit: 500 });
+        pending = (offers || []).filter(o => hdMatchCompany(o.company) && o.status === 'Accepted').length;
+      } catch (e) {}
+      hdSetText('empSumTotal', total + pending);
+      hdSetText('empSumActive', active);
+      hdSetText('empSumPending', pending);
+      hdSetText('empSumLeft', left);
+    }
+
+    async function hdLoadDashAnnouncements() {
+      const ul = document.getElementById('hdDashAnnList');
+      if (!ul) return;
+      try {
+        const notes = await hdFetch('Note', ['name', 'title', 'content', 'public', 'modified'], { order_by: 'modified desc', limit: 8 }).catch(() => []);
+        if (!notes || !notes.length) {
+          ul.innerHTML = '<li class="hd-ann-item"><span class="hd-sub">No announcements posted yet. Click <strong>+ Post Announcement</strong> to share birthdays, referral programs, or HR notices with all employees.</span></li>';
+          return;
+        }
+        ul.innerHTML = notes.map(n => '<li class="hd-ann-item"><div><strong>📢 ' + hdEsc(n.title || n.name) + '</strong>' +
+          (n.content ? '<span class="hd-sub">' + hdEsc(String(n.content).replace(/<[^>]+>/g, '').slice(0, 160)) + '</span>' : '') +
+          '</div><span class="hd-sub" style="white-space:nowrap;">' + hdDate(n.modified) + '</span></li>').join('');
+      } catch (e) { ul.innerHTML = '<li class="hd-ann-item"><span class="hd-sub">Unable to load announcements.</span></li>'; }
+    }
+    function hdOpenAnnouncementModal() {
+      const old = document.getElementById('hdAnnModal'); if (old) old.remove();
+      const ov = document.createElement('div'); ov.id = 'hdAnnModal'; ov.className = 'hd-overlay';
+      ov.innerHTML = '<div class="hd-modal" style="max-width:520px;"><div class="hd-modal-head"><h3>Post Company Announcement</h3><button type="button" class="hd-x" id="annClose">×</button></div>' +
+        '<div class="hd-modal-body">' +
+          '<label class="hd-label">Title<span class="hd-req">*</span></label><input id="annTitle" class="hd-input" placeholder="e.g. Referral Bonus Program / May Birthdays" style="margin-bottom:10px;">' +
+          '<label class="hd-label">Message</label><textarea id="annBody" class="hd-input" rows="4" placeholder="Write announcement details shown on Dashboard & Employee Portal…"></textarea>' +
+          '<p class="hd-sub" style="margin-top:8px;">Marked public so every employee sees it immediately upon logging in.</p>' +
+        '</div>' +
+        '<div class="hd-modal-foot"><button type="button" class="btn-emp-action" id="annCancel">Cancel</button><button type="button" class="btn-emp-action primary" id="annSave">Publish Announcement</button></div></div>';
+      document.body.appendChild(ov);
+      ov.querySelector('#annClose').onclick = ov.querySelector('#annCancel').onclick = () => ov.remove();
+      ov.querySelector('#annSave').onclick = async () => {
+        const title = ov.querySelector('#annTitle').value.trim();
+        const content = ov.querySelector('#annBody').value.trim();
+        if (!title) { showToast('Enter an announcement title', 'error'); return; }
+        hdBusy(true, 'Publishing…');
+        try {
+          await hdApi('frappe.client.insert', { doc: { doctype: 'Note', title, content, public: 1 } });
+          showToast('Announcement published to Dashboard & ESS!', 'success');
+          ov.remove();
+          hdLoadDashAnnouncements();
+        } catch (e) { showToast(e.message || 'Could not publish announcement', 'error'); }
+        finally { hdBusy(false); }
+      };
+    }
+
+    async function hdLoadExitSettlement() {
+      const box = document.getElementById('exitMetrics');
+      if (!box) return;
+      try {
+        const [seps, fnfs, leftEmps] = await Promise.all([
+          hdFetch('Employee Separation', ['name', 'company', 'boarding_status'], { filters: [['docstatus', '!=', 2]], limit: 200 }).catch(() => []),
+          hdFetch('Full and Final Statement', ['name', 'company', 'status'], { filters: [['docstatus', '!=', 2]], limit: 200 }).catch(() => []),
+          hdFetch('Employee', ['name', 'company', 'status'], { filters: [['status', '=', 'Left']], limit: 500 }).catch(() => [])
+        ]);
+        const sCount = (seps || []).filter(r => !r.company || hdMatchCompany(r.company)).length;
+        const fCount = (fnfs || []).filter(r => !r.company || hdMatchCompany(r.company)).length;
+        const lCount = (leftEmps || []).filter(r => !r.company || hdMatchCompany(r.company)).length;
+        box.innerHTML =
+          hdMetric('purple', sCount, 'Separations / Resignations', 'users') +
+          hdMetric('amber', fCount, 'F&F Statements', 'currency') +
+          hdMetric('rose', lCount, 'Exited Employees', 'users');
+      } catch (e) {}
+    }
+
+    async function hdEmailGenericLetter() {
+      try {
+        const dt = HD_LG.tpl.doctype, name = HD_LG.rec;
+        const doc = await hdApi('frappe.client.get', { doctype: dt, name }, 'GET');
+        const d = doc && doc.message ? doc.message : {};
+        const to = d.personal_email || d.company_email || d.applicant_email || '';
+        const subj = HD_LG.tpl.label + ' — ' + (d.employee_name || d.applicant_name || name);
+        const body = 'Dear ' + (d.employee_name || d.applicant_name || 'Team Member') + ',\n\nPlease find attached your ' + HD_LG.tpl.label + ' (' + name + ').\n\nRegards,\nHR Department';
+        const mailto = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+        window.location.href = mailto;
+        showToast(to ? 'Opening email client to ' + to : 'Opening email draft (add recipient email)', 'info');
+      } catch (e) { showToast('Could not prepare email: ' + (e.message || e), 'error'); }
+    }
+
     function hdLoadView(viewId) {
       if (viewId === 'view-process-payroll') hdRefreshPayrollLockUI();
       if (viewId === 'view-salary-slips') hdRefreshPayslipHoldUI();
@@ -7941,6 +8015,7 @@
         'view-work-locations': hdLoadBranches,
         'view-hr-setup': hdLoadSetupCounts,
         'view-master-admin': hdLoadMasterAdmin,
+        'view-exit-settlement': hdLoadExitSettlement,
         'view-engagement': hdLoadEngagement,
         'view-letter-generator': hdLgRender,
         'view-org-chart': hdLoadOrgChart,
@@ -7972,6 +8047,7 @@
         const txt = (el.querySelector('.menu-text')?.textContent || '').trim();
         if (!allow.has(txt)) el.style.display = 'none';
       });
+      document.querySelectorAll('.sidebar-menu .sidebar-section-label').forEach(el => { el.style.display = 'none'; });
       const cs = document.getElementById('hdCompanySwitcher');
       const pm = document.getElementById('hdPayrollMonth');
       if (cs) cs.style.display = 'none';
