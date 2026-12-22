@@ -4569,7 +4569,7 @@
       const box = document.getElementById('setupMetrics');
       if (!box) return;
       const [allEmps, allComps, allLeaves, allOffers, allSeps] = await Promise.all([
-        hdFetch('Employee', ['name', 'status', 'company', 'department', 'designation', 'gender', 'date_of_joining', 'relieving_date'], { limit: 0 }),
+        hdFetch('Employee', ['name', 'employee_name', 'status', 'company', 'department', 'designation', 'branch', 'gender', 'date_of_birth', 'date_of_joining', 'relieving_date'], { limit: 0 }),
         hdFetchList('Company', ['name']),
         hdFetch('Leave Application', ['name', 'company', 'status'], { filters: [['status', '=', 'Open'], ['docstatus', '!=', 2]], limit: 500 }),
         hdFetch('Job Offer', ['name', 'company', 'status', 'docstatus'], { filters: [['docstatus', '!=', 2]], limit: 500 }),
@@ -4635,8 +4635,8 @@
       }).join('');
       return '<div class="hd-chart-card"><div class="hd-chart-head"><span class="hd-chart-title">' + hdEsc(title) + '</span><span class="hd-chart-sub">' + hdEsc(subtitle || '') + '</span></div><div class="hd-donut-wrap"><svg class="hd-donut-svg" viewBox="0 0 112 112"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="rgba(148,163,184,0.15)" stroke-width="14"/>' + arcs + '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" fill="var(--text-primary)" font-size="' + (String(centerLabel).length > 7 ? '10' : '14') + '" font-weight="800">' + hdEsc(centerLabel) + '</text></svg><div class="hd-legend">' + legend + '</div></div></div>';
     }
-    function hdBarChart(title, subtitle, items, isMoney) {
-      const clean = (items || []).filter(i => i.value > 0).slice(0, 8);
+    function hdBarChart(title, subtitle, items, isMoney, maxItems) {
+      const clean = (items || []).filter(i => i.value > 0).slice(0, maxItems || 8);
       const max = clean.reduce((m, i) => Math.max(m, i.value), 0);
       if (!max) return '<div class="hd-chart-card"><div class="hd-chart-head"><span class="hd-chart-title">' + hdEsc(title) + '</span><span class="hd-chart-sub">' + hdEsc(subtitle || '') + '</span></div><div class="hd-state" style="padding:18px 0;">No data to visualize</div></div>';
       const rows = clean.map((it, idx) => {
@@ -4679,22 +4679,126 @@
       const box = document.getElementById('setupMetrics');
       if (!box) return;
       try {
-        if (!emps) emps = (await hdFetch('Employee', ['name', 'status', 'company', 'department', 'designation', 'gender', 'date_of_joining', 'relieving_date'], { limit: 0 })).filter(e => hdMatchCompany(e.company));
+        if (!emps) emps = (await hdFetch('Employee', ['name', 'employee_name', 'status', 'company', 'department', 'designation', 'branch', 'gender', 'date_of_birth', 'date_of_joining', 'relieving_date'], { limit: 0 })).filter(e => hdMatchCompany(e.company));
         if (!activeEmps) activeEmps = emps.filter(e => e.status === 'Active');
         const byComp = hdGroupCount(activeEmps, e => e.company || 'Unassigned');
         const byGender = hdGroupCount(activeEmps, e => e.gender || 'Unspecified');
         const byDesig = hdGroupCount(activeEmps, e => e.designation || 'Unassigned').sort((a, b) => b.value - a.value).slice(0, 6);
+        const byDept = hdGroupCount(activeEmps, e => e.department || 'Unassigned').sort((a, b) => b.value - a.value).slice(0, 6);
+        const byBranch = hdGroupCount(activeEmps, e => e.branch || 'Unassigned').sort((a, b) => b.value - a.value).slice(0, 6);
         const byJoinYr = hdGroupCount(emps.filter(e => e.date_of_joining), e => String(e.date_of_joining).slice(0, 4)).sort((a, b) => a.label.localeCompare(b.label)).slice(-6);
+        const statusBreak = [
+          { label: 'Active', value: activeEmps.length, color: '#10b981' },
+          { label: 'Left / Exited', value: emps.filter(e => e.status === 'Left').length, color: '#f43f5e' },
+          { label: 'Other', value: emps.filter(e => e.status !== 'Active' && e.status !== 'Left').length, color: '#f59e0b' }
+        ];
         const pendency = [
           { label: 'Leave Approvals', value: (leaves || []).length, color: '#f59e0b' },
           { label: 'Resignations', value: (pendingResign || []).length, color: '#f43f5e' },
           { label: 'Pending Joinings', value: (pendingJoin || []).length, color: '#6366f1' }
         ];
+
+        // Employee Birthdays by Month & Upcoming (next 30 days)
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const now = new Date();
+        const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const bdayCounts = new Array(12).fill(0);
+        const upcomingBdays = [];
+        const ageBuckets = { '18–25': 0, '26–35': 0, '36–45': 0, '46+': 0 };
+        const tenureBuckets = { '< 1 Year': 0, '1–2 Years': 0, '2–5 Years': 0, '5+ Years': 0 };
+        const upcomingAnnivs = [];
+
+        activeEmps.forEach(e => {
+          if (e.date_of_birth) {
+            const dob = new Date(String(e.date_of_birth) + 'T00:00:00');
+            if (!isNaN(dob)) {
+              bdayCounts[dob.getMonth()]++;
+              const age = Math.floor((today0 - dob) / (365.25 * 86400000));
+              if (age >= 18 && age <= 25) ageBuckets['18–25']++;
+              else if (age >= 26 && age <= 35) ageBuckets['26–35']++;
+              else if (age >= 36 && age <= 45) ageBuckets['36–45']++;
+              else if (age >= 46) ageBuckets['46+']++;
+              let nextB = new Date(now.getFullYear(), dob.getMonth(), dob.getDate());
+              if (nextB < today0) nextB = new Date(now.getFullYear() + 1, dob.getMonth(), dob.getDate());
+              const days = Math.round((nextB - today0) / 86400000);
+              if (days >= 0 && days <= 30) upcomingBdays.push({ emp: e, days, label: nextB.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) });
+            }
+          }
+          if (e.date_of_joining) {
+            const doj = new Date(String(e.date_of_joining) + 'T00:00:00');
+            if (!isNaN(doj)) {
+              const yrs = (today0 - doj) / (365.25 * 86400000);
+              if (yrs < 1) tenureBuckets['< 1 Year']++;
+              else if (yrs < 2) tenureBuckets['1–2 Years']++;
+              else if (yrs < 5) tenureBuckets['2–5 Years']++;
+              else tenureBuckets['5+ Years']++;
+              if (yrs >= 0.9) {
+                let nextA = new Date(now.getFullYear(), doj.getMonth(), doj.getDate());
+                if (nextA < today0) nextA = new Date(now.getFullYear() + 1, doj.getMonth(), doj.getDate());
+                const daysA = Math.round((nextA - today0) / 86400000);
+                const completeYrs = nextA.getFullYear() - doj.getFullYear();
+                if (daysA >= 0 && daysA <= 30 && completeYrs >= 1) {
+                  upcomingAnnivs.push({ emp: e, days: daysA, yrs: completeYrs, label: nextA.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) });
+                }
+              }
+            }
+          }
+        });
+        upcomingBdays.sort((a, b) => a.days - b.days);
+        upcomingAnnivs.sort((a, b) => a.days - b.days);
+
+        const bdayMonthBars = monthNames.map((m, i) => ({
+          label: m,
+          value: bdayCounts[i],
+          color: i === now.getMonth() ? '#ec4899' : '#6366f1'
+        }));
+        const bdayCard = '<div class="hd-chart-card"><div class="hd-chart-head"><span class="hd-chart-title">🎂 Upcoming Birthdays</span><span class="hd-chart-sub">Next 30 days (' + upcomingBdays.length + ')</span></div>' +
+          (upcomingBdays.length
+            ? '<div class="hd-legend" style="max-height:190px;overflow-y:auto;">' + upcomingBdays.slice(0, 10).map(b =>
+                '<div class="hd-legend-item" style="padding:4px 0;border-bottom:1px solid var(--border-color);">' +
+                  '<span class="hd-legend-left"><span class="hd-legend-dot" style="background:#ec4899;"></span><span class="hd-legend-label"><strong>' + hdEsc(b.emp.employee_name || b.emp.name) + '</strong><span style="color:var(--text-muted);"> · ' + hdEsc(b.emp.branch || b.emp.department || b.emp.company || '') + '</span></span></span>' +
+                  '<span class="hd-legend-val" style="white-space:nowrap;">' + hdEsc(b.label) + (b.days === 0 ? ' <span style="color:#10b981;">Today!</span>' : ' <span style="color:var(--text-muted);">(' + b.days + 'd)</span>') + '</span>' +
+                '</div>'
+              ).join('') + '</div>'
+            : '<div class="hd-state" style="padding:18px 0;">No birthdays in the next 30 days</div>') +
+        '</div>';
+        const annivCard = '<div class="hd-chart-card"><div class="hd-chart-head"><span class="hd-chart-title">🏅 Work Anniversaries</span><span class="hd-chart-sub">Next 30 days (' + upcomingAnnivs.length + ')</span></div>' +
+          (upcomingAnnivs.length
+            ? '<div class="hd-legend" style="max-height:190px;overflow-y:auto;">' + upcomingAnnivs.slice(0, 10).map(a =>
+                '<div class="hd-legend-item" style="padding:4px 0;border-bottom:1px solid var(--border-color);">' +
+                  '<span class="hd-legend-left"><span class="hd-legend-dot" style="background:#f59e0b;"></span><span class="hd-legend-label"><strong>' + hdEsc(a.emp.employee_name || a.emp.name) + '</strong><span style="color:var(--text-muted);"> · ' + a.yrs + (a.yrs === 1 ? ' yr' : ' yrs') + '</span></span></span>' +
+                  '<span class="hd-legend-val" style="white-space:nowrap;">' + hdEsc(a.label) + (a.days === 0 ? ' <span style="color:#10b981;">Today!</span>' : ' <span style="color:var(--text-muted);">(' + a.days + 'd)</span>') + '</span>' +
+                '</div>'
+              ).join('') + '</div>'
+            : '<div class="hd-state" style="padding:18px 0;">No work anniversaries in the next 30 days</div>') +
+        '</div>';
+
+        const tenureItems = [
+          { label: '< 1 Year', value: tenureBuckets['< 1 Year'], color: '#38bdf8' },
+          { label: '1–2 Years', value: tenureBuckets['1–2 Years'], color: '#10b981' },
+          { label: '2–5 Years', value: tenureBuckets['2–5 Years'], color: '#6366f1' },
+          { label: '5+ Years', value: tenureBuckets['5+ Years'], color: '#a855f7' }
+        ];
+        const ageItems = [
+          { label: '18–25 yrs', value: ageBuckets['18–25'], color: '#14b8a6' },
+          { label: '26–35 yrs', value: ageBuckets['26–35'], color: '#38bdf8' },
+          { label: '36–45 yrs', value: ageBuckets['36–45'], color: '#6366f1' },
+          { label: '46+ yrs', value: ageBuckets['46+'], color: '#f59e0b' }
+        ];
+
         hdMountCharts(box, [
           hdDonutChart('Workforce by Company', 'Circle vs GCS', byComp),
           hdDonutChart('Gender Distribution', 'Male / Female / Other', byGender),
+          hdDonutChart('Employment Status', emps.length + ' total records', statusBreak),
+          bdayCard,
+          annivCard,
+          hdBarChart('🎂 Birthdays by Month', monthNames[now.getMonth()] + ' highlighted', bdayMonthBars.filter(b => b.value > 0).length ? bdayMonthBars : [], false, 12),
+          hdBarChart('Headcount by Location / Branch', 'Top branches', byBranch),
+          hdBarChart('Headcount by Department', 'Active staff', byDept),
           hdBarChart('Top Designations', 'Active headcount', byDesig),
-          hdTrendChart('Joining Trend', 'Year-wise', byJoinYr, false, '#10b981'),
+          hdDonutChart('Tenure / Experience Mix', 'Active employees', tenureItems),
+          hdBarChart('Age Group Distribution', 'Active employees', ageItems),
+          hdTrendChart('Joining Trend', 'Year-wise hiring', byJoinYr, false, '#10b981'),
           hdBarChart('Pendency Overview', 'Approvals & Joinings', pendency)
         ].join(''));
       } catch (e) { /* keep setup clean if fetch fails */ }
