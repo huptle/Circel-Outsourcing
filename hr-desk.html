@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HR Setup - HR Desk</title>
+  <title>HR Desk · Responsive Workspace</title>
   <meta name="description" content="HR Desk - HR Setup, Employee Directory, Payroll Processing, and Attendance tracking.">
   <meta property="og:title" content="HR Setup - HR Desk">
   <meta property="og:description" content="HR Desk - HR Setup, Employee Directory, Payroll Processing, and Attendance tracking.">
@@ -25,6 +25,7 @@
       --bg-card-hover: rgba(28, 41, 65, 0.85);
       --border-subtle: rgba(255, 255, 255, 0.07);
       --border-card: rgba(255, 255, 255, 0.1);
+      --border-color: rgba(255, 255, 255, 0.1);
       --border-card-hover: rgba(99, 102, 241, 0.4);
       --border-focus: #6366f1;
       
@@ -66,37 +67,47 @@
     }
 
     [data-theme="light"] {
-      --bg-page: #f8fafc;
+      /* Exact Figma Design System: HR Desk · Responsive workspace */
+      --bg-page: #f7f8fa;
       --bg-surface: #ffffff;
-      --bg-surface-elevated: #f1f5f9;
-      --bg-card: rgba(255, 255, 255, 0.9);
+      --bg-surface-elevated: #f3f4f6;
+      --bg-card: #ffffff;
       --bg-card-hover: #ffffff;
-      --border-subtle: #e2e8f0;
-      --border-card: #e2e8f0;
-      --border-card-hover: #818cf8;
-      --border-focus: #4f46e5;
+      --border-subtle: #e5e7eb;
+      --border-card: #e5e7eb;
+      --border-color: #e5e7eb;
+      --border-card-hover: #d5e2ff;
+      --border-focus: #155eef;
 
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #94a3b8;
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #667085;
       --text-inverse: #ffffff;
 
-      --accent-primary: #4f46e5;
-      --accent-primary-hover: #4338ca;
-      --accent-glow: rgba(79, 70, 229, 0.18);
+      --accent-primary: #155eef;
+      --accent-primary-hover: #104dc9;
+      --accent-soft: #eff4ff;
+      --accent-pill-bg: #ebf2ff;
+      --accent-soft-border: #d5e2ff;
+      --accent-glow: rgba(21, 94, 239, 0.14);
 
       --sidebar-bg: #ffffff;
-      --sidebar-border: #e2e8f0;
-      --sidebar-item-active: #eef2ff;
-      --sidebar-item-hover: #f1f5f9;
+      --sidebar-border: #e5e7eb;
+      --sidebar-item-active: #ebf2ff;
+      --sidebar-item-hover: #f3f4f6;
 
-      --badge-bg: #f1f5f9;
-      --badge-text: #475569;
+      --badge-bg: #f3f4f6;
+      --badge-text: #52525b;
 
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
-      --shadow-md: 0 6px 16px -2px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 14px 28px -4px rgba(15, 23, 42, 0.1);
-      --shadow-card-hover: 0 12px 24px -4px rgba(79, 70, 229, 0.12), 0 4px 8px -2px rgba(0, 0, 0, 0.04);
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.06);
+      --shadow-lg: 0 12px 24px rgba(16, 24, 40, 0.08);
+      --shadow-card-hover: 0 4px 14px rgba(21, 94, 239, 0.08);
+
+      --radius-sm: 8px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
     }
 
     /* ==========================================================================
@@ -2102,6 +2113,284 @@
       padding: 3px 6px;
       border: 1px solid var(--border-color);
     }
+    /* ==========================================================================
+       Figma Design System Layer — HR Desk · Responsive workspace
+       Canvas #F7F8FA | Surface #FFFFFF | Brand #155EEF | Hairline #E5E7EB
+       ========================================================================== */
+    [data-theme="light"] body {
+      background: #f7f8fa !important;
+      background-image: none !important;
+      color: #18181b;
+    }
+    [data-theme="light"] .sidebar {
+      background: #ffffff;
+      border-right: 1px solid #e5e7eb;
+      box-shadow: none;
+    }
+    [data-theme="light"] .brand-avatar {
+      background: #155eef !important;
+      color: #ffffff;
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      box-shadow: none;
+    }
+    [data-theme="light"] .brand-name {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #18181b;
+    }
+    [data-theme="light"] .badge-pro {
+      background: #ebf2ff;
+      color: #155eef;
+      border: 1px solid #d5e2ff;
+      font-weight: 600;
+    }
+    [data-theme="light"] .menu-item {
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      color: #52525b;
+      padding: 8px 12px;
+    }
+    [data-theme="light"] .menu-item:hover {
+      background: #f3f4f6;
+      color: #18181b;
+      transform: none;
+    }
+    [data-theme="light"] .menu-item.active {
+      background: #ebf2ff;
+      color: #155eef;
+      font-weight: 500;
+    }
+    [data-theme="light"] .menu-item.active::before {
+      display: none;
+    }
+    [data-theme="light"] .sidebar-section-label {
+      color: #667085;
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+    }
+    [data-theme="light"] .top-navbar {
+      height: 68px;
+      background: #ffffff !important;
+      backdrop-filter: none !important;
+      border-bottom: 1px solid #e5e7eb;
+      box-shadow: none;
+    }
+    [data-theme="light"] .breadcrumb-current {
+      color: #18181b;
+      font-weight: 600;
+    }
+    [data-theme="light"] .title-area h1 {
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 36px;
+      letter-spacing: -0.02em;
+      color: #18181b;
+    }
+    [data-theme="light"] .title-area p {
+      font-size: 14px;
+      line-height: 20px;
+      color: #52525b;
+    }
+    [data-theme="light"] .live-status-pill {
+      background: #ebf2ff;
+      color: #155eef;
+      border: 1px solid #d5e2ff;
+      font-weight: 500;
+    }
+    [data-theme="light"] .pulse-dot {
+      background: #155eef;
+      box-shadow: 0 0 0 3px rgba(21, 94, 239, 0.16);
+    }
+    /* Crisp flat Figma cards */
+    [data-theme="light"] .metric-card,
+    [data-theme="light"] .hd-chart-card,
+    [data-theme="light"] .table-container,
+    [data-theme="light"] .hd-eng-card,
+    [data-theme="light"] .hd-ann-box,
+    [data-theme="light"] .employee-card,
+    [data-theme="light"] .hd-lg-panel,
+    [data-theme="light"] .hd-lg-steps,
+    [data-theme="light"] .hd-emp-filter-bar,
+    [data-theme="light"] .hd-emp-summary-bar,
+    [data-theme="light"] .hd-phase-tabs {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+      backdrop-filter: none;
+    }
+    [data-theme="light"] .metric-card:hover,
+    [data-theme="light"] .employee-card:hover {
+      border-color: #d5e2ff;
+      box-shadow: 0 4px 12px rgba(21, 94, 239, 0.06);
+      transform: translateY(-1px);
+    }
+    [data-theme="light"] .hd-ann-item {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+    }
+    /* Figma Buttons */
+    [data-theme="light"] .btn-emp-action {
+      background: #ffffff;
+      color: #18181b;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      min-height: 40px;
+      padding: 8px 16px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+    }
+    [data-theme="light"] .btn-emp-action:hover {
+      background: #f9fafb;
+      border-color: #d1d5db;
+    }
+    [data-theme="light"] .btn-emp-action.primary {
+      background: #155eef;
+      color: #ffffff;
+      border: 1px solid #155eef;
+      box-shadow: none;
+    }
+    [data-theme="light"] .btn-emp-action.primary:hover {
+      background: #104dc9;
+      border-color: #104dc9;
+    }
+    [data-theme="light"] .hd-mini {
+      background: #ffffff;
+      color: #18181b;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+    [data-theme="light"] .hd-mini:hover {
+      background: #eff4ff;
+      color: #155eef;
+      border-color: #d5e2ff;
+    }
+    /* Figma Inputs & Search */
+    [data-theme="light"] .hd-input,
+    [data-theme="light"] .hd-search,
+    [data-theme="light"] .hd-month-select,
+    [data-theme="light"] .search-filter-input,
+    [data-theme="light"] .quick-search-btn {
+      background: #ffffff;
+      color: #18181b;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+    }
+    [data-theme="light"] .hd-input::placeholder,
+    [data-theme="light"] .hd-search::placeholder,
+    [data-theme="light"] .search-filter-input::placeholder {
+      color: #667085;
+    }
+    [data-theme="light"] .hd-input:focus,
+    [data-theme="light"] .hd-search:focus,
+    [data-theme="light"] .search-filter-input:focus {
+      outline: none;
+      border-color: #155eef;
+      box-shadow: 0 0 0 3px rgba(21, 94, 239, 0.14);
+    }
+    /* Company Switcher & Phase Tabs */
+    [data-theme="light"] .hd-comp-switcher {
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 2px;
+    }
+    [data-theme="light"] .hd-comp-btn {
+      color: #52525b;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+    [data-theme="light"] .hd-comp-btn.active {
+      background: #ffffff;
+      color: #155eef;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+    }
+    [data-theme="light"] .hd-phase-tab {
+      color: #52525b;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+    [data-theme="light"] .hd-phase-tab.active {
+      background: #ebf2ff;
+      color: #155eef;
+    }
+    /* Tables */
+    [data-theme="light"] .modern-table thead th {
+      background: #f9fafb;
+      color: #52525b;
+      font-size: 12px;
+      font-weight: 600;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    [data-theme="light"] .modern-table tbody td {
+      color: #18181b;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 13.5px;
+    }
+    [data-theme="light"] .modern-table tbody tr:hover {
+      background: #f9fafb;
+    }
+    [data-theme="light"] .table-toolbar {
+      border-bottom: 1px solid #e5e7eb;
+    }
+    [data-theme="light"] .sidebar-notifications {
+      background: #eff4ff;
+      border: 1px solid #d5e2ff;
+      color: #155eef;
+      border-radius: 8px;
+    }
+    [data-theme="light"] .sidebar-footer {
+      border-top: 1px solid #e5e7eb;
+      background: #ffffff;
+    }
+    [data-theme="light"] .hd-modal {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      color: #18181b;
+      box-shadow: 0 20px 40px rgba(16, 24, 40, 0.14);
+    }
+    [data-theme="light"] .hd-lg-step.active {
+      background: #ebf2ff;
+      color: #155eef;
+      border-color: #d5e2ff;
+    }
+    [data-theme="light"] .hd-lg-step.active .n {
+      background: #155eef;
+      color: #ffffff;
+    }
+    /* Responsive Layout: Tablet (834px) & Mobile (390px) */
+    @media (max-width: 900px) {
+      .workspace-content { padding: 20px !important; }
+      .hd-charts-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important; }
+      .hd-company-detail-grid { grid-template-columns: 1fr !important; }
+      .header-row { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .header-actions { width: 100%; flex-wrap: wrap; }
+    }
+    @media (max-width: 640px) {
+      .workspace-content { padding: 14px !important; }
+      .top-navbar { padding: 0 12px !important; height: 60px !important; }
+      .nav-actions { gap: 6px !important; }
+      .hd-comp-switcher { display: none; }
+      .title-area h1 { font-size: 22px !important; line-height: 28px !important; }
+      .metrics-grid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+      .hd-charts-grid { grid-template-columns: 1fr !important; }
+      .hd-emp-filter-bar { grid-template-columns: 1fr !important; }
+      .table-toolbar { flex-wrap: wrap; gap: 8px; }
+      .hd-search { width: 100% !important; min-width: 0 !important; }
+      .header-actions .btn-emp-action { flex: 1 1 auto; justify-content: center; }
+      .hd-phase-tabs { width: 100%; }
+      .hd-phase-tab { flex: 1 1 auto; text-align: center; }
+    }
   </style>
 </head>
 <body>
@@ -2121,13 +2410,20 @@
   <aside class="sidebar" id="sidebar">
     <!-- FIX-1 #7: removed fake "workspace switched" pop-up -->
     <div class="sidebar-header">
-      <div class="brand-avatar">H</div>
+      <div class="brand-avatar" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+      </div>
       <div class="brand-meta">
         <div class="brand-name">
-          <span>HR Setup</span>
+          <span>HR Desk</span>
           <span class="badge-pro">v{{ frappe_major | e }}</span>
         </div>
-        <div class="brand-sub">HR Desk</div>
+        <div class="brand-sub">Circle &amp; GCS</div>
       </div>
       <span class="header-chevron">▼</span>
     </div>
@@ -3306,13 +3602,13 @@
     let currentSearchTerm = '';
     let selectedPaletteIndex = 0;
 
-    // Theme Toggle
+    // Theme Toggle (defaults to Figma light theme)
     function toggleTheme() {
       const html = document.documentElement;
-      const currentTheme = html.getAttribute('data-theme') || 'dark';
+      const currentTheme = html.getAttribute('data-theme') || 'light';
       const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
       html.setAttribute('data-theme', newTheme);
-      localStorage.setItem('frappe_theme', newTheme);
+      localStorage.setItem('hr_desk_theme_v2', newTheme);
       updateThemeIcon(newTheme);
       showToast('Switched to ' + (newTheme === 'dark' ? 'Dark' : 'Light') + ' theme');
     }
@@ -3327,13 +3623,11 @@
       }
     }
 
-    // Initialize saved theme
+    // Initialize saved theme (defaults to Figma light theme)
     (function initTheme() {
-      const saved = localStorage.getItem('frappe_theme');
-      if (saved) {
-        document.documentElement.setAttribute('data-theme', saved);
-        updateThemeIcon(saved);
-      }
+      const saved = localStorage.getItem('hr_desk_theme_v2') || 'light';
+      document.documentElement.setAttribute('data-theme', saved);
+      updateThemeIcon(saved);
     })();
 
     // Responsive Mobile Sidebar Toggle
