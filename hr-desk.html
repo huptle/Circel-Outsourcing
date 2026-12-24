@@ -2391,9 +2391,444 @@
       .hd-phase-tabs { width: 100%; }
       .hd-phase-tab { flex: 1 1 auto; text-align: center; }
     }
+
+    /* ==========================================================================
+       Exact Figma Shell & Layout — HR Desk · Responsive workspace
+       Top 68px nav (replaces left sidebar on desktop), px-[88px] centered canvas,
+       Hero 2-col row (416px + flex-1 #EFF4FF), Records directory card (#E5E7EB)
+       ========================================================================== */
+    body.fg-shell {
+      display: flex !important;
+      flex-direction: column !important;
+      height: auto !important;
+      min-height: 100vh !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      background: #f7f8fa !important;
+    }
+    body.fg-shell .sidebar {
+      display: none !important;
+    }
+    body.fg-shell .main-wrapper {
+      margin-left: 0 !important;
+      width: 100% !important;
+      min-height: 100vh !important;
+      height: auto !important;
+      overflow: visible !important;
+      background: #f7f8fa !important;
+    }
+    body.fg-shell .top-navbar {
+      display: none !important;
+    }
+    .fg-topnav {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      width: 100%;
+      min-height: 68px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 32px;
+      box-sizing: border-box;
+    }
+    .fg-topnav-left {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      min-width: 0;
+      flex: 1;
+    }
+    .fg-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .fg-brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #155eef;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .fg-brand-name {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 26px;
+      letter-spacing: -0.02em;
+      color: #18181b;
+      white-space: nowrap;
+    }
+    .fg-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .fg-nav-links::-webkit-scrollbar { display: none; }
+    .fg-nav-link {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      color: #52525b;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .fg-nav-link:hover { background: #f3f4f6; color: #18181b; }
+    .fg-nav-link.active { background: #ebf2ff; color: #155eef; }
+    .fg-topnav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .fg-avatar-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: #ebf2ff;
+      color: #155eef;
+      border: 1px solid #d5e2ff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    body.fg-shell .workspace-content {
+      max-width: 1280px !important;
+      width: 100% !important;
+      margin: 0 auto !important;
+      padding: 32px 88px !important;
+      overflow: visible !important;
+      box-sizing: border-box !important;
+    }
+    .fg-page-title {
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 36px;
+      letter-spacing: -0.02em;
+      color: #18181b;
+      margin: 0;
+    }
+    .fg-page-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .fg-hero-grid {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+      margin-bottom: 24px;
+      align-items: stretch;
+    }
+    .fg-hero-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 24px;
+      min-height: 216px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      width: 416px;
+      flex-shrink: 0;
+      box-sizing: border-box;
+    }
+    .fg-hero-card.fg-hero-accent {
+      background: #eff4ff;
+      border-color: #d5e2ff;
+      flex: 1;
+      width: auto;
+      min-width: 0;
+    }
+    .fg-hero-icon {
+      width: 24px;
+      height: 24px;
+      color: #18181b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fg-hero-card.fg-hero-accent .fg-hero-icon { color: #155eef; }
+    .fg-hero-card h2 {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 26px;
+      letter-spacing: -0.02em;
+      color: #18181b;
+      margin: 0 0 6px 0;
+    }
+    .fg-hero-card p {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      color: #52525b;
+      margin: 0;
+    }
+    .fg-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .fg-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 8px;
+      background: #155eef;
+      color: #ffffff;
+      border: 1px solid #155eef;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .fg-btn-primary:hover { background: #104dc9; border-color: #104dc9; }
+    .fg-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #18181b;
+      border: 1px solid #e5e7eb;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .fg-btn-secondary:hover { background: #f9fafb; border-color: #d1d5db; }
+    .fg-link-blue {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      background: transparent;
+      border: 0;
+      color: #155eef;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+    .fg-link-blue:hover { color: #104dc9; text-decoration: underline; }
+    .fg-dir-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .fg-dir-card h3 {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 26px;
+      letter-spacing: -0.02em;
+      color: #18181b;
+      margin: 0;
+    }
+    .fg-dir-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 4px 0;
+      border-radius: 8px;
+      transition: background 0.12s ease;
+    }
+    .fg-dir-row:hover { background: #f9fafb; }
+    .fg-dir-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: #eff4ff;
+      color: #155eef;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .fg-dir-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .fg-dir-title { font-size: 14px; font-weight: 500; line-height: 20px; color: #18181b; }
+    .fg-dir-sub { font-size: 13px; font-weight: 400; line-height: 19px; color: #52525b; }
+    .fg-dir-arrow { color: #52525b; flex-shrink: 0; }
+    .fg-rule { height: 1px; width: 100%; background: #e5e7eb; }
+    .fg-search-input {
+      height: 40px;
+      width: 260px;
+      max-width: 100%;
+      padding: 0 12px 0 36px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      color: #18181b;
+      font-size: 14px;
+      outline: none;
+    }
+    .fg-search-input::placeholder { color: #667085; }
+    .fg-search-input:focus { border-color: #155eef; box-shadow: 0 0 0 3px rgba(21,94,239,0.14); }
+    .fg-search-wrap { position: relative; display: inline-flex; align-items: center; }
+    .fg-search-wrap svg { position: absolute; left: 11px; color: #667085; pointer-events: none; }
+    .fg-empty-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 44px 16px;
+      text-align: center;
+    }
+    .fg-empty-center h4 { margin: 0; font-size: 18px; font-weight: 600; color: #18181b; letter-spacing: -0.02em; }
+    .fg-empty-center p { margin: 0; font-size: 14px; color: #52525b; }
+    .fg-analytics-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 28px 0 14px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .fg-analytics-divider h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: #18181b; margin: 0; }
+    .fg-journey-hit {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #e5e7eb;
+      flex-wrap: wrap;
+    }
+    .fg-journey-hit:last-child { border-bottom: 0; }
+    [data-theme="dark"] body.fg-shell,
+    [data-theme="dark"] body.fg-shell .main-wrapper { background: #0b0f17 !important; }
+    [data-theme="dark"] .fg-topnav,
+    [data-theme="dark"] .fg-hero-card,
+    [data-theme="dark"] .fg-dir-card { background: #111827; border-color: rgba(255,255,255,0.1); }
+    [data-theme="dark"] .fg-hero-card.fg-hero-accent { background: rgba(21,94,239,0.14); border-color: rgba(21,94,239,0.35); }
+    [data-theme="dark"] .fg-brand-name,
+    [data-theme="dark"] .fg-page-title,
+    [data-theme="dark"] .fg-hero-card h2,
+    [data-theme="dark"] .fg-dir-card h3,
+    [data-theme="dark"] .fg-dir-title,
+    [data-theme="dark"] .fg-analytics-divider h3,
+    [data-theme="dark"] .fg-empty-center h4 { color: #f8fafc; }
+    [data-theme="dark"] .fg-nav-link,
+    [data-theme="dark"] .fg-dir-sub,
+    [data-theme="dark"] .fg-hero-card p,
+    [data-theme="dark"] .fg-empty-center p { color: #94a3b8; }
+    [data-theme="dark"] .fg-nav-link.active { background: rgba(21,94,239,0.22); color: #93c5fd; }
+    [data-theme="dark"] .fg-rule { background: rgba(255,255,255,0.1); }
+    @media (max-width: 1024px) {
+      body.fg-shell .workspace-content { padding: 24px 32px !important; }
+      .fg-hero-card { width: 320px; }
+    }
+    @media (max-width: 834px) {
+      .fg-topnav { padding: 10px 20px; flex-wrap: wrap; gap: 10px; }
+      .fg-topnav-left { gap: 16px; width: 100%; justify-content: flex-start; }
+      .fg-hero-grid { flex-direction: column; }
+      .fg-hero-card, .fg-hero-card.fg-hero-accent { width: 100% !important; min-height: auto; }
+    }
+    @media (max-width: 640px) {
+      body.fg-shell .workspace-content { padding: 20px 16px !important; }
+      .fg-topnav { padding: 10px 16px; }
+      .fg-topnav-left { flex-wrap: wrap; gap: 10px; }
+      .fg-nav-links { width: 100%; }
+      .fg-topnav-right .hd-comp-switcher,
+      .fg-topnav-right .hd-month-select { display: none; }
+      .fg-page-title { font-size: 24px; line-height: 30px; }
+    }
   </style>
 </head>
-<body>
+<body class="fg-shell">
+  <!-- Exact Figma Top Horizontal Navigation Bar (HR Desk · Responsive workspace) -->
+  <header class="fg-topnav" id="fgTopNav">
+    <div class="fg-topnav-left">
+      <a class="fg-brand" onclick="navigateSidebar(event, 'Workspace')" role="button" tabindex="0">
+        <span class="fg-brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </span>
+        <span class="fg-brand-name">HR Desk</span>
+      </a>
+      <nav class="fg-nav-links" id="fgNavLinks" aria-label="Primary Navigation">
+        <a href="#" class="fg-nav-link active" data-fg-nav="Workspace" onclick="navigateSidebar(event, 'Workspace')">Workspace</a>
+        <a href="#" class="fg-nav-link" data-fg-nav="Master Data" onclick="navigateSidebar(event, 'Master Data')">Master Data</a>
+        <a href="#" class="fg-nav-link" data-fg-nav="Offer letters" onclick="navigateSidebar(event, 'Offer & Onboarding')">Offer letters</a>
+        <a href="#" class="fg-nav-link" data-fg-nav="Employee Journey" onclick="navigateSidebar(event, 'Employee Journey')">Employee Journey</a>
+      </nav>
+    </div>
+    <div class="fg-topnav-right">
+      <div class="hd-comp-switcher" role="group" aria-label="Filter by Company">
+        <button type="button" class="hd-comp-btn active" data-comp="ALL" onclick="hdSetActiveCompany('ALL', this)">All</button>
+        <button type="button" class="hd-comp-btn" data-comp="Circle Outsourcing" onclick="hdSetActiveCompany('Circle Outsourcing', this)">Circle</button>
+        <button type="button" class="hd-comp-btn" data-comp="Global Complete Solutions" onclick="hdSetActiveCompany('Global Complete Solutions', this)">GCS</button>
+      </div>
+      <input type="month" id="fgPayrollMonth" class="hd-month-select" title="Active Payroll Month" onchange="hdSetPayrollMonth(this.value)" style="max-width:138px;height:36px;">
+      <button type="button" class="action-icon-btn" onclick="openCommandPalette()" title="Search (Ctrl+K)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      </button>
+      <button type="button" class="action-icon-btn" onclick="toggleTheme()" title="Switch Light / Dark Theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+      <button type="button" class="fg-avatar-btn" onclick="toggleUserMenu(event)" title="{{ full_name | e }}">{{ user_initial | e }}</button>
+    </div>
+  </header>
   <!-- FIX-1 #1: Frappe passes the security token and the logged-in user (was: static page with no login) -->
   <script>
     window.csrf_token = {{ csrf_token | tojson }};
@@ -2742,23 +3177,67 @@
     <div class="workspace-content">
       <!-- VIEW 1: HR SETUP -->
       <div class="workspace-view active" id="view-hr-setup">
-        <section class="page-header">
-          <div class="header-row">
-            <div class="title-area">
-              <h1>
-                <span>Dashboard</span>
-                <span class="live-status-pill">
-                  <span class="pulse-dot"></span>
-                  <span id="setupCompanyLabel">Circle &amp; GCS</span>
-                </span>
-              </h1>
-              <p>MIS analytics, workforce headcount, pendency, hiring trends &amp; company announcements for Circle Outsourcing &amp; GCS.</p>
+        <!-- Exact Figma Screen 1: HR Workspace (node 5:1500) -->
+        <div class="fg-page-head">
+          <h1 class="fg-page-title">HR Workspace</h1>
+          <span class="live-status-pill"><span class="pulse-dot"></span><span id="setupCompanyLabel">Circle &amp; GCS</span></span>
+        </div>
+
+        <div class="fg-hero-grid">
+          <div class="fg-hero-card">
+            <div class="fg-hero-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+            </div>
+            <div>
+              <h2>Master Data</h2>
+              <p>Manage employee records and HR settings.</p>
+            </div>
+            <div class="fg-hero-actions">
+              <button type="button" class="fg-btn-secondary" onclick="navigateSidebar(null, 'Master Data')">Open Master Data <span>→</span></button>
             </div>
           </div>
 
-          <!-- FIX-2b #7: real counts (was: fixed 10 / 17 / 11 / "100% Setup Completion") -->
-          <div class="metrics-grid" id="setupMetrics"></div>
-        </section>
+          <div class="fg-hero-card fg-hero-accent">
+            <div class="fg-hero-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            </div>
+            <div>
+              <h2>Offer Letters &amp; Employee Journey</h2>
+              <p>Prepare an offer or follow an employee’s progress.</p>
+            </div>
+            <div class="fg-hero-actions">
+              <button type="button" class="fg-btn-primary" onclick="hdOpenForm('Job Offer')">+ Create Offer Letter</button>
+              <button type="button" class="fg-link-blue" onclick="navigateSidebar(null, 'Employee Journey')">View Employee Journey <span>→</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="fg-dir-card">
+          <h3>Records</h3>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Employee Master')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Employee records</span><span class="fg-dir-sub">Find or update an employee record.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Offer & Onboarding')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Offer letters</span><span class="fg-dir-sub">Review existing letters or prepare a new one.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Employee Journey')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Employee Journey</span><span class="fg-dir-sub">View status and available actions.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+        </div>
+
+        <div class="fg-analytics-divider">
+          <h3>Workforce Analytics, Birthdays &amp; Announcements</h3>
+          <span class="hd-sub">Live MIS trends for Circle Outsourcing &amp; GCS</span>
+        </div>
+        <div class="metrics-grid" id="setupMetrics"></div>
 
         <!-- Company Announcements Panel (visible to HR & synced to Employee Portal) -->
         <div class="hd-ann-box" id="hdDashAnnouncements">
@@ -2770,6 +3249,133 @@
             <button type="button" class="btn-emp-action primary" onclick="hdOpenAnnouncementModal()">+ Post Announcement</button>
           </div>
           <ul class="hd-ann-list" id="hdDashAnnList"><li class="hd-ann-item"><span class="hd-sub">Loading announcements…</span></li></ul>
+        </div>
+      </div>
+
+
+      <!-- Exact Figma Screen 2: Master Data Hub (node 5:1576) -->
+      <div class="workspace-view" id="view-master-data">
+        <div class="fg-page-head">
+          <h1 class="fg-page-title">Master Data</h1>
+        </div>
+        <div class="fg-dir-card">
+          <h3>HR records and settings</h3>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Employee Master')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Employee records</span><span class="fg-dir-sub">Find or update an employee record.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Admin')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Configuration</span><span class="fg-dir-sub">Manage HR settings, leave policies &amp; compliance rules.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Company')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-3"></path></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Company Profile &amp; Branches</span><span class="fg-dir-sub">GST, PAN, CIN, letterhead, logo &amp; inline branch editing.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Departments')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Departments</span><span class="fg-dir-sub">Company-wise departmental structure.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Designations')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Designations</span><span class="fg-dir-sub">Job matrix &amp; career roles.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Work Locations')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Work Locations</span><span class="fg-dir-sub">Regional offices &amp; branches.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Org Chart')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="4" rx="1"></rect><rect x="2" y="18" width="6" height="4" rx="1"></rect><rect x="16" y="18" width="6" height="4" rx="1"></rect><path d="M12 6v6M5 18v-3h14v3"></path></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Organization Chart</span><span class="fg-dir-sub">Reporting hierarchy by department &amp; manager tree.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Reports / MIS')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Reports / MIS</span><span class="fg-dir-sub">Key, attendance, leave &amp; custom reports.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Exact Figma Screen 7: Employee Journey Hub (node 5:1807) -->
+      <div class="workspace-view" id="view-employee-journey">
+        <div class="fg-page-head">
+          <h1 class="fg-page-title">Employee Journey</h1>
+          <button type="button" class="fg-btn-primary" onclick="hdOpenForm('Job Offer')">+ Create Offer Letter</button>
+        </div>
+        <div class="fg-dir-card">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div class="fg-search-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="search" id="fgJourneySearch" class="fg-search-input" placeholder="Search records" oninput="hdFilterJourney(this.value)">
+            </div>
+          </div>
+          <div class="fg-rule"></div>
+          <div id="fgJourneyResults">
+            <div class="fg-empty-center">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#52525b" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              <h4>Select an employee</h4>
+              <p>Search employee records to see journey details and current status.</p>
+              <button type="button" class="fg-btn-secondary" onclick="navigateSidebar(null, 'Workspace')">Back to workspace</button>
+            </div>
+          </div>
+        </div>
+        <div class="fg-dir-card">
+          <h3>Lifecycle modules</h3>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Attendance')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Attendance</span><span class="fg-dir-sub">Daily attendance logs, shifts &amp; bulk mark attendance.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Leave Applications')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Leave Applications</span><span class="fg-dir-sub">Leave balances, calendar, granter &amp; approvals.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Process Payroll')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Payroll &amp; Salary Structure</span><span class="fg-dir-sub">Run monthly payroll, pre-checks &amp; reconciliation.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Salary Slips')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Salary Slips</span><span class="fg-dir-sub">Inspect, hold/release &amp; download payslip PDFs.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Templates & Letters')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Templates &amp; Letters</span><span class="fg-dir-sub">Appointment, Increment, Experience, Relieving &amp; Warning letters.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Exit & Settlement')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Exit &amp; Settlement</span><span class="fg-dir-sub">Resignations, exit clearance &amp; F&amp;F statements.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Employee Engagement')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Employee Self-Service (ESS)</span><span class="fg-dir-sub">My leave balance, announcements, holidays &amp; policy ack.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
         </div>
       </div>
 
@@ -3911,6 +4517,9 @@
       'Employee': 'view-employee-master',
       'Salary Structure': 'view-salary-structure',
       // FIX-7 / FIX-8 / FIX-9: new screens
+      'Workspace': 'view-hr-setup',
+      'Master Data': 'view-master-data',
+      'Employee Journey': 'view-employee-journey',
       'Job Offers': 'view-job-offers',
       'Offer & Onboarding': 'view-job-offers',
       'Reports': 'view-reports',
@@ -3951,6 +4560,36 @@
       if (activeView) {
         activeView.classList.add('active');
       }
+      const fgTabMap = {
+        'view-hr-setup': 'Workspace',
+        'view-master-data': 'Master Data',
+        'view-employee-master': 'Master Data',
+        'view-departments': 'Master Data',
+        'view-designations': 'Master Data',
+        'view-work-locations': 'Master Data',
+        'view-company': 'Master Data',
+        'view-master-admin': 'Master Data',
+        'view-org-chart': 'Master Data',
+        'view-reports': 'Master Data',
+        'view-report': 'Master Data',
+        'view-job-offers': 'Offer letters',
+        'view-onboarding-approvals': 'Offer letters',
+        'view-letter-generator': 'Offer letters',
+        'view-employee-journey': 'Employee Journey',
+        'view-attendance': 'Employee Journey',
+        'view-mark-attendance': 'Employee Journey',
+        'view-leave-applications': 'Employee Journey',
+        'view-salary-structure': 'Employee Journey',
+        'view-process-payroll': 'Employee Journey',
+        'view-salary-slips': 'Employee Journey',
+        'view-exit-settlement': 'Employee Journey',
+        'view-engagement': 'Employee Journey',
+        'view-my-onboarding': 'Employee Journey'
+      };
+      const fgActive = fgTabMap[targetViewId] || 'Workspace';
+      document.querySelectorAll('#fgNavLinks .fg-nav-link').forEach(el => {
+        el.classList.toggle('active', el.dataset.fgNav === fgActive);
+      });
       // FIX-2a #7: load real records for master screens when opened
       hdLoadView(targetViewId);
 
@@ -8403,6 +9042,41 @@
       } catch (e) { showToast('Could not prepare email: ' + (e.message || e), 'error'); }
     }
 
+    let _fgJourneyEmps = null;
+    async function hdFilterJourney(q) {
+      const box = document.getElementById('fgJourneyResults');
+      if (!box) return;
+      const term = String(q || '').toLowerCase().trim();
+      if (!term) {
+        box.innerHTML = '<div class="fg-empty-center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#52525b" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><h4>Select an employee</h4><p>Search employee records to see journey details and current status.</p><button type="button" class="fg-btn-secondary" onclick="navigateSidebar(null, \'Workspace\')">Back to workspace</button></div>';
+        return;
+      }
+      if (!_fgJourneyEmps) {
+        box.innerHTML = '<div class="hd-state">Loading employees…</div>';
+        try {
+          _fgJourneyEmps = await hdFetch('Employee', ['name', 'employee_name', 'designation', 'department', 'branch', 'company', 'status'], { limit: 0 });
+        } catch (e) { box.innerHTML = '<div class="hd-state">Unable to load employees.</div>'; return; }
+      }
+      const hits = (_fgJourneyEmps || []).filter(e =>
+        hdMatchCompany(e.company) &&
+        (String(e.name || '') + ' ' + String(e.employee_name || '') + ' ' + String(e.designation || '') + ' ' + String(e.department || '') + ' ' + String(e.branch || '')).toLowerCase().indexOf(term) !== -1
+      ).slice(0, 12);
+      if (!hits.length) {
+        box.innerHTML = '<div class="fg-empty-center"><h4>No matching employees</h4><p>Try a different name, employee code, or location.</p></div>';
+        return;
+      }
+      box.innerHTML = hits.map(e =>
+        '<div class="fg-journey-hit">' +
+          '<div><div class="fg-dir-title">' + hdEsc(e.employee_name || e.name) + ' <span style="color:#667085;font-weight:400;">(' + hdEsc(e.name) + ')</span></div>' +
+          '<div class="fg-dir-sub">' + hdEsc(e.designation || '-') + ' · ' + hdEsc(e.branch || e.department || e.company || '') + '</div></div>' +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' + hdBadge(e.status) +
+            '<button type="button" class="hd-mini" onclick="hdOpenForm(\'Employee\', \'' + hdEsc(e.name) + '\')">Open</button>' +
+            '<button type="button" class="hd-mini" onclick="hdOpenEmpHRProfile(\'' + hdEsc(e.name) + '\')">HR Profile</button>' +
+          '</div>' +
+        '</div>'
+      ).join('');
+    }
+
     function hdLoadView(viewId) {
       if (viewId === 'view-process-payroll') hdRefreshPayrollLockUI();
       if (viewId === 'view-salary-slips') hdRefreshPayslipHoldUI();
@@ -8446,6 +9120,14 @@
         if (!allow.has(txt)) el.style.display = 'none';
       });
       document.querySelectorAll('.sidebar-menu .sidebar-section-label').forEach(el => { el.style.display = 'none'; });
+      const fgNav = document.getElementById('fgNavLinks');
+      if (fgNav) {
+        fgNav.innerHTML =
+          '<a href="#" class="fg-nav-link" data-fg-nav="My Onboarding" onclick="navigateSidebar(event, \'My Onboarding\')">My Onboarding</a>' +
+          '<a href="#" class="fg-nav-link" data-fg-nav="Employee Engagement" onclick="navigateSidebar(event, \'Employee Engagement\')">Self-Service</a>' +
+          '<a href="#" class="fg-nav-link" data-fg-nav="Leave Applications" onclick="navigateSidebar(event, \'Leave Applications\')">Leaves</a>' +
+          '<a href="#" class="fg-nav-link" data-fg-nav="Salary Slips" onclick="navigateSidebar(event, \'Salary Slips\')">Salary Slips</a>';
+      }
       const cs = document.getElementById('hdCompanySwitcher');
       const pm = document.getElementById('hdPayrollMonth');
       if (cs) cs.style.display = 'none';
@@ -8462,6 +9144,8 @@
     window.addEventListener('DOMContentLoaded', () => {
       const pm = document.getElementById('hdPayrollMonth');
       if (pm && !pm.value) pm.value = HD_PAYROLL_MONTH;
+      const fgm = document.getElementById('fgPayrollMonth');
+      if (fgm && !fgm.value) fgm.value = HD_PAYROLL_MONTH;
       hdApplyEmployeePortalMode();
       initRouteFromHash();
       syncLiveFrappeData();
