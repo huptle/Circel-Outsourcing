@@ -5230,7 +5230,29 @@
     function toggleUserMenu(event) {
       if (event) { event.preventDefault(); event.stopPropagation(); }
       const menu = document.getElementById('userMenu');
-      if (menu) menu.classList.toggle('open');
+      if (!menu) return;
+      // Ensure menu is not trapped inside hidden legacy .sidebar
+      if (menu.parentNode !== document.body) document.body.appendChild(menu);
+      const willOpen = !menu.classList.contains('open');
+      menu.classList.toggle('open', willOpen);
+      if (willOpen && event && event.currentTarget) {
+        const rc = event.currentTarget.getBoundingClientRect();
+        menu.style.position = 'fixed';
+        menu.style.zIndex = '9999';
+        menu.style.minWidth = '180px';
+        menu.style.right = 'auto';
+        menu.style.bottom = 'auto';
+        if (rc.top > window.innerHeight / 2) {
+          // Bottom-left sidebar footer trigger: open cleanly above
+          menu.style.left = Math.max(12, rc.left) + 'px';
+          menu.style.top = 'auto';
+          menu.style.bottom = (window.innerHeight - rc.top + 8) + 'px';
+        } else {
+          // Top-right avatar trigger: open cleanly below right-aligned
+          menu.style.top = (rc.bottom + 8) + 'px';
+          menu.style.left = Math.max(12, rc.right - 180) + 'px';
+        }
+      }
     }
     document.addEventListener('click', (e) => {
       const menu = document.getElementById('userMenu');
