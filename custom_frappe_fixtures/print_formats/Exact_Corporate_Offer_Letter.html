@@ -121,7 +121,7 @@
 
     <div style="margin-bottom: 10px;">
         <p style="margin:0;"><strong>Mr. {{ candidate_name }},</strong></p>
-        <p style="margin:0;">{{ doc.address_display or 'Vill: Nawadih, Post: Sikharia, Bihar - 821310' }}</p>
+        <p style="margin:0;">{{ doc.custom_candidate_address or doc.address_display or '' }}</p>
     </div>
 
     <p style="margin: 10px 0 8px 0;">Dear <strong>Mr. {{ candidate_name }}</strong></p>
@@ -132,7 +132,7 @@
         {% set ann_ctc = raw_ctc if raw_ctc > 60000 else (raw_ctc * 12) %}
         {% set m_ctc = (ann_ctc / 12) | round(0) %}
         <p style="margin:2px 0;">Cost to company : <span class="highlight-box">₹ {{ "{:,.0f}".format(ann_ctc) }} Per Annum (₹ {{ "{:,.0f}".format(m_ctc) }} Per Month)</span></p>
-        <p style="margin:2px 0;">Date of Joining : <span class="highlight-box">{{ doc.get_formatted("offer_date") or '05-Aug-2026' }}</span></p>
+        <p style="margin:2px 0;">Date of Joining : <span class="highlight-box">{{ doc.get_formatted("custom_actual_joining_date") or doc.get_formatted("offer_date") or '-' }}</span></p>
         <p style="margin:2px 0;">Regional Location : <span class="highlight-box">{{ doc.custom_region or 'Kanpur' }}</span></p>
         <p style="margin:2px 0;">Place of work : <span class="highlight-box">{{ doc.custom_place_of_work or 'Kanpur' }}</span></p>
     </div>
@@ -229,7 +229,7 @@
         </tr>
         <tr>
             <td style="width: 28%;"><strong>Employee Code</strong></td>
-            <td colspan="3">{{ (frappe.db.get_value("Employee", {"job_applicant": doc.job_applicant}, "name") if doc.job_applicant else "") or '-' }}</td>
+            <td colspan="3"><strong>{{ doc.custom_employee_code or (frappe.db.get_value("Employee", {"job_applicant": doc.job_applicant}, "name") if doc.job_applicant else "") or '-' }}</strong></td>
         </tr>
         <tr>
             <td><strong>Name of Appointee</strong></td>
@@ -359,6 +359,27 @@
             <td style="text-align:center;">Monthly</td>
             <td class="num">₹ {{ "{:,.0f}".format(m_medical) }}</td>
             <td class="num">₹ {{ "{:,.0f}".format(a_medical) }}</td>
+        </tr>
+        {% set m_pt_ee = (doc.custom_pt_employee or 0) | round(0) %}
+        {% set m_lwf_ee = (doc.custom_lwf_employee or 0) | round(0) %}
+        {% set m_lwf_er = (doc.custom_lwf_employer or 0) | round(0) %}
+        <tr>
+            <td>Professional Tax (PT - Employee)</td>
+            <td style="text-align:center;">Monthly</td>
+            <td class="num">₹ {{ "{:,.0f}".format(m_pt_ee) }}</td>
+            <td class="num">₹ {{ "{:,.0f}".format(m_pt_ee * 12) }}</td>
+        </tr>
+        <tr>
+            <td>LWF (Employee)</td>
+            <td style="text-align:center;">Monthly</td>
+            <td class="num">₹ {{ "{:,.0f}".format(m_lwf_ee) }}</td>
+            <td class="num">₹ {{ "{:,.0f}".format(m_lwf_ee * 12) }}</td>
+        </tr>
+        <tr>
+            <td>LWF (Employer)</td>
+            <td style="text-align:center;">Monthly</td>
+            <td class="num">₹ {{ "{:,.0f}".format(m_lwf_er) }}</td>
+            <td class="num">₹ {{ "{:,.0f}".format(m_lwf_er * 12) }}</td>
         </tr>
         <tr style="background:#fed7aa; font-weight:bold;">
             <td>Fixed Compensation (A)</td>

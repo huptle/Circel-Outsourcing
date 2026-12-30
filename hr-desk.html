@@ -5908,21 +5908,20 @@
     // FIX-8 #6: job offers with offer / appointment letters
     HD_LISTS.offer = {
       prefix: 'offer', doctype: 'Job Offer', order_by: 'offer_date desc', filters: [['docstatus', '!=', 2]],
-      fields: ['name', 'job_applicant', 'applicant_name', 'designation', 'company', 'offer_date', 'status', 'docstatus'],
+      fields: ['name', 'job_applicant', 'applicant_name', 'designation', 'company', 'offer_date', 'custom_actual_joining_date', 'custom_employee_code', 'status', 'docstatus'],
       pill: (rows, total) => hdPlural(total === null ? rows.length : total, 'Offer'),
-      // FIX-7g: this site uses its own offer statuses (Placed, Confirm, Yet to join…), so statuses come from the data
       metrics: (rows) => [
         ['amber', rows.filter(r => r.docstatus === 0).length, 'Draft', 'users', r => r.docstatus === 0],
         ['emerald', rows.filter(r => r.docstatus === 1).length, 'Submitted', 'users', r => r.docstatus === 1],
         ['blue', new Set(rows.map(r => r.status).filter(Boolean)).size, 'Statuses', 'users', { pick: 'status', name: 'Status' }],
         ['indigo', new Set(rows.map(r => r.company).filter(Boolean)).size, 'Companies', 'building', { pick: 'company', name: 'Company' }]],
       columns: [
-        ['First Name', r => { const n = hdSplitName(r); return '<strong>' + hdEsc(n.first) + '</strong><div class="hd-sub">' + hdEsc(r.name) + '</div>'; }],
+        ['First Name', r => { const n = hdSplitName(r); return '<strong>' + hdEsc(n.first) + '</strong><div class="hd-sub">' + hdEsc(r.custom_employee_code || r.name) + '</div>'; }],
         ['Last Name', r => { const n = hdSplitName(r); return '<strong>' + hdEsc(n.last) + '</strong>'; }],
         ['Designation', r => hdEsc(r.designation || '-')],
         ['Company', r => hdEsc(r.company || '-')],
-        ['Offer Date', r => hdDate(r.offer_date)],
-        ['Status', r => hdBadge(r.status || hdDocStatus(r.docstatus))]],
+        ['Joining Date', r => '<input type="date" class="hd-input" style="max-width:142px;padding:3px 6px;font-size:12px;" value="' + hdEsc(r.custom_actual_joining_date || r.offer_date || '') + '" onchange="hdSaveQuickField(\'Job Offer\', \'' + hdEsc(r.name) + '\', \'custom_actual_joining_date\', this.value)">'],
+        ['Status', r => hdBadge(r.status === 'Accepted' ? 'Offer Accepted' : (r.status === 'Rejected' ? 'Offer Declined' : (r.status === 'Yet to join' ? 'Offer Rolled Out' : (r.status || hdDocStatus(r.docstatus)))))]],
       actions: r => hdDeskBtn('Job Offer', r.name, 'Open', true) +
         hdPdfBtn('Job Offer', r.name, 'Exact Corporate Offer Letter', 'Offer Letter') +
         hdPdfBtn('Job Offer', r.name, 'Exact Corporate Appointment Letter', 'Appointment Letter')
@@ -6952,6 +6951,14 @@
     }
     async function hdSave(f, action) {
       if (f.doctype === 'Job Offer') {
+        if (!f.doc.custom_employee_code) {
+          try {
+            const cnt = await hdGetCount('Job Offer');
+            const yr = new Date().getFullYear();
+            const seq = String((Number(cnt) || 0) + 1).padStart(4, '0');
+            f.doc.custom_employee_code = 'EMP-' + yr + '-' + seq;
+          } catch (e) {}
+        }
         if (!Number(f.doc.custom_basic) && (Number(f.doc.custom_ctc) || Number(f.doc.custom_monthly_remuneration) || Number(f.doc.custom_gross_salary))) {
           hdCalcJobOfferBreakdown(f.doc, f.doc.custom_ctc ? 'custom_ctc' : 'custom_monthly_remuneration');
         }
@@ -6977,7 +6984,11 @@
         if (wasNew && f.opts.onSaved) f.opts.onSaved(f.doc);
         return true;
       } catch (e) {
-        hdFormError(f, e.message + (e.status === 409 ? '\nSomeone else changed this document. Use Reload to get the latest version.' : ''));
+        let errMsg = e.message || String(e);
+        if (/Could not find Client Name/i.test(errMsg)) {
+          errMsg += '\nPlease pick an existing Client from the dropdown list (or clear Client Name and enter Client Address).';
+        }
+        hdFormError(f, errMsg + (e.status === 409 ? '\nSomeone else changed this document. Use Reload to get the latest version.' : ''));
         return false;
       } finally { hdBusy(false); }
     }
@@ -9654,13 +9665,15 @@
         const rows = (emps || []).filter(e => hdMatchCompany(e.company));
         if (!rows.length) { box.innerHTML = '<div class="hd-state">No onboarded employees found yet.</div>'; return; }
         const yn = (emp, fn, val) => '<select class="hd-input" style="min-width:74px;padding:4px 6px;" onchange="hdSaveQuickField(\'Employee\', \'' + hdEsc(emp) + '\', \'' + fn + '\', this.value)"><option value="No"' + ((val || 'No') === 'No' ? ' selected' : '') + '>No</option><option value="Yes"' + (val === 'Yes' ? ' selected' : '') + '>Yes</option></select>';
-        box.innerHTML = '<div class="hd-scroll-x"><table class="modern-table"><thead><tr><th>Employee</th><th>Joining Date</th><th>Accidental*</th><th>Mediclaim*</th><th>Workmen Comp*</th><th>Policy # / Covered</th><th>Edit</th></tr></thead><tbody>' +
+        box.innerHTML = '<div class="hd-scroll-x"><table class="modern-table"><thead><tr><th>Employee</th><th>Onboarding Date</th><th>Accidental*</th><th>Mediclaim*</th><th>Workmen Comp*</th><th>Policy #</th><th>Valid Till</th><th>Covered</th><th>Edit</th></tr></thead><tbody>' +
           rows.slice(0, 50).map(e => '<tr><td><strong>' + hdEsc(e.employee_name || e.name) + '</strong><div class="hd-sub">' + hdEsc(e.name) + ' · ' + hdEsc(e.designation || '') + '</div></td>' +
-            '<td>' + hdDate(e.date_of_joining) + '</td>' +
+            '<td><input type="date" class="hd-input" style="max-width:138px;padding:3px 6px;font-size:12px;" value="' + hdEsc(e.date_of_joining || '') + '" onchange="hdSaveQuickField(\'Employee\', \'' + hdEsc(e.name) + '\', \'date_of_joining\', this.value)"></td>' +
             '<td>' + yn(e.name, 'custom_accidental_insurance', e.custom_accidental_insurance) + '</td>' +
             '<td>' + yn(e.name, 'custom_group_mediclaim', e.custom_group_mediclaim) + '</td>' +
             '<td>' + yn(e.name, 'custom_workmen_compensation', e.custom_workmen_compensation) + '</td>' +
-            '<td><span class="hd-sub">' + hdEsc(e.custom_policy_number || '-') + (e.custom_insurance_covered ? ' · ' + hdEsc(e.custom_insurance_covered) : '') + '</span></td>' +
+            '<td><input type="text" class="hd-input" style="max-width:110px;padding:3px 6px;font-size:12px;" placeholder="Policy #" value="' + hdEsc(e.custom_policy_number || '') + '" onchange="hdSaveQuickField(\'Employee\', \'' + hdEsc(e.name) + '\', \'custom_policy_number\', this.value)"></td>' +
+            '<td><input type="date" class="hd-input" style="max-width:132px;padding:3px 6px;font-size:12px;" value="' + hdEsc(e.custom_insurance_valid_till || '') + '" onchange="hdSaveQuickField(\'Employee\', \'' + hdEsc(e.name) + '\', \'custom_insurance_valid_till\', this.value)"></td>' +
+            '<td><input type="text" class="hd-input" style="max-width:105px;padding:3px 6px;font-size:12px;" placeholder="Self/Family" value="' + hdEsc(e.custom_insurance_covered || '') + '" onchange="hdSaveQuickField(\'Employee\', \'' + hdEsc(e.name) + '\', \'custom_insurance_covered\', this.value)"></td>' +
             '<td><button type="button" class="hd-mini" onclick="hdOpenEmpHRProfile(\'' + hdEsc(e.name) + '\')">Details</button></td></tr>').join('') +
           '</tbody></table></div>';
       } catch (e) { box.innerHTML = '<div class="hd-state">' + hdEsc(e.message) + '</div>'; }
