@@ -9152,6 +9152,7 @@
         const last = yr + '-' + String(mo).padStart(2, '0') + '-' + String(lastD).padStart(2, '0');
         const rows = (await hdFetch('Leave Application', ['name', 'employee_name', 'leave_type', 'from_date', 'to_date', 'status', 'company'], {
           filters: [['docstatus', '!=', 2], ['from_date', '<=', last], ['to_date', '>=', first]], limit: 300
+        }) || []).filter(r => !r.company || hdMatchCompany(r.company));
         const startPad = new Date(yr, mo - 1, 1).getDay();
         const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         let cells = days.map(d => '<div style="font-size:11px;font-weight:700;color:var(--text-muted);text-align:center;padding:4px;">' + d + '</div>').join('');
