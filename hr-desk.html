@@ -6663,6 +6663,8 @@
         let html = '';
         t.sections.forEach(s => {
           if (s.df && (s.df.hidden || !hdEval(s.df.depends_on, doc, f.doc))) return;
+          // Client request (new.wav): keep Job Offer ultra-simple — Formulas live in Admin Rights; no Printing Details / Terms steps
+          if (f.doctype === 'Job Offer' && /formula|calculation rule|printing details|terms and conditions|offer terms/i.test(String((s.df && s.df.label) || ''))) return;
           const rawCols = s.cols.map(c => c.filter(df => hdShown(f, md, df, doc))).filter(c => c.length);
           if (!rawCols.length) return;
           // Rebalance 2-column sections evenly when one side is much heavier (e.g. Job Offer Salary & CTC Breakdown)
