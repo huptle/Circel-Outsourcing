@@ -7802,16 +7802,6 @@
     const HD_ACTIONS = {
       'Job Offer': f => {
         const a = [];
-        a.push({
-          label: '⚡ Auto-Calculate Breakdown',
-          primary: false,
-          run: () => {
-            hdCalcJobOfferBreakdown(f.doc, f.doc.custom_ctc ? 'custom_ctc' : 'custom_monthly_remuneration');
-            f.dirty = true;
-            hdRenderForm(true);
-            showToast('Salary breakdown recalculated!', 'success');
-          }
-        });
         if (!f.doc['__islocal']) {
           a.push({
             label: '👁️ Preview Letter',
