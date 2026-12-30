@@ -3293,7 +3293,7 @@
               <h3>📢 Company Announcements</h3>
               <span class="hd-sub">Birthdays, recruitment referrals, policies &amp; HR notices — shown live on every employee's portal.</span>
             </div>
-            <button type="button" class="btn-emp-action primary" onclick="hdOpenAnnouncementModal()">+ Post Announcement</button>
+            <button type="button" class="btn-emp-action primary" onclick="hdOpenAnnouncementModal()">Announcement</button>
           </div>
           <ul class="hd-ann-list" id="hdDashAnnList"><li class="hd-ann-item"><span class="hd-sub">Loading announcements…</span></li></ul>
         </div>
@@ -3440,7 +3440,7 @@
               </h1>
               <p>Clean, searchable &amp; editable employee data for Circle Outsourcing &amp; GCS. Filter by code, name, project/client or location and export to Excel/CSV.</p>
             </div>
-            <div class="header-actions"><button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Employee')">New Employee</button><button type="button" class="btn-emp-action" onclick="hdOpenImport('Employee')">Import from Excel</button></div>
+            <div class="header-actions"><button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Employee')">New Employee</button><button type="button" class="btn-emp-action" onclick="hdOpenImport('Employee')">Import from Excel</button><button type="button" class="btn-emp-action" onclick="hdOpenPartialUpdateModal()">Partial Update (CSV)</button></div>
           </div>
 
           <div class="hd-emp-summary-bar" id="empSummaryBar">
@@ -3709,19 +3709,54 @@
             <div class="header-actions"><button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Job Offer')">+ New Job Offer</button><button type="button" class="btn-emp-action" onclick="hdInviteEmployeeOnboarding()">+ Invite Employee</button></div>
           </div>
 
-          <div class="hd-phase-tabs" role="tablist" aria-label="Offer and Onboarding Tabs">
-            <button type="button" class="hd-phase-tab active" onclick="navigateSidebar(null, 'Offer & Onboarding')">Job Offers</button>
-            <button type="button" class="hd-phase-tab" onclick="navigateSidebar(null, 'Onboarding Approvals')">Onboarding Approvals</button>
-            <button type="button" class="hd-phase-tab" onclick="hdOpenForm('Offer Letter Formula Settings', 'Offer Letter Formula Settings')">Offer Letter Formula Settings</button>
+          <div class="hd-phase-tabs" id="hdOffer4Tabs" role="tablist" aria-label="Offer and Onboarding 4 Boxes">
+            <button type="button" class="hd-phase-tab active" data-o4="offer" onclick="hdSetOfferBox('offer', this)">1. Offer</button>
+            <button type="button" class="hd-phase-tab" data-o4="appointment" onclick="hdSetOfferBox('appointment', this)">2. Appointment</button>
+            <button type="button" class="hd-phase-tab" data-o4="onboarding" onclick="hdSetOfferBox('onboarding', this)">3. Onboarding</button>
+            <button type="button" class="hd-phase-tab" data-o4="admin" onclick="hdSetOfferBox('admin', this)">4. Admin Rights</button>
+            <button type="button" class="hd-phase-tab" onclick="navigateSidebar(null, 'Onboarding Approvals')">Approvals Queue</button>
           </div>
 
-          <div class="metrics-grid" id="offerMetrics"></div>
-          <div class="table-container">
-            <div class="table-toolbar"><input class="hd-search" type="search" placeholder="Search…" aria-label="Search" oninput="hdFilterRows('offerRows', this.value)"><span class="hd-note" id="offerNote"></span><a href="#" class="hd-clear" id="offerClear" style="display: none;" onclick="hdSetFilter('offer', null); return false;">Clear filter</a><span class="hd-toolbar-actions"><button type="button" class="hd-mini" onclick="hdRefreshView()">Refresh</button><button type="button" class="hd-mini" onclick="hdExportCsv('offer')">Export CSV</button></span></div>
-            <table class="modern-table">
-              <thead><tr id="offerHead"></tr></thead>
-              <tbody id="offerRows"><tr><td colspan="20"><div class="hd-state">Loading…</div></td></tr></tbody>
-            </table>
+          <div id="hdOfferBoxOffer">
+            <div class="metrics-grid" id="offerMetrics"></div>
+            <div class="table-container">
+              <div class="table-toolbar"><input class="hd-search" type="search" placeholder="Search offers…" aria-label="Search" oninput="hdFilterRows('offerRows', this.value)"><span class="hd-note" id="offerNote"></span><a href="#" class="hd-clear" id="offerClear" style="display: none;" onclick="hdSetFilter('offer', null); return false;">Clear filter</a><span class="hd-toolbar-actions"><button type="button" class="hd-mini" id="offerDeclinedToggle" onclick="hdToggleDeclinedOffers()">Show Declined</button><button type="button" class="hd-mini" onclick="hdRefreshView()">Refresh</button><button type="button" class="hd-mini" onclick="hdExportCsv('offer')">Export CSV</button></span></div>
+              <table class="modern-table">
+                <thead><tr id="offerHead"></tr></thead>
+                <tbody id="offerRows"><tr><td colspan="20"><div class="hd-state">Loading…</div></td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="hdOfferBoxAppointment" style="display:none;">
+            <div class="hd-dir-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div><h3>Appointment Letters (Accepted Offers)</h3><span class="hd-sub">Auto-populated once an offer is Accepted. Override Actual Joining Date &amp; send the Applicant Details / Self-Onboarding link directly.</span></div>
+                <button type="button" class="btn-emp-action" onclick="hdLoadOfferAppointmentBox()">Refresh</button>
+              </div>
+              <div id="hdAppointmentTable"><div class="hd-state">Loading accepted offers…</div></div>
+            </div>
+          </div>
+
+          <div id="hdOfferBoxOnboarding" style="display:none;">
+            <div class="hd-dir-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div><h3>Onboarding Completion &amp; Insurance Checklist</h3><span class="hd-sub">Enter Onboarding Date to complete joining &amp; mark mandatory Yes/No for Accidental, Group Mediclaim &amp; Workmen Compensation.</span></div>
+                <button type="button" class="btn-emp-action" onclick="hdLoadOfferOnboardingBox()">Refresh</button>
+              </div>
+              <div id="hdOnboardingBoxTable"><div class="hd-state">Loading candidates…</div></div>
+            </div>
+          </div>
+
+          <div id="hdOfferBoxAdmin" style="display:none;">
+            <div class="fg-dir-card">
+              <h3>Admin Rights — Global Offer &amp; Formula Settings</h3>
+              <p class="fg-dir-sub">Changes made here apply globally across all new Offer Letters (removed from individual Job Offer forms per client review).</p>
+              <div class="fg-hero-actions" style="margin-top:12px;">
+                <button type="button" class="fg-btn-primary" onclick="hdOpenForm('Offer Letter Formula Settings', 'Offer Letter Formula Settings')">Open Formula &amp; Calculation Rules</button>
+                <button type="button" class="fg-btn-secondary" onclick="navigateSidebar(null, 'Templates & Letters')">Manage Letter Templates</button>
+              </div>
+            </div>
           </div>
         </section>
       </div>
@@ -5172,6 +5207,7 @@
       const trs = body.querySelectorAll('tr[data-row]');
       let shown = 0;
       const isEmp = prefix === 'employee';
+      const hideDeclined = prefix === 'offer' && !_hdShowDeclinedOffers;
       const eCode = isEmp ? (document.getElementById('empFCode')?.value || '').toLowerCase().trim() : '';
       const eName = isEmp ? (document.getElementById('empFName')?.value || '').toLowerCase().trim() : '';
       const eDept = isEmp ? (document.getElementById('empFDept')?.value || '').toLowerCase().trim() : '';
@@ -5179,6 +5215,7 @@
       trs.forEach(tr => {
         const r = st.rows ? st.rows[Number(tr.dataset.i)] : null;
         let ok = (!term || tr.textContent.toLowerCase().indexOf(term) !== -1) && (!f || (r && f.test(r)));
+        if (ok && hideDeclined && r && /declin|reject/i.test(String(r.status || ''))) ok = false;
         if (ok && isEmp && r) {
           if (eCode && String(r.name || '').toLowerCase().indexOf(eCode) === -1) ok = false;
           if (eName && (String(r.first_name || '') + ' ' + String(r.last_name || '') + ' ' + String(r.employee_name || '')).toLowerCase().indexOf(eName) === -1) ok = false;
@@ -6061,6 +6098,7 @@
       if (df.hidden || HD_SKIP_TYPES.includes(df.fieldtype)) return false;
       if (f.opts.only && md === f.md.meta && !f.opts.only.includes(df.fieldname)) return false;
       if (f.doctype === 'Job Offer' && f.doc['__islocal'] && df.fieldname === 'job_applicant') return false;
+      if (f.doctype === 'Job Offer' && ['select_terms', 'terms', 'offer_terms', 'job_offer_term_template', 'letter_head', 'select_print_heading', 'custom_formula_basic_pct', 'custom_formula_hra_pct', 'custom_formula_bonus_pct', 'custom_formula_conveyance_pct', 'custom_formula_pf_ceiling', 'custom_formula_pf_er_rate', 'custom_formula_pf_ee_rate', 'custom_formula_esi_ceiling', 'custom_formula_esi_er_rate', 'custom_formula_esi_ee_rate', 'custom_formula_gratuity_pct', 'custom_formula_medical_amt'].includes(df.fieldname)) return false;
       const p = md['__parentDeps'] && md['__parentDeps'][df.fieldname];
       if (p && (p.hidden || p.deps.some(dep => !hdEval(dep, doc, f.doc)))) return false;
       return hdEval(df.depends_on, doc, f.doc);
@@ -6075,7 +6113,7 @@
       return hdEval(df.read_only_depends_on, doc, f.doc, false);
     }
     function hdRequired(f, df, doc) {
-      if (f.doctype === 'Job Offer' && df.fieldname === 'job_applicant') return false;
+      if (f.doctype === 'Job Offer' && ['job_applicant', 'offer_terms', 'select_terms', 'terms', 'job_offer_term_template'].includes(df.fieldname)) return false;
       if (f.doctype === 'Job Offer' && f.doc['__islocal'] && ['applicant_name', 'applicant_email'].includes(df.fieldname)) return true;
       return !!df.reqd || hdEval(df.mandatory_depends_on, doc, f.doc, false);
     }
@@ -6421,6 +6459,12 @@
       if (doc.job_applicant || !doc.applicant_name || !doc.applicant_email) return;
       const existing = await hdFetch('Job Applicant', ['name'], { filters: [['email_id', '=', doc.applicant_email]], limit: 1 });
       if (existing && existing.length) {
+        if (doc.__islocal) {
+          const dupOffer = await hdFetch('Job Offer', ['name'], { filters: [['job_applicant', '=', existing[0].name], ['docstatus', '!=', 2]], limit: 1 }).catch(() => []);
+          if (dupOffer && dupOffer.length) {
+            throw new Error('An active Job Offer (' + dupOffer[0].name + ') already exists for ' + doc.applicant_email + '. Open that offer to edit it, or enter a different candidate email.');
+          }
+        }
         doc.job_applicant = existing[0].name;
         return;
       }
@@ -6946,7 +6990,10 @@
         custom_pf_employer: async (f) => { hdCalcJobOfferBreakdown(f.doc, 'manual_component'); },
         custom_esi_employer: async (f) => { hdCalcJobOfferBreakdown(f.doc, 'manual_component'); },
         custom_gratuity: async (f) => { hdCalcJobOfferBreakdown(f.doc, 'manual_component'); },
-        custom_medical: async (f) => { hdCalcJobOfferBreakdown(f.doc, 'manual_component'); }
+        custom_medical: async (f) => { hdCalcJobOfferBreakdown(f.doc, 'manual_component'); },
+        custom_pt_employee: async (f) => { hdCalcJobOfferBreakdown(f.doc, 'manual_component'); },
+        custom_lwf_employee: async (f) => { hdCalcJobOfferBreakdown(f.doc, 'manual_component'); },
+        custom_lwf_employer: async (f) => { hdCalcJobOfferBreakdown(f.doc, 'manual_component'); }
       },
       'Payroll Entry': {
         __new: async (f) => {
@@ -7039,9 +7086,12 @@
         const m_gratuity = Math.round((grat_pct * m_basic) / 100.0);
         const m_medical = Math.round(med_amt);
 
-        const m_fixed_comp = Math.round(m_gross + m_pf_er + m_esi_total + m_gratuity + m_medical);
+        const m_pt_ee = Number(doc.custom_pt_employee) || 0;
+        const m_lwf_ee = Number(doc.custom_lwf_employee) || 0;
+        const m_lwf_er = Number(doc.custom_lwf_employer) || 0;
+        const m_fixed_comp = Math.round(m_gross + m_pf_er + m_esi_total + m_gratuity + m_medical + m_lwf_er);
         const ann_ctc = Math.round(m_fixed_comp * 12);
-        const m_take_home = Math.round(m_gross - m_pf_er - m_gratuity - m_esi_total);
+        const m_take_home = Math.round(m_gross - m_pf_ee - m_esi_ee - m_pt_ee - m_lwf_ee);
 
         doc.custom_basic = m_basic;
         doc.custom_hra = m_hra;
@@ -7928,7 +7978,7 @@
       try {
         const userEmail = window.hrDesk && window.hrDesk.user;
         const [emps, slips, holidays, leaves, notes, ssas] = await Promise.all([
-          hdFetch('Employee', ['name', 'employee_name', 'designation', 'company', 'department', 'date_of_joining', 'user_id', 'personal_email'], { limit: 100 }),
+          hdFetch('Employee', ['name', 'employee_name', 'designation', 'company', 'department', 'date_of_joining', 'user_id', 'personal_email', 'custom_accidental_insurance', 'custom_group_mediclaim', 'custom_workmen_compensation', 'custom_policy_number', 'custom_insurance_valid_till', 'custom_insurance_sum_insured', 'custom_insurance_covered'], { limit: 100 }).catch(() => hdFetch('Employee', ['name', 'employee_name', 'designation', 'company', 'department', 'date_of_joining', 'user_id', 'personal_email'], { limit: 100 })),
           hdFetch('Salary Slip', ['name', 'employee_name', 'start_date', 'end_date', 'net_pay', 'docstatus'], { filters: [['docstatus', '=', 1]], order_by: 'start_date desc', limit: 6 }),
           hdFetch('Holiday List', ['name', 'holiday_list_name', 'from_date', 'to_date'], { limit: 5 }).catch(() => []),
           hdFetch('Leave Application', ['name', 'employee_name', 'leave_type', 'from_date', 'status'], { order_by: 'creation desc', limit: 5 }),
@@ -7968,7 +8018,7 @@
         grid.innerHTML =
           '<div class="hd-eng-card"><h3>My Leave Balance ' + (myEmp ? '<button type="button" class="hd-mini" onclick="hdOpenForm(\'Leave Application\')">+ Apply</button>' : '') + '</h3><ul class="hd-eng-list">' + leaveBalHtml + '</ul></div>' +
           '<div class="hd-eng-card"><h3>Employee Profile ' + (myEmp ? '<button type="button" class="hd-mini" onclick="hdOpenForm(\'Employee\', \'' + hdEsc(myEmp.name) + '\')">Open</button>' : '') + '</h3>' +
-            (myEmp ? '<ul class="hd-eng-list"><li class="hd-eng-item"><span>Name</span><strong>' + hdEsc(myEmp.employee_name) + '</strong></li><li class="hd-eng-item"><span>Code</span><strong>' + hdEsc(myEmp.name) + '</strong></li><li class="hd-eng-item"><span>Company</span><span>' + hdEsc(myEmp.company || '-') + '</span></li><li class="hd-eng-item"><span>Designation</span><span>' + hdEsc(myEmp.designation || '-') + '</span></li></ul>' : '<div class="hd-sub">No linked employee profile found.</div>') +
+            (myEmp ? '<ul class="hd-eng-list"><li class="hd-eng-item"><span>Name</span><strong>' + hdEsc(myEmp.employee_name) + '</strong></li><li class="hd-eng-item"><span>Code</span><strong>' + hdEsc(myEmp.name) + '</strong></li><li class="hd-eng-item"><span>Company</span><span>' + hdEsc(myEmp.company || '-') + '</span></li><li class="hd-eng-item"><span>Designation</span><span>' + hdEsc(myEmp.designation || '-') + '</span></li><li class="hd-eng-item"><span>Accidental Ins.</span>' + hdBadge(myEmp.custom_accidental_insurance || 'No') + '</li><li class="hd-eng-item"><span>Group Mediclaim</span>' + hdBadge(myEmp.custom_group_mediclaim || 'No') + '</li><li class="hd-eng-item"><span>Workmen Comp.</span>' + hdBadge(myEmp.custom_workmen_compensation || 'No') + '</li>' + (myEmp.custom_policy_number ? '<li class="hd-eng-item"><span>Policy #</span><span>' + hdEsc(myEmp.custom_policy_number) + '</span></li>' : '') + (myEmp.custom_insurance_covered ? '<li class="hd-eng-item"><span>Covered</span><span>' + hdEsc(myEmp.custom_insurance_covered) + '</span></li>' : '') + '</ul>' : '<div class="hd-sub">No linked employee profile found.</div>') +
           '</div>' +
           '<div class="hd-eng-card"><h3>📢 Announcements &amp; Holiday List <button type="button" class="hd-mini" onclick="hdOpenRecords(\'Holiday List\')">Holidays</button></h3><ul class="hd-eng-list">' +
             ((notes || []).length ? notes.map(n => '<li class="hd-eng-item" style="flex-direction:column;align-items:flex-start;gap:2px;"><strong>📢 ' + hdEsc(n.title || n.name) + '</strong>' + (n.content ? '<span class="hd-sub">' + hdEsc(String(n.content).replace(/<[^>]+>/g, '').slice(0, 140)) + '</span>' : '') + '</li>').join('') : '<li class="hd-eng-item"><span>No announcements yet</span></li>') +
@@ -9027,6 +9077,10 @@
         ul.innerHTML = notes.map(n => '<li class="hd-ann-item"><div><strong>📢 ' + hdEsc(n.title || n.name) + '</strong>' +
           (n.content ? '<span class="hd-sub">' + hdEsc(String(n.content).replace(/<[^>]+>/g, '').slice(0, 160)) + '</span>' : '') +
           '</div><span class="hd-sub" style="white-space:nowrap;">' + hdDate(n.modified) + '</span></li>').join('');
+        if (!sessionStorage.getItem('hd_ann_popup_shown') && notes.length) {
+          sessionStorage.setItem('hd_ann_popup_shown', '1');
+          hdShowAnnouncementPopup(notes);
+        }
       } catch (e) { ul.innerHTML = '<li class="hd-ann-item"><span class="hd-sub">Unable to load announcements.</span></li>'; }
     }
     function hdOpenAnnouncementModal() {
@@ -9122,6 +9176,147 @@
           '</div>' +
         '</div>'
       ).join('');
+    }
+
+    function hdShowAnnouncementPopup(notes) {
+      if (document.getElementById('hdAnnPopup')) return;
+      const ov = document.createElement('div'); ov.id = 'hdAnnPopup'; ov.className = 'hd-overlay';
+      ov.innerHTML = '<div class="hd-modal" style="max-width:540px;"><div class="hd-modal-head"><h3>📢 Company Announcements</h3><button type="button" class="hd-x" id="annPopX">×</button></div>' +
+        '<div class="hd-modal-body" style="max-height:60vh;overflow-y:auto;">' +
+          notes.slice(0, 4).map(n => '<div style="padding:12px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:10px;background:#f9fafb;"><strong style="display:block;font-size:14px;color:#18181b;margin-bottom:4px;">' + hdEsc(n.title || n.name) + '</strong>' +
+          (n.content ? '<div style="font-size:13px;color:#52525b;">' + hdEsc(String(n.content).replace(/<[^>]+>/g, '')) + '</div>' : '') +
+          '<div class="hd-sub" style="margin-top:6px;">' + hdDate(n.modified) + '</div></div>').join('') +
+        '</div>' +
+        '<div class="hd-modal-foot"><button type="button" class="btn-emp-action primary" id="annPopOk">Got it</button></div></div>';
+      document.body.appendChild(ov);
+      ov.querySelector('#annPopX').onclick = ov.querySelector('#annPopOk').onclick = () => ov.remove();
+      ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+    }
+
+    let _hdShowDeclinedOffers = false;
+    function hdToggleDeclinedOffers() {
+      _hdShowDeclinedOffers = !_hdShowDeclinedOffers;
+      const b = document.getElementById('offerDeclinedToggle');
+      if (b) b.textContent = _hdShowDeclinedOffers ? 'Hide Declined' : 'Show Declined';
+      const st = HD_VIEW.offer;
+      if (st && st.rows) hdApplyFilters('offer');
+    }
+    function hdSetOfferBox(box, btn) {
+      document.querySelectorAll('#hdOffer4Tabs .hd-phase-tab').forEach(b => { if (b.dataset.o4) b.classList.toggle('active', b === btn); });
+      const map = { offer: 'hdOfferBoxOffer', appointment: 'hdOfferBoxAppointment', onboarding: 'hdOfferBoxOnboarding', admin: 'hdOfferBoxAdmin' };
+      Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if (el) el.style.display = k === box ? '' : 'none'; });
+      if (box === 'appointment') hdLoadOfferAppointmentBox();
+      if (box === 'onboarding') hdLoadOfferOnboardingBox();
+    }
+    async function hdLoadOfferAppointmentBox() {
+      const box = document.getElementById('hdAppointmentTable');
+      if (!box) return;
+      try {
+        const offers = await hdFetch('Job Offer', ['name', 'applicant_name', 'applicant_email', 'designation', 'company', 'offer_date', 'custom_actual_joining_date', 'custom_employee_code', 'status'], { filters: [['docstatus', '!=', 2], ['status', 'in', ['Accepted', 'Joined']]], order_by: 'modified desc', limit: 200 })
+          .catch(() => hdFetch('Job Offer', ['name', 'applicant_name', 'applicant_email', 'designation', 'company', 'offer_date', 'status'], { filters: [['docstatus', '!=', 2], ['status', '=', 'Accepted']], limit: 200 }));
+        const rows = (offers || []).filter(o => hdMatchCompany(o.company));
+        if (!rows.length) { box.innerHTML = '<div class="hd-state">No accepted offers yet. Mark an offer as Accepted in Box 1 (Offer) to move it here automatically.</div>'; return; }
+        box.innerHTML = '<div class="hd-scroll-x"><table class="modern-table"><thead><tr><th>Candidate</th><th>Emp Code</th><th>Offer Date</th><th>Actual Joining Date</th><th>Actions</th></tr></thead><tbody>' +
+          rows.map(o => '<tr><td><strong>' + hdEsc(o.applicant_name || o.name) + '</strong><div class="hd-sub">' + hdEsc(o.designation || '') + ' · ' + hdEsc(o.applicant_email || '') + '</div></td>' +
+            '<td>' + hdEsc(o.custom_employee_code || '-') + '</td>' +
+            '<td>' + hdDate(o.offer_date) + '</td>' +
+            '<td><input type="date" class="hd-input" style="max-width:150px;padding:4px 8px;" value="' + hdEsc(o.custom_actual_joining_date || o.offer_date || '') + '" onchange="hdSaveQuickField(\'Job Offer\', \'' + hdEsc(o.name) + '\', \'custom_actual_joining_date\', this.value)"></td>' +
+            '<td><div class="hd-actions">' +
+              '<button type="button" class="hd-mini" onclick="hdInviteEmployeeOnboarding()">Send Onboarding Form</button>' +
+              hdPdfBtn('Job Offer', o.name, 'Exact Corporate Appointment Letter', 'Appointment') +
+              hdDeskBtn('Job Offer', o.name, 'Open', false) +
+            '</div></td></tr>').join('') +
+          '</tbody></table></div>';
+      } catch (e) { box.innerHTML = '<div class="hd-state">' + hdEsc(e.message) + '</div>'; }
+    }
+    async function hdLoadOfferOnboardingBox() {
+      const box = document.getElementById('hdOnboardingBoxTable');
+      if (!box) return;
+      try {
+        const emps = await hdFetch('Employee', ['name', 'employee_name', 'company', 'designation', 'date_of_joining', 'custom_accidental_insurance', 'custom_group_mediclaim', 'custom_workmen_compensation', 'custom_policy_number', 'custom_insurance_valid_till', 'custom_insurance_covered'], { filters: [['status', '=', 'Active']], order_by: 'creation desc', limit: 200 })
+          .catch(() => hdFetch('Employee', ['name', 'employee_name', 'company', 'designation', 'date_of_joining'], { filters: [['status', '=', 'Active']], order_by: 'creation desc', limit: 200 }));
+        const rows = (emps || []).filter(e => hdMatchCompany(e.company));
+        if (!rows.length) { box.innerHTML = '<div class="hd-state">No onboarded employees found yet.</div>'; return; }
+        const yn = (emp, fn, val) => '<select class="hd-input" style="min-width:74px;padding:4px 6px;" onchange="hdSaveQuickField(\'Employee\', \'' + hdEsc(emp) + '\', \'' + fn + '\', this.value)"><option value="No"' + ((val || 'No') === 'No' ? ' selected' : '') + '>No</option><option value="Yes"' + (val === 'Yes' ? ' selected' : '') + '>Yes</option></select>';
+        box.innerHTML = '<div class="hd-scroll-x"><table class="modern-table"><thead><tr><th>Employee</th><th>Joining Date</th><th>Accidental*</th><th>Mediclaim*</th><th>Workmen Comp*</th><th>Policy # / Covered</th><th>Edit</th></tr></thead><tbody>' +
+          rows.slice(0, 50).map(e => '<tr><td><strong>' + hdEsc(e.employee_name || e.name) + '</strong><div class="hd-sub">' + hdEsc(e.name) + ' · ' + hdEsc(e.designation || '') + '</div></td>' +
+            '<td>' + hdDate(e.date_of_joining) + '</td>' +
+            '<td>' + yn(e.name, 'custom_accidental_insurance', e.custom_accidental_insurance) + '</td>' +
+            '<td>' + yn(e.name, 'custom_group_mediclaim', e.custom_group_mediclaim) + '</td>' +
+            '<td>' + yn(e.name, 'custom_workmen_compensation', e.custom_workmen_compensation) + '</td>' +
+            '<td><span class="hd-sub">' + hdEsc(e.custom_policy_number || '-') + (e.custom_insurance_covered ? ' · ' + hdEsc(e.custom_insurance_covered) : '') + '</span></td>' +
+            '<td><button type="button" class="hd-mini" onclick="hdOpenEmpHRProfile(\'' + hdEsc(e.name) + '\')">Details</button></td></tr>').join('') +
+          '</tbody></table></div>';
+      } catch (e) { box.innerHTML = '<div class="hd-state">' + hdEsc(e.message) + '</div>'; }
+    }
+    async function hdSaveQuickField(dt, name, field, value) {
+      try {
+        await hdApi('frappe.client.set_value', { doctype: dt, name, fieldname: field, value });
+        showToast('Saved ' + field + ' for ' + name, 'success');
+      } catch (e) { showToast('Save failed: ' + (e.message || e), 'error'); }
+    }
+
+    // ---- Partial Bulk Excel/CSV Update (by Employee Code) ----
+    function hdOpenPartialUpdateModal() {
+      const old = document.getElementById('hdPartialUpdateModal'); if (old) old.remove();
+      const ov = document.createElement('div'); ov.id = 'hdPartialUpdateModal'; ov.className = 'hd-overlay';
+      ov.innerHTML = '<div class="hd-modal" style="max-width:580px;"><div class="hd-modal-head"><h3>Partial Bulk Update (Employee CSV)</h3><button type="button" class="hd-x" id="puClose">×</button></div>' +
+        '<div class="hd-modal-body">' +
+          '<p class="hd-sub" style="margin-bottom:12px;">Upload a CSV containing <strong>only the rows you want to update</strong> (e.g., 20 rows with <code>name</code> or <code>Employee Code</code> + <code>pan_number</code> or <code>cell_number</code>). Other employees &amp; blank columns are left untouched.</p>' +
+          '<input type="file" id="puFile" accept=".csv,text/csv" class="hd-input" style="margin-bottom:12px;">' +
+          '<div id="puPreview" class="hd-sub"></div>' +
+          '<div id="puLog" style="margin-top:10px;max-height:180px;overflow-y:auto;font-size:12px;"></div>' +
+        '</div>' +
+        '<div class="hd-modal-foot"><button type="button" class="btn-emp-action" id="puCancel">Close</button><button type="button" class="btn-emp-action primary" id="puRun" disabled>Update Employees</button></div></div>';
+      document.body.appendChild(ov);
+      ov.querySelector('#puClose').onclick = ov.querySelector('#puCancel').onclick = () => ov.remove();
+      let parsed = []; let headers = []; let keyCol = '';
+      const parseLine = line => {
+        const out = []; let cur = ''; let q = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"' && line[i+1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') q = !q;
+          else if (ch === ',' && !q) { out.push(cur.trim()); cur = ''; }
+          else cur += ch;
+        }
+        out.push(cur.trim()); return out;
+      };
+      ov.querySelector('#puFile').onchange = async (ev) => {
+        const file = ev.target.files[0]; if (!file) return;
+        const text = await file.text();
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) { ov.querySelector('#puPreview').textContent = 'CSV needs a header row and at least 1 data row.'; return; }
+        headers = parseLine(lines[0]);
+        keyCol = headers.find(h => /^(name|employee|employee[_ ]?code|id)$/i.test(h)) || headers[0];
+        parsed = lines.slice(1).map(l => {
+          const vals = parseLine(l); const o = {};
+          headers.forEach((h, i) => o[h] = vals[i] ?? '');
+          return o;
+        }).filter(r => r[keyCol]);
+        const updCols = headers.filter(h => h !== keyCol);
+        ov.querySelector('#puPreview').innerHTML = 'Detected <strong>' + parsed.length + ' rows</strong> · Key column: <code>' + hdEsc(keyCol) + '</code> · Columns to update: <code>' + hdEsc(updCols.join(', ')) + '</code>';
+        ov.querySelector('#puRun').disabled = !parsed.length || !updCols.length;
+      };
+      ov.querySelector('#puRun').onclick = async () => {
+        const log = ov.querySelector('#puLog'); log.innerHTML = 'Updating…<br>';
+        const updCols = headers.filter(h => h !== keyCol);
+        let ok = 0, fail = 0;
+        for (const r of parsed) {
+          const empId = r[keyCol];
+          const vals = {};
+          updCols.forEach(c => { if (r[c] !== '' && r[c] !== undefined) vals[c] = r[c]; });
+          if (!Object.keys(vals).length) continue;
+          try {
+            await hdApi('frappe.client.set_value', { doctype: 'Employee', name: empId, fieldname: vals });
+            ok++; log.innerHTML += '<div style="color:#10b981;">✓ ' + hdEsc(empId) + ' updated</div>';
+          } catch (e) {
+            fail++; log.innerHTML += '<div style="color:#f43f5e;">✗ ' + hdEsc(empId) + ': ' + hdEsc(e.message || e) + '</div>';
+          }
+        }
+        showToast('Partial update complete: ' + ok + ' updated, ' + fail + ' failed', ok ? 'success' : 'error');
+        if (ok) hdAfterChange('Employee');
+      };
     }
 
     function hdLoadView(viewId) {

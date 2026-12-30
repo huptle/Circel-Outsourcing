@@ -191,6 +191,12 @@ def sync_employee_custom_fields():
         {"fieldname": "custom_policy_number", "label": "Insurance Policy Number", "fieldtype": "Data", "insert_after": "custom_insurance_provider"},
         {"fieldname": "custom_insurance_nominee", "label": "Insurance Nominee & Relation", "fieldtype": "Data", "insert_after": "custom_policy_number"},
         {"fieldname": "custom_insurance_sum_insured", "label": "Sum Insured (INR)", "fieldtype": "Currency", "insert_after": "custom_insurance_nominee"},
+        # Call recording (new.wav): Mandatory Yes/No insurance flags + optional policy details
+        {"fieldname": "custom_accidental_insurance", "label": "Accidental Insurance", "fieldtype": "Select", "options": "No\nYes", "default": "No", "insert_after": "custom_insurance_sum_insured"},
+        {"fieldname": "custom_group_mediclaim", "label": "Group Mediclaim Insurance", "fieldtype": "Select", "options": "No\nYes", "default": "No", "insert_after": "custom_accidental_insurance"},
+        {"fieldname": "custom_workmen_compensation", "label": "Workmen Compensation", "fieldtype": "Select", "options": "No\nYes", "default": "No", "insert_after": "custom_group_mediclaim"},
+        {"fieldname": "custom_insurance_valid_till", "label": "Insurance Valid Till Date", "fieldtype": "Date", "insert_after": "custom_workmen_compensation"},
+        {"fieldname": "custom_insurance_covered", "label": "Who is Covered (Self/Family/Kids)", "fieldtype": "Data", "insert_after": "custom_insurance_valid_till"},
     ]
     for f in fields:
         name = f"Employee-{f['fieldname']}"
@@ -202,6 +208,36 @@ def sync_employee_custom_fields():
                 "label": f["label"],
                 "fieldtype": f["fieldtype"],
                 "options": f.get("options"),
+                "insert_after": f["insert_after"],
+            })
+            doc.insert(ignore_permissions=True)
+            print(f"  + Created Custom Field: {name}")
+    frappe.db.commit()
+
+def sync_job_offer_custom_fields():
+    import frappe
+    fields = [
+        {"fieldname": "custom_candidate_address", "label": "Candidate Address", "fieldtype": "Small Text", "insert_after": "applicant_email"},
+        {"fieldname": "custom_offer_template", "label": "Offer Letter Template", "fieldtype": "Select", "options": "Non-IT\nIT", "default": "Non-IT", "insert_after": "custom_candidate_address"},
+        {"fieldname": "custom_employee_code", "label": "Employee Code", "fieldtype": "Data", "insert_after": "custom_offer_template"},
+        {"fieldname": "custom_client_address", "label": "Client Address / Location", "fieldtype": "Small Text", "insert_after": "custom_client_name"},
+        {"fieldname": "custom_actual_joining_date", "label": "Actual Joining / Appointment Date", "fieldtype": "Date", "insert_after": "offer_date"},
+        {"fieldname": "custom_onboarding_date", "label": "Onboarding Completed Date", "fieldtype": "Date", "insert_after": "custom_actual_joining_date"},
+        {"fieldname": "custom_pt_employee", "label": "Professional Tax (PT - Employee)", "fieldtype": "Currency", "default": "0", "insert_after": "custom_esi_employee"},
+        {"fieldname": "custom_lwf_employee", "label": "LWF (Employee)", "fieldtype": "Currency", "default": "0", "insert_after": "custom_pt_employee"},
+        {"fieldname": "custom_lwf_employer", "label": "LWF (Employer)", "fieldtype": "Currency", "default": "0", "insert_after": "custom_lwf_employee"},
+    ]
+    for f in fields:
+        name = f"Job Offer-{f['fieldname']}"
+        if not frappe.db.exists("Custom Field", name):
+            doc = frappe.get_doc({
+                "doctype": "Custom Field",
+                "dt": "Job Offer",
+                "fieldname": f["fieldname"],
+                "label": f["label"],
+                "fieldtype": f["fieldtype"],
+                "options": f.get("options"),
+                "default": f.get("default"),
                 "insert_after": f["insert_after"],
             })
             doc.insert(ignore_permissions=True)
@@ -382,6 +418,7 @@ def sync_all():
     sync_print_formats()
     sync_company_logos()
     sync_employee_custom_fields()
+    sync_job_offer_custom_fields()
     sync_company_custom_fields()
     sync_onboarding_submission_doctype()
     sync_employee_portal_access()
