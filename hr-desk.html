@@ -6746,9 +6746,22 @@
           (v && target ? '<button type="button" class="hd-link-open" data-act="open-link" data-dt="' + hdEsc(target) + '" data-dn="' + hdEsc(v) + '" title="Open ' + hdEsc(target) + '">↗</button>' : '') +
           '<div class="hd-suggest" role="listbox"></div></div>';
       } else if (t === 'Select') {
-        const opts = String(df.options || '').split('\n');
-        ctrl = '<select id="' + id + '" class="hd-input"' + data + '>' + opts.map(o =>
-          '<option value="' + hdEsc(o) + '"' + (String(v || '') === o ? ' selected' : '') + '>' + hdEsc(o || '—') + '</option>').join('') + '</select>';
+        if (f.doctype === 'Job Offer' && df.fieldname === 'status') {
+          const curVal = String(v || 'Yet to join');
+          const offerOpts = [
+            { v: 'Yet to join', l: 'Offer Rolled Out' },
+            { v: 'Accepted', l: 'Offer Accepted' },
+            { v: 'Rejected', l: 'Offer Declined' }
+          ];
+          const mappedCur = curVal === 'Accepted' || curVal === 'Confirm' ? 'Accepted'
+            : (curVal === 'Rejected' || curVal === 'Cancelled' ? 'Rejected' : 'Yet to join');
+          ctrl = '<select id="' + id + '" class="hd-input"' + data + '>' + offerOpts.map(o =>
+            '<option value="' + hdEsc(o.v) + '"' + (mappedCur === o.v ? ' selected' : '') + '>' + hdEsc(o.l) + '</option>').join('') + '</select>';
+        } else {
+          const opts = String(df.options || '').split('\n');
+          ctrl = '<select id="' + id + '" class="hd-input"' + data + '>' + opts.map(o =>
+            '<option value="' + hdEsc(o) + '"' + (String(v || '') === o ? ' selected' : '') + '>' + hdEsc(o || '—') + '</option>').join('') + '</select>';
+        }
       } else if (t === 'Date') {
         ctrl = '<input type="date" id="' + id + '" class="hd-input"' + data + ' value="' + hdEsc(String(v || '').slice(0, 10)) + '">';
       } else if (t === 'Datetime') {
@@ -7368,6 +7381,7 @@
       'Job Offer': {
         __new: async (f) => {
           if (!f.doc.offer_date) f.doc.offer_date = hdToday();
+          if (!f.doc.status || f.doc.status === 'Placed') f.doc.status = 'Yet to join';
           if (!f.doc.custom_probation) f.doc.custom_probation = '6 Months';
           if (!f.doc.custom_notice_period) f.doc.custom_notice_period = '1 Month';
           if (!f.doc.custom_formula_basic_pct) f.doc.custom_formula_basic_pct = 50.0;
