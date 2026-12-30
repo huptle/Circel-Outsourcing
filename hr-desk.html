@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HR Setup - HR Desk</title>
+  <title>HR Desk · Responsive Workspace</title>
   <meta name="description" content="HR Desk - HR Setup, Employee Directory, Payroll Processing, and Attendance tracking.">
   <meta property="og:title" content="HR Setup - HR Desk">
   <meta property="og:description" content="HR Desk - HR Setup, Employee Directory, Payroll Processing, and Attendance tracking.">
@@ -25,6 +25,7 @@
       --bg-card-hover: rgba(28, 41, 65, 0.85);
       --border-subtle: rgba(255, 255, 255, 0.07);
       --border-card: rgba(255, 255, 255, 0.1);
+      --border-color: rgba(255, 255, 255, 0.1);
       --border-card-hover: rgba(99, 102, 241, 0.4);
       --border-focus: #6366f1;
       
@@ -66,37 +67,47 @@
     }
 
     [data-theme="light"] {
-      --bg-page: #f8fafc;
+      /* Exact Figma Design System: HR Desk · Responsive workspace */
+      --bg-page: #f7f8fa;
       --bg-surface: #ffffff;
-      --bg-surface-elevated: #f1f5f9;
-      --bg-card: rgba(255, 255, 255, 0.9);
+      --bg-surface-elevated: #f3f4f6;
+      --bg-card: #ffffff;
       --bg-card-hover: #ffffff;
-      --border-subtle: #e2e8f0;
-      --border-card: #e2e8f0;
-      --border-card-hover: #818cf8;
-      --border-focus: #4f46e5;
+      --border-subtle: #e5e7eb;
+      --border-card: #e5e7eb;
+      --border-color: #e5e7eb;
+      --border-card-hover: #d5e2ff;
+      --border-focus: #155eef;
 
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #94a3b8;
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #667085;
       --text-inverse: #ffffff;
 
-      --accent-primary: #4f46e5;
-      --accent-primary-hover: #4338ca;
-      --accent-glow: rgba(79, 70, 229, 0.18);
+      --accent-primary: #155eef;
+      --accent-primary-hover: #104dc9;
+      --accent-soft: #eff4ff;
+      --accent-pill-bg: #ebf2ff;
+      --accent-soft-border: #d5e2ff;
+      --accent-glow: rgba(21, 94, 239, 0.14);
 
       --sidebar-bg: #ffffff;
-      --sidebar-border: #e2e8f0;
-      --sidebar-item-active: #eef2ff;
-      --sidebar-item-hover: #f1f5f9;
+      --sidebar-border: #e5e7eb;
+      --sidebar-item-active: #ebf2ff;
+      --sidebar-item-hover: #f3f4f6;
 
-      --badge-bg: #f1f5f9;
-      --badge-text: #475569;
+      --badge-bg: #f3f4f6;
+      --badge-text: #52525b;
 
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
-      --shadow-md: 0 6px 16px -2px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 14px 28px -4px rgba(15, 23, 42, 0.1);
-      --shadow-card-hover: 0 12px 24px -4px rgba(79, 70, 229, 0.12), 0 4px 8px -2px rgba(0, 0, 0, 0.04);
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.06);
+      --shadow-lg: 0 12px 24px rgba(16, 24, 40, 0.08);
+      --shadow-card-hover: 0 4px 14px rgba(21, 94, 239, 0.08);
+
+      --radius-sm: 8px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
     }
 
     /* ==========================================================================
@@ -2102,9 +2113,1208 @@
       padding: 3px 6px;
       border: 1px solid var(--border-color);
     }
+    /* ==========================================================================
+       Figma Design System Layer — HR Desk · Responsive workspace
+       Canvas #F7F8FA | Surface #FFFFFF | Brand #155EEF | Hairline #E5E7EB
+       ========================================================================== */
+    [data-theme="light"] body {
+      background: #f7f8fa !important;
+      background-image: none !important;
+      color: #18181b;
+    }
+    [data-theme="light"] .sidebar {
+      background: #ffffff;
+      border-right: 1px solid #e5e7eb;
+      box-shadow: none;
+    }
+    [data-theme="light"] .brand-avatar {
+      background: #155eef !important;
+      color: #ffffff;
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      box-shadow: none;
+    }
+    [data-theme="light"] .brand-name {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #18181b;
+    }
+    [data-theme="light"] .badge-pro {
+      background: #ebf2ff;
+      color: #155eef;
+      border: 1px solid #d5e2ff;
+      font-weight: 600;
+    }
+    [data-theme="light"] .menu-item {
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      color: #52525b;
+      padding: 8px 12px;
+    }
+    [data-theme="light"] .menu-item:hover {
+      background: #f3f4f6;
+      color: #18181b;
+      transform: none;
+    }
+    [data-theme="light"] .menu-item.active {
+      background: #ebf2ff;
+      color: #155eef;
+      font-weight: 500;
+    }
+    [data-theme="light"] .menu-item.active::before {
+      display: none;
+    }
+    [data-theme="light"] .sidebar-section-label {
+      color: #667085;
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+    }
+    [data-theme="light"] .top-navbar {
+      height: 68px;
+      background: #ffffff !important;
+      backdrop-filter: none !important;
+      border-bottom: 1px solid #e5e7eb;
+      box-shadow: none;
+    }
+    [data-theme="light"] .breadcrumb-current {
+      color: #18181b;
+      font-weight: 600;
+    }
+    [data-theme="light"] .title-area h1 {
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 36px;
+      letter-spacing: -0.02em;
+      color: #18181b;
+    }
+    [data-theme="light"] .title-area p {
+      font-size: 14px;
+      line-height: 20px;
+      color: #52525b;
+    }
+    [data-theme="light"] .live-status-pill {
+      background: #ebf2ff;
+      color: #155eef;
+      border: 1px solid #d5e2ff;
+      font-weight: 500;
+    }
+    [data-theme="light"] .pulse-dot {
+      background: #155eef;
+      box-shadow: 0 0 0 3px rgba(21, 94, 239, 0.16);
+    }
+    /* Crisp flat Figma cards */
+    [data-theme="light"] .metric-card,
+    [data-theme="light"] .hd-chart-card,
+    [data-theme="light"] .table-container,
+    [data-theme="light"] .hd-eng-card,
+    [data-theme="light"] .hd-ann-box,
+    [data-theme="light"] .employee-card,
+    [data-theme="light"] .hd-lg-panel,
+    [data-theme="light"] .hd-lg-steps,
+    [data-theme="light"] .hd-emp-filter-bar,
+    [data-theme="light"] .hd-emp-summary-bar,
+    [data-theme="light"] .hd-phase-tabs {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+      backdrop-filter: none;
+    }
+    [data-theme="light"] .metric-card:hover,
+    [data-theme="light"] .employee-card:hover {
+      border-color: #d5e2ff;
+      box-shadow: 0 4px 12px rgba(21, 94, 239, 0.06);
+      transform: translateY(-1px);
+    }
+    [data-theme="light"] .hd-ann-item {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+    }
+    /* Figma Buttons */
+    [data-theme="light"] .btn-emp-action {
+      background: #ffffff;
+      color: #18181b;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      min-height: 40px;
+      padding: 8px 16px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+    }
+    [data-theme="light"] .btn-emp-action:hover {
+      background: #f9fafb;
+      border-color: #d1d5db;
+    }
+    [data-theme="light"] .btn-emp-action.primary {
+      background: #155eef;
+      color: #ffffff;
+      border: 1px solid #155eef;
+      box-shadow: none;
+    }
+    [data-theme="light"] .btn-emp-action.primary:hover {
+      background: #104dc9;
+      border-color: #104dc9;
+    }
+    [data-theme="light"] .hd-mini {
+      background: #ffffff;
+      color: #18181b;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+    [data-theme="light"] .hd-mini:hover {
+      background: #eff4ff;
+      color: #155eef;
+      border-color: #d5e2ff;
+    }
+    /* Figma Inputs & Search */
+    [data-theme="light"] .hd-input,
+    [data-theme="light"] .hd-search,
+    [data-theme="light"] .hd-month-select,
+    [data-theme="light"] .search-filter-input,
+    [data-theme="light"] .quick-search-btn {
+      background: #ffffff;
+      color: #18181b;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+    }
+    [data-theme="light"] .hd-input::placeholder,
+    [data-theme="light"] .hd-search::placeholder,
+    [data-theme="light"] .search-filter-input::placeholder {
+      color: #667085;
+    }
+    [data-theme="light"] .hd-input:focus,
+    [data-theme="light"] .hd-search:focus,
+    [data-theme="light"] .search-filter-input:focus {
+      outline: none;
+      border-color: #155eef;
+      box-shadow: 0 0 0 3px rgba(21, 94, 239, 0.14);
+    }
+    /* Company Switcher & Phase Tabs */
+    [data-theme="light"] .hd-comp-switcher {
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 2px;
+    }
+    [data-theme="light"] .hd-comp-btn {
+      color: #52525b;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+    [data-theme="light"] .hd-comp-btn.active {
+      background: #ffffff;
+      color: #155eef;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+    }
+    [data-theme="light"] .hd-phase-tab {
+      color: #52525b;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+    [data-theme="light"] .hd-phase-tab.active {
+      background: #ebf2ff;
+      color: #155eef;
+    }
+    /* Tables */
+    [data-theme="light"] .modern-table thead th {
+      background: #f9fafb;
+      color: #52525b;
+      font-size: 12px;
+      font-weight: 600;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    [data-theme="light"] .modern-table tbody td {
+      color: #18181b;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 13.5px;
+    }
+    [data-theme="light"] .modern-table tbody tr:hover {
+      background: #f9fafb;
+    }
+    [data-theme="light"] .table-toolbar {
+      border-bottom: 1px solid #e5e7eb;
+    }
+    [data-theme="light"] .sidebar-notifications {
+      background: #eff4ff;
+      border: 1px solid #d5e2ff;
+      color: #155eef;
+      border-radius: 8px;
+    }
+    [data-theme="light"] .sidebar-footer {
+      border-top: 1px solid #e5e7eb;
+      background: #ffffff;
+    }
+    [data-theme="light"] .hd-modal {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      color: #18181b;
+      box-shadow: 0 20px 40px rgba(16, 24, 40, 0.14);
+    }
+    [data-theme="light"] .hd-lg-step.active {
+      background: #ebf2ff;
+      color: #155eef;
+      border-color: #d5e2ff;
+    }
+    [data-theme="light"] .hd-lg-step.active .n {
+      background: #155eef;
+      color: #ffffff;
+    }
+    /* Responsive Layout: Tablet (834px) & Mobile (390px) */
+    @media (max-width: 900px) {
+      .workspace-content { padding: 20px !important; }
+      .hd-charts-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important; }
+      .hd-company-detail-grid { grid-template-columns: 1fr !important; }
+      .header-row { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .header-actions { width: 100%; flex-wrap: wrap; }
+    }
+    @media (max-width: 640px) {
+      .workspace-content { padding: 14px !important; }
+      .top-navbar { padding: 0 12px !important; height: 60px !important; }
+      .nav-actions { gap: 6px !important; }
+      .hd-comp-switcher { display: none; }
+      .title-area h1 { font-size: 22px !important; line-height: 28px !important; }
+      .metrics-grid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+      .hd-charts-grid { grid-template-columns: 1fr !important; }
+      .hd-emp-filter-bar { grid-template-columns: 1fr !important; }
+      .table-toolbar { flex-wrap: wrap; gap: 8px; }
+      .hd-search { width: 100% !important; min-width: 0 !important; }
+      .header-actions .btn-emp-action { flex: 1 1 auto; justify-content: center; }
+      .hd-phase-tabs { width: 100%; }
+      .hd-phase-tab { flex: 1 1 auto; text-align: center; }
+    }
+
+    /* ==========================================================================
+       Exact Figma Shell & Layout — HR Desk · Responsive workspace
+       Top 68px nav (replaces left sidebar on desktop), px-[88px] centered canvas,
+       Hero 2-col row (416px + flex-1 #EFF4FF), Records directory card (#E5E7EB)
+       ========================================================================== */
+    /* ==========================================================================
+       Left Expandable Accordion Sidebar + Figma Light Theme
+       ========================================================================== */
+    body.fg-shell {
+      display: flex !important;
+      flex-direction: row !important;
+      height: 100vh !important;
+      min-height: 100vh !important;
+      overflow: hidden !important;
+      background: #f7f8fa !important;
+    }
+    body.fg-shell .sidebar {
+      display: none !important;
+    }
+    .fg-left-sidebar {
+      width: 256px;
+      flex-shrink: 0;
+      height: 100vh;
+      background: #ffffff;
+      border-right: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      z-index: 95;
+      overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+    .fg-left-brand {
+      height: 60px;
+      padding: 0 18px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .fg-left-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .fg-acc-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 2px;
+    }
+    .fg-acc-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 0;
+      background: transparent;
+      color: #3f3f46;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      text-decoration: none;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .fg-acc-trigger:hover { background: #f3f4f6; color: #18181b; }
+    .fg-acc-trigger.active { background: #ebf2ff; color: #155eef; }
+    .fg-acc-left { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+    .fg-acc-chevron {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      color: #71717a;
+      transition: transform 0.18s ease;
+    }
+    .fg-acc-group.open .fg-acc-chevron { transform: rotate(90deg); color: #155eef; }
+    .fg-acc-items {
+      display: none;
+      flex-direction: column;
+      gap: 1px;
+      padding: 2px 0 6px 26px;
+      border-left: 1.5px solid #e5e7eb;
+      margin-left: 19px;
+    }
+    .fg-acc-group.open .fg-acc-items { display: flex; }
+    .fg-sub-link {
+      display: flex;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #52525b;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .fg-sub-link:hover { background: #f3f4f6; color: #18181b; }
+    .fg-sub-link.active { background: #ebf2ff; color: #155eef; font-weight: 600; }
+    .fg-left-footer {
+      border-top: 1px solid #e5e7eb;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .fg-left-footer:hover { background: #f9fafb; }
+    .fg-right-shell {
+      flex: 1;
+      min-width: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #f7f8fa;
+    }
+    body.fg-shell .fg-topnav {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      width: 100%;
+      height: 60px;
+      min-height: 60px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 24px;
+      flex-shrink: 0;
+      box-sizing: border-box;
+    }
+    .fg-mobile-toggle {
+      display: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      color: #18181b;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .fg-breadcrumb-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #18181b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fg-left-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      z-index: 90;
+    }
+    .fg-left-backdrop.open { display: block; }
+    body.fg-shell .main-wrapper {
+      margin-left: 0 !important;
+      width: 100% !important;
+      flex: 1 !important;
+      min-height: 0 !important;
+      height: auto !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      background: #f7f8fa !important;
+    }
+    body.fg-shell .top-navbar {
+      display: none !important;
+    }
+    body.fg-shell .workspace-content {
+      max-width: 100% !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 24px 28px 40px !important;
+      overflow: visible !important;
+      box-sizing: border-box !important;
+    }
+    body.fg-shell .header-actions {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      flex-wrap: wrap !important;
+      gap: 8px !important;
+      width: auto !important;
+    }
+    body.fg-shell .header-actions .btn-emp-action {
+      flex: 0 0 auto !important;
+      width: auto !important;
+      white-space: nowrap !important;
+    }
+    body.fg-shell .hd-emp-filter-bar .btn-emp-action {
+      white-space: nowrap !important;
+      width: auto !important;
+      flex: 0 0 auto !important;
+    }
+    body.fg-shell .modern-table td:first-child strong,
+    body.fg-shell .modern-table td .hd-actions {
+      white-space: nowrap !important;
+    }
+    body.fg-shell .modern-table .hd-actions {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      flex-wrap: nowrap !important;
+      gap: 6px !important;
+    }
+    body.fg-shell .modern-table .hd-actions .btn-emp-action,
+    body.fg-shell .modern-table .hd-actions .hd-mini {
+      min-height: 30px !important;
+      padding: 4px 10px !important;
+      font-size: 12px !important;
+      white-space: nowrap !important;
+      flex: 0 0 auto !important;
+    }
+    body.fg-shell .hd-emp-summary-bar {
+      width: 100% !important;
+    }
+    [data-theme="dark"] .fg-left-sidebar,
+    [data-theme="dark"] .fg-left-footer { background: #111827; border-color: rgba(255,255,255,0.1); }
+    [data-theme="dark"] .fg-left-brand { border-color: rgba(255,255,255,0.1); }
+    [data-theme="dark"] .fg-acc-trigger { color: #e2e8f0; }
+    [data-theme="dark"] .fg-sub-link { color: #94a3b8; }
+    [data-theme="dark"] .fg-acc-trigger:hover,
+    [data-theme="dark"] .fg-sub-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    [data-theme="dark"] .fg-acc-trigger.active,
+    [data-theme="dark"] .fg-sub-link.active { background: rgba(21,94,239,0.22); color: #93c5fd; }
+    [data-theme="dark"] .fg-acc-items { border-left-color: rgba(255,255,255,0.12); }
+    [data-theme="dark"] .fg-right-shell { background: #0b0f17; }
+    [data-theme="dark"] .fg-breadcrumb-title { color: #f8fafc; }
+    @media (max-width: 900px) {
+      .fg-left-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+      }
+      .fg-left-sidebar.open { transform: translateX(0); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+      .fg-mobile-toggle { display: inline-flex; }
+      body.fg-shell .workspace-content { padding: 18px 16px 32px !important; }
+      body.fg-shell .fg-topnav { padding: 0 14px; }
+    }
+    .fg-topnav {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      width: 100%;
+      min-height: 68px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 32px;
+      box-sizing: border-box;
+    }
+    .fg-topnav-left {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      min-width: 0;
+      flex: 1;
+    }
+    .fg-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .fg-brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #155eef;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .fg-brand-name {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 26px;
+      letter-spacing: -0.02em;
+      color: #18181b;
+      white-space: nowrap;
+    }
+    .fg-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .fg-nav-links::-webkit-scrollbar { display: none; }
+    .fg-nav-link {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      color: #52525b;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .fg-nav-link:hover { background: #f3f4f6; color: #18181b; }
+    .fg-nav-link.active { background: #ebf2ff; color: #155eef; }
+    .fg-topnav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .fg-avatar-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: #ebf2ff;
+      color: #155eef;
+      border: 1px solid #d5e2ff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    body.fg-shell .workspace-content {
+      max-width: 100% !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 24px 28px 40px !important;
+      overflow: visible !important;
+      box-sizing: border-box !important;
+    }
+    .fg-page-title {
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 36px;
+      letter-spacing: -0.02em;
+      color: #18181b;
+      margin: 0;
+    }
+    .fg-page-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .fg-hero-grid {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+      margin-bottom: 24px;
+      align-items: stretch;
+    }
+    .fg-hero-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 24px;
+      min-height: 216px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      width: 416px;
+      flex-shrink: 0;
+      box-sizing: border-box;
+    }
+    .fg-hero-card.fg-hero-accent {
+      background: #eff4ff;
+      border-color: #d5e2ff;
+      flex: 1;
+      width: auto;
+      min-width: 0;
+    }
+    .fg-hero-icon {
+      width: 24px;
+      height: 24px;
+      color: #18181b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fg-hero-card.fg-hero-accent .fg-hero-icon { color: #155eef; }
+    .fg-hero-card h2 {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 26px;
+      letter-spacing: -0.02em;
+      color: #18181b;
+      margin: 0 0 6px 0;
+    }
+    .fg-hero-card p {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      color: #52525b;
+      margin: 0;
+    }
+    .fg-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .fg-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 8px;
+      background: #155eef;
+      color: #ffffff;
+      border: 1px solid #155eef;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .fg-btn-primary:hover { background: #104dc9; border-color: #104dc9; }
+    .fg-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #18181b;
+      border: 1px solid #e5e7eb;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .fg-btn-secondary:hover { background: #f9fafb; border-color: #d1d5db; }
+    .fg-link-blue {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      background: transparent;
+      border: 0;
+      color: #155eef;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+    .fg-link-blue:hover { color: #104dc9; text-decoration: underline; }
+    .fg-dir-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .fg-dir-card h3 {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 26px;
+      letter-spacing: -0.02em;
+      color: #18181b;
+      margin: 0;
+    }
+    .fg-dir-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 4px 0;
+      border-radius: 8px;
+      transition: background 0.12s ease;
+    }
+    .fg-dir-row:hover { background: #f9fafb; }
+    .fg-dir-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: #eff4ff;
+      color: #155eef;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .fg-dir-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .fg-dir-title { font-size: 14px; font-weight: 500; line-height: 20px; color: #18181b; }
+    .fg-dir-sub { font-size: 13px; font-weight: 400; line-height: 19px; color: #52525b; }
+    .fg-dir-arrow { color: #52525b; flex-shrink: 0; }
+    .fg-rule { height: 1px; width: 100%; background: #e5e7eb; }
+    .fg-search-input {
+      height: 40px;
+      width: 260px;
+      max-width: 100%;
+      padding: 0 12px 0 36px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      color: #18181b;
+      font-size: 14px;
+      outline: none;
+    }
+    .fg-search-input::placeholder { color: #667085; }
+    .fg-search-input:focus { border-color: #155eef; box-shadow: 0 0 0 3px rgba(21,94,239,0.14); }
+    .fg-search-wrap { position: relative; display: inline-flex; align-items: center; }
+    .fg-search-wrap svg { position: absolute; left: 11px; color: #667085; pointer-events: none; }
+    .fg-empty-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 44px 16px;
+      text-align: center;
+    }
+    .fg-empty-center h4 { margin: 0; font-size: 18px; font-weight: 600; color: #18181b; letter-spacing: -0.02em; }
+    .fg-empty-center p { margin: 0; font-size: 14px; color: #52525b; }
+    .fg-analytics-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 28px 0 14px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e7eb;
+    }
+    .fg-analytics-divider h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: #18181b; margin: 0; }
+    .fg-journey-hit {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #e5e7eb;
+      flex-wrap: wrap;
+    }
+    .fg-journey-hit:last-child { border-bottom: 0; }
+    [data-theme="dark"] body.fg-shell,
+    [data-theme="dark"] body.fg-shell .main-wrapper { background: #0b0f17 !important; }
+    [data-theme="dark"] .fg-topnav,
+    [data-theme="dark"] .fg-hero-card,
+    [data-theme="dark"] .fg-dir-card { background: #111827; border-color: rgba(255,255,255,0.1); }
+    [data-theme="dark"] .fg-hero-card.fg-hero-accent { background: rgba(21,94,239,0.14); border-color: rgba(21,94,239,0.35); }
+    [data-theme="dark"] .fg-brand-name,
+    [data-theme="dark"] .fg-page-title,
+    [data-theme="dark"] .fg-hero-card h2,
+    [data-theme="dark"] .fg-dir-card h3,
+    [data-theme="dark"] .fg-dir-title,
+    [data-theme="dark"] .fg-analytics-divider h3,
+    [data-theme="dark"] .fg-empty-center h4 { color: #f8fafc; }
+    [data-theme="dark"] .fg-nav-link,
+    [data-theme="dark"] .fg-dir-sub,
+    [data-theme="dark"] .fg-hero-card p,
+    [data-theme="dark"] .fg-empty-center p { color: #94a3b8; }
+    [data-theme="dark"] .fg-nav-link.active { background: rgba(21,94,239,0.22); color: #93c5fd; }
+    [data-theme="dark"] .fg-rule { background: rgba(255,255,255,0.1); }
+    .hd-ann-head .btn-emp-action {
+      flex: 0 0 auto !important;
+      width: auto !important;
+      white-space: nowrap;
+    }
+    @media (max-width: 1080px) {
+      .fg-topnav {
+        padding: 10px 24px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .fg-topnav-left {
+        display: contents;
+      }
+      .fg-brand { order: 1; }
+      .fg-topnav-right { order: 2; margin-left: auto; }
+      .fg-nav-links {
+        order: 3;
+        width: 100%;
+        padding-top: 8px;
+        border-top: 1px solid #f3f4f6;
+        gap: 6px;
+      }
+      body.fg-shell .workspace-content { padding: 24px 32px !important; }
+      .fg-hero-card { width: 320px; }
+    }
+    @media (max-width: 834px) {
+      .fg-hero-grid { flex-direction: column; }
+      .fg-hero-card, .fg-hero-card.fg-hero-accent { width: 100% !important; min-height: auto; }
+    }
+    @media (max-width: 640px) {
+      html, body.fg-shell, body.fg-shell .main-wrapper, body.fg-shell .workspace-view {
+        max-width: 100% !important;
+        width: 100% !important;
+        overflow-x: hidden !important;
+        box-sizing: border-box !important;
+      }
+      body.fg-shell .workspace-content {
+        padding: 14px !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      .fg-topnav {
+        padding: 10px 14px;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      .fg-topnav-right { gap: 4px; }
+      .fg-topnav-right .hd-comp-switcher,
+      .fg-topnav-right .hd-month-select { display: none !important; }
+      .fg-nav-links { flex-wrap: wrap; gap: 4px; }
+      .fg-nav-link { height: 32px; padding: 0 10px; font-size: 13px; }
+      .fg-page-head { gap: 8px; margin-bottom: 16px; }
+      .fg-page-title { font-size: 22px; line-height: 28px; }
+      .fg-hero-card, .fg-dir-card {
+        padding: 16px;
+        max-width: 100%;
+        width: 100% !important;
+        box-sizing: border-box;
+      }
+      .fg-hero-actions { gap: 8px; }
+      .fg-btn-primary, .fg-btn-secondary { height: 38px; padding: 0 12px; font-size: 13px; }
+      .fg-link-blue { height: 36px; font-size: 13px; }
+      .hd-ann-head { flex-direction: column; align-items: flex-start; }
+    }
+    /* Proper Centered Popup Modal Overlay (Announcements, Invite, Partial CSV, HR Profile, etc.) */
+    .hd-overlay {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9999 !important;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 20px;
+      box-sizing: border-box;
+      animation: hdFadeIn 0.16s ease;
+    }
+    @keyframes hdFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .hd-modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      background: var(--bg-surface, #ffffff);
+      border: 1px solid var(--border-color, #e5e7eb);
+      border-radius: 14px;
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      color: var(--text-primary, #18181b);
+      animation: hdPopIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes hdPopIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .hd-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color, #e5e7eb);
+      flex-shrink: 0;
+    }
+    .hd-modal-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary, #18181b);
+      letter-spacing: -0.01em;
+    }
+    .hd-x {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary, #52525b);
+      font-size: 20px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .hd-x:hover {
+      background: var(--bg-surface-elevated, #f3f4f6);
+      color: var(--text-primary, #18181b);
+    }
+    .hd-modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hd-modal-body .hd-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary, #18181b);
+      margin-bottom: 4px;
+    }
+    .hd-modal-body .hd-input {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    .hd-modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-color, #e5e7eb);
+      background: var(--bg-page, #f9fafb);
+      flex-shrink: 0;
+    }
+    .hd-modal-foot .btn-emp-action {
+      flex: 0 0 auto !important;
+      width: auto !important;
+      min-height: 38px;
+      padding: 0 16px;
+    }
+    [data-theme="dark"] .hd-modal {
+      background: #111827;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    [data-theme="dark"] .hd-modal-foot {
+      background: #0d131f;
+      border-top-color: rgba(255, 255, 255, 0.08);
+    }
   </style>
 </head>
-<body>
+<body class="fg-shell">
+  <!-- Mobile backdrop for expandable left sidebar -->
+  <div class="fg-left-backdrop" id="fgLeftBackdrop" onclick="fgToggleLeftSidebar(false)"></div>
+
+  <!-- Left Expandable Accordion Sidebar -->
+  <aside class="fg-left-sidebar" id="fgLeftSidebar" aria-label="Primary Navigation">
+    <div class="fg-left-brand">
+      <a class="fg-brand" onclick="navigateSidebar(event, 'Dashboard')" role="button" tabindex="0">
+        <span class="fg-brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </span>
+        <span class="fg-brand-name">HR Desk</span>
+      </a>
+    </div>
+
+    <nav class="fg-left-nav" id="fgLeftNav">
+      <!-- Direct Tab 1: Dashboard (All Graphs & Announcements) -->
+      <a href="#" class="fg-acc-trigger active" data-fg-direct="view-hr-setup" onclick="navigateSidebar(event, 'Dashboard')">
+        <span class="fg-acc-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          <span>Dashboard</span>
+        </span>
+      </a>
+
+      <!-- Direct Tab 2: HR Workspace (Figma Hero & Quick Records) -->
+      <a href="#" class="fg-acc-trigger" data-fg-direct="view-workspace" onclick="navigateSidebar(event, 'HR Workspace')">
+        <span class="fg-acc-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          <span>HR Workspace</span>
+        </span>
+      </a>
+
+      <!-- Expandable Group: Master Data -->
+      <div class="fg-acc-group" data-fg-group="master">
+        <button type="button" class="fg-acc-trigger" onclick="fgToggleAcc(this)">
+          <span class="fg-acc-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+            <span>Master Data</span>
+          </span>
+          <svg class="fg-acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+        <div class="fg-acc-items">
+          <a href="#" class="fg-sub-link" data-fg-view="view-master-data" onclick="navigateSidebar(event, 'Master Data')">Overview</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-employee-master" onclick="navigateSidebar(event, 'Employee Master')">Employee Master</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-company" onclick="navigateSidebar(event, 'Company')">Company &amp; Branches</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-departments" onclick="navigateSidebar(event, 'Departments')">Departments</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-designations" onclick="navigateSidebar(event, 'Designations')">Designations</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-work-locations" onclick="navigateSidebar(event, 'Work Locations')">Work Locations</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-org-chart" onclick="navigateSidebar(event, 'Org Chart')">Org Chart</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-reports" onclick="navigateSidebar(event, 'Reports / MIS')">Reports / MIS</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-master-admin" onclick="navigateSidebar(event, 'Admin')">Configuration (Admin)</a>
+        </div>
+      </div>
+
+      <!-- Expandable Group: Offer & Onboarding -->
+      <div class="fg-acc-group" data-fg-group="offer">
+        <button type="button" class="fg-acc-trigger" onclick="fgToggleAcc(this)">
+          <span class="fg-acc-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            <span>Offer letters</span>
+          </span>
+          <svg class="fg-acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+        <div class="fg-acc-items">
+          <a href="#" class="fg-sub-link" data-fg-view="view-job-offers" onclick="navigateSidebar(event, 'Offer & Onboarding')">Offer &amp; Onboarding</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-onboarding-approvals" onclick="navigateSidebar(event, 'Onboarding Approvals')">Onboarding Approvals</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-letter-generator" onclick="navigateSidebar(event, 'Templates & Letters')">Templates &amp; Letters</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-my-onboarding" onclick="navigateSidebar(event, 'My Onboarding')">My Onboarding</a>
+        </div>
+      </div>
+
+      <!-- Expandable Group: Employee Journey -->
+      <div class="fg-acc-group" data-fg-group="journey">
+        <button type="button" class="fg-acc-trigger" onclick="fgToggleAcc(this)">
+          <span class="fg-acc-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span>Employee Journey</span>
+          </span>
+          <svg class="fg-acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+        <div class="fg-acc-items">
+          <a href="#" class="fg-sub-link" data-fg-view="view-employee-journey" onclick="navigateSidebar(event, 'Employee Journey')">Journey Search</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-attendance" onclick="navigateSidebar(event, 'Attendance')">Attendance</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-leave-applications" onclick="navigateSidebar(event, 'Leave Applications')">Leave Applications</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-salary-structure" onclick="navigateSidebar(event, 'Salary Structure Assignment')">Salary Structure</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-process-payroll" onclick="navigateSidebar(event, 'Process Payroll')">Process Payroll</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-salary-slips" onclick="navigateSidebar(event, 'Salary Slips')">Salary Slips</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-exit-settlement" onclick="navigateSidebar(event, 'Exit & Settlement')">Exit &amp; Settlement</a>
+          <a href="#" class="fg-sub-link" data-fg-view="view-engagement" onclick="navigateSidebar(event, 'Employee Engagement')">Employee Self-Service</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="fg-left-footer" onclick="toggleUserMenu(event)">
+      <div class="fg-avatar-btn" style="flex-shrink:0;">{{ user_initial | e }}</div>
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:13px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ full_name | e }}</div>
+        <div style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ user_email | e }}</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Shell: Compact Top Utility Bar + Scrollable Workspace -->
+  <div class="fg-right-shell">
+    <header class="fg-topnav" id="fgTopNav">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <button type="button" class="fg-mobile-toggle" onclick="fgToggleLeftSidebar()" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <span class="fg-breadcrumb-title" id="fgPageBreadcrumb">Dashboard</span>
+      </div>
+      <div class="fg-topnav-right">
+        <div class="hd-comp-switcher" role="group" aria-label="Filter by Company">
+          <button type="button" class="hd-comp-btn active" data-comp="ALL" onclick="hdSetActiveCompany('ALL', this)">All</button>
+          <button type="button" class="hd-comp-btn" data-comp="Circle Outsourcing" onclick="hdSetActiveCompany('Circle Outsourcing', this)">Circle</button>
+          <button type="button" class="hd-comp-btn" data-comp="Global Complete Solutions" onclick="hdSetActiveCompany('Global Complete Solutions', this)">GCS</button>
+        </div>
+        <input type="month" id="fgPayrollMonth" class="hd-month-select" title="Active Payroll Month" onchange="hdSetPayrollMonth(this.value)" style="max-width:138px;height:36px;">
+        <button type="button" class="action-icon-btn" onclick="openCommandPalette()" title="Search (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </button>
+        <button type="button" class="action-icon-btn" onclick="toggleTheme()" title="Switch Light / Dark Theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <button type="button" class="fg-avatar-btn" onclick="toggleUserMenu(event)" title="{{ full_name | e }}">{{ user_initial | e }}</button>
+      </div>
+    </header>
+
   <!-- FIX-1 #1: Frappe passes the security token and the logged-in user (was: static page with no login) -->
   <script>
     window.csrf_token = {{ csrf_token | tojson }};
@@ -2121,13 +3331,20 @@
   <aside class="sidebar" id="sidebar">
     <!-- FIX-1 #7: removed fake "workspace switched" pop-up -->
     <div class="sidebar-header">
-      <div class="brand-avatar">H</div>
+      <div class="brand-avatar" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+      </div>
       <div class="brand-meta">
         <div class="brand-name">
-          <span>HR Setup</span>
+          <span>HR Desk</span>
           <span class="badge-pro">v{{ frappe_major | e }}</span>
         </div>
-        <div class="brand-sub">HR Desk</div>
+        <div class="brand-sub">Circle &amp; GCS</div>
       </div>
       <span class="header-chevron">▼</span>
     </div>
@@ -2445,35 +3662,212 @@
     <!-- Workspace Content -->
     <div class="workspace-content">
       <!-- VIEW 1: HR SETUP -->
+      <!-- TAB 1: DASHBOARD (All KPIs, Graphs, Birthdays, Work Anniversaries & Announcements) -->
       <div class="workspace-view active" id="view-hr-setup">
-        <section class="page-header">
-          <div class="header-row">
-            <div class="title-area">
-              <h1>
-                <span>Dashboard</span>
-                <span class="live-status-pill">
-                  <span class="pulse-dot"></span>
-                  <span id="setupCompanyLabel">Circle &amp; GCS</span>
-                </span>
-              </h1>
-              <p>MIS analytics, workforce headcount, pendency, hiring trends &amp; company announcements for Circle Outsourcing &amp; GCS.</p>
-            </div>
+        <div class="fg-page-head">
+          <div>
+            <h1 class="fg-page-title">Dashboard</h1>
+            <p class="fg-dir-sub" style="margin:4px 0 0;">Live workforce analytics, birthdays, work anniversaries &amp; company announcements for Circle Outsourcing &amp; GCS.</p>
           </div>
+          <span class="live-status-pill"><span class="pulse-dot"></span><span id="setupCompanyLabel">Circle &amp; GCS</span></span>
+        </div>
 
-          <!-- FIX-2b #7: real counts (was: fixed 10 / 17 / 11 / "100% Setup Completion") -->
-          <div class="metrics-grid" id="setupMetrics"></div>
-        </section>
+        <div class="metrics-grid" id="setupMetrics"></div>
 
         <!-- Company Announcements Panel (visible to HR & synced to Employee Portal) -->
         <div class="hd-ann-box" id="hdDashAnnouncements">
           <div class="hd-ann-head">
             <div>
               <h3>📢 Company Announcements</h3>
-              <span class="hd-sub">Birthdays, recruitment referrals, policies &amp; HR notices — shown live on every employee's portal.</span>
+              <span class="hd-sub">Birthdays, recruitment referrals, policies &amp; HR notices — flashed as a pop-up on every employee's portal.</span>
             </div>
-            <button type="button" class="btn-emp-action primary" onclick="hdOpenAnnouncementModal()">+ Post Announcement</button>
+            <button type="button" class="btn-emp-action primary" onclick="hdOpenAnnouncementModal()">Announcement</button>
           </div>
           <ul class="hd-ann-list" id="hdDashAnnList"><li class="hd-ann-item"><span class="hd-sub">Loading announcements…</span></li></ul>
+        </div>
+      </div>
+
+      <!-- TAB 2: HR WORKSPACE (Dedicated Figma Hero Cards & Quick Records Directory) -->
+      <div class="workspace-view" id="view-workspace">
+        <div class="fg-page-head">
+          <h1 class="fg-page-title">HR Workspace</h1>
+          <span class="live-status-pill"><span class="pulse-dot"></span><span>Circle &amp; GCS</span></span>
+        </div>
+
+        <div class="fg-hero-grid">
+          <div class="fg-hero-card">
+            <div class="fg-hero-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+            </div>
+            <div>
+              <h2>Master Data</h2>
+              <p>Manage employee records and HR settings.</p>
+            </div>
+            <div class="fg-hero-actions">
+              <button type="button" class="fg-btn-secondary" onclick="navigateSidebar(null, 'Master Data')">Open Master Data <span>→</span></button>
+            </div>
+          </div>
+
+          <div class="fg-hero-card fg-hero-accent">
+            <div class="fg-hero-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            </div>
+            <div>
+              <h2>Offer Letters &amp; Employee Journey</h2>
+              <p>Prepare an offer or follow an employee’s progress.</p>
+            </div>
+            <div class="fg-hero-actions">
+              <button type="button" class="fg-btn-primary" onclick="hdOpenForm('Job Offer')">+ Create Offer Letter</button>
+              <button type="button" class="fg-link-blue" onclick="navigateSidebar(null, 'Employee Journey')">View Employee Journey <span>→</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="fg-dir-card">
+          <h3>Records</h3>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Employee Master')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Employee records</span><span class="fg-dir-sub">Find or update an employee record.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Offer & Onboarding')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Offer letters</span><span class="fg-dir-sub">Review existing letters or prepare a new one.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Employee Journey')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Employee Journey</span><span class="fg-dir-sub">View status and available actions.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Exact Figma Screen 2: Master Data Hub (node 5:1576) -->
+      <div class="workspace-view" id="view-master-data">
+        <div class="fg-page-head">
+          <h1 class="fg-page-title">Master Data</h1>
+        </div>
+        <div class="fg-dir-card">
+          <h3>HR records and settings</h3>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Employee Master')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Employee records</span><span class="fg-dir-sub">Find or update an employee record.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Admin')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Configuration</span><span class="fg-dir-sub">Manage HR settings, leave policies &amp; compliance rules.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Company')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-3"></path></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Company Profile &amp; Branches</span><span class="fg-dir-sub">GST, PAN, CIN, letterhead, logo &amp; inline branch editing.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Departments')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Departments</span><span class="fg-dir-sub">Company-wise departmental structure.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Designations')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Designations</span><span class="fg-dir-sub">Job matrix &amp; career roles.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Work Locations')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Work Locations</span><span class="fg-dir-sub">Regional offices &amp; branches.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Org Chart')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="4" rx="1"></rect><rect x="2" y="18" width="6" height="4" rx="1"></rect><rect x="16" y="18" width="6" height="4" rx="1"></rect><path d="M12 6v6M5 18v-3h14v3"></path></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Organization Chart</span><span class="fg-dir-sub">Reporting hierarchy by department &amp; manager tree.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Reports / MIS')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Reports / MIS</span><span class="fg-dir-sub">Key, attendance, leave &amp; custom reports.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Exact Figma Screen 7: Employee Journey Hub (node 5:1807) -->
+      <div class="workspace-view" id="view-employee-journey">
+        <div class="fg-page-head">
+          <h1 class="fg-page-title">Employee Journey</h1>
+          <button type="button" class="fg-btn-primary" onclick="hdOpenForm('Job Offer')">+ Create Offer Letter</button>
+        </div>
+        <div class="fg-dir-card">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div class="fg-search-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="search" id="fgJourneySearch" class="fg-search-input" placeholder="Search records" oninput="hdFilterJourney(this.value)">
+            </div>
+          </div>
+          <div class="fg-rule"></div>
+          <div id="fgJourneyResults">
+            <div class="fg-empty-center">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#52525b" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              <h4>Select an employee</h4>
+              <p>Search employee records to see journey details and current status.</p>
+              <button type="button" class="fg-btn-secondary" onclick="navigateSidebar(null, 'Workspace')">Back to workspace</button>
+            </div>
+          </div>
+        </div>
+        <div class="fg-dir-card">
+          <h3>Lifecycle modules</h3>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Attendance')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Attendance</span><span class="fg-dir-sub">Daily attendance logs, shifts &amp; bulk mark attendance.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Leave Applications')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Leave Applications</span><span class="fg-dir-sub">Leave balances, calendar, granter &amp; approvals.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Process Payroll')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Payroll &amp; Salary Structure</span><span class="fg-dir-sub">Run monthly payroll, pre-checks &amp; reconciliation.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Salary Slips')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Salary Slips</span><span class="fg-dir-sub">Inspect, hold/release &amp; download payslip PDFs.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Templates & Letters')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Templates &amp; Letters</span><span class="fg-dir-sub">Appointment, Increment, Experience, Relieving &amp; Warning letters.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Exit & Settlement')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Exit &amp; Settlement</span><span class="fg-dir-sub">Resignations, exit clearance &amp; F&amp;F statements.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
+          <div class="fg-rule"></div>
+          <a href="#" class="fg-dir-row" onclick="navigateSidebar(event, 'Employee Engagement')">
+            <span class="fg-dir-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg></span>
+            <span class="fg-dir-text"><span class="fg-dir-title">Employee Self-Service (ESS)</span><span class="fg-dir-sub">My leave balance, announcements, holidays &amp; policy ack.</span></span>
+            <span class="fg-dir-arrow">→</span>
+          </a>
         </div>
       </div>
 
@@ -2491,7 +3885,7 @@
               </h1>
               <p>Clean, searchable &amp; editable employee data for Circle Outsourcing &amp; GCS. Filter by code, name, project/client or location and export to Excel/CSV.</p>
             </div>
-            <div class="header-actions"><button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Employee')">New Employee</button><button type="button" class="btn-emp-action" onclick="hdOpenImport('Employee')">Import from Excel</button></div>
+            <div class="header-actions"><button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Employee')">New Employee</button><button type="button" class="btn-emp-action" onclick="hdOpenImport('Employee')">Import from Excel</button><button type="button" class="btn-emp-action" onclick="hdOpenPartialUpdateModal()">Partial Update (CSV)</button></div>
           </div>
 
           <div class="hd-emp-summary-bar" id="empSummaryBar">
@@ -2760,19 +4154,54 @@
             <div class="header-actions"><button type="button" class="btn-emp-action primary" onclick="hdOpenForm('Job Offer')">+ New Job Offer</button><button type="button" class="btn-emp-action" onclick="hdInviteEmployeeOnboarding()">+ Invite Employee</button></div>
           </div>
 
-          <div class="hd-phase-tabs" role="tablist" aria-label="Offer and Onboarding Tabs">
-            <button type="button" class="hd-phase-tab active" onclick="navigateSidebar(null, 'Offer & Onboarding')">Job Offers</button>
-            <button type="button" class="hd-phase-tab" onclick="navigateSidebar(null, 'Onboarding Approvals')">Onboarding Approvals</button>
-            <button type="button" class="hd-phase-tab" onclick="hdOpenForm('Offer Letter Formula Settings', 'Offer Letter Formula Settings')">Offer Letter Formula Settings</button>
+          <div class="hd-phase-tabs" id="hdOffer4Tabs" role="tablist" aria-label="Offer and Onboarding 4 Boxes">
+            <button type="button" class="hd-phase-tab active" data-o4="offer" onclick="hdSetOfferBox('offer', this)">1. Offer</button>
+            <button type="button" class="hd-phase-tab" data-o4="appointment" onclick="hdSetOfferBox('appointment', this)">2. Appointment</button>
+            <button type="button" class="hd-phase-tab" data-o4="onboarding" onclick="hdSetOfferBox('onboarding', this)">3. Onboarding</button>
+            <button type="button" class="hd-phase-tab" data-o4="admin" onclick="hdSetOfferBox('admin', this)">4. Admin Rights</button>
+            <button type="button" class="hd-phase-tab" onclick="navigateSidebar(null, 'Onboarding Approvals')">Approvals Queue</button>
           </div>
 
-          <div class="metrics-grid" id="offerMetrics"></div>
-          <div class="table-container">
-            <div class="table-toolbar"><input class="hd-search" type="search" placeholder="Search…" aria-label="Search" oninput="hdFilterRows('offerRows', this.value)"><span class="hd-note" id="offerNote"></span><a href="#" class="hd-clear" id="offerClear" style="display: none;" onclick="hdSetFilter('offer', null); return false;">Clear filter</a><span class="hd-toolbar-actions"><button type="button" class="hd-mini" onclick="hdRefreshView()">Refresh</button><button type="button" class="hd-mini" onclick="hdExportCsv('offer')">Export CSV</button></span></div>
-            <table class="modern-table">
-              <thead><tr id="offerHead"></tr></thead>
-              <tbody id="offerRows"><tr><td colspan="20"><div class="hd-state">Loading…</div></td></tr></tbody>
-            </table>
+          <div id="hdOfferBoxOffer">
+            <div class="metrics-grid" id="offerMetrics"></div>
+            <div class="table-container">
+              <div class="table-toolbar"><input class="hd-search" type="search" placeholder="Search offers…" aria-label="Search" oninput="hdFilterRows('offerRows', this.value)"><span class="hd-note" id="offerNote"></span><a href="#" class="hd-clear" id="offerClear" style="display: none;" onclick="hdSetFilter('offer', null); return false;">Clear filter</a><span class="hd-toolbar-actions"><button type="button" class="hd-mini" id="offerDeclinedToggle" onclick="hdToggleDeclinedOffers()">Show Declined</button><button type="button" class="hd-mini" onclick="hdRefreshView()">Refresh</button><button type="button" class="hd-mini" onclick="hdExportCsv('offer')">Export CSV</button></span></div>
+              <table class="modern-table">
+                <thead><tr id="offerHead"></tr></thead>
+                <tbody id="offerRows"><tr><td colspan="20"><div class="hd-state">Loading…</div></td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="hdOfferBoxAppointment" style="display:none;">
+            <div class="hd-dir-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div><h3>Appointment Letters (Accepted Offers)</h3><span class="hd-sub">Auto-populated once an offer is Accepted. Override Actual Joining Date &amp; send the Applicant Details / Self-Onboarding link directly.</span></div>
+                <button type="button" class="btn-emp-action" onclick="hdLoadOfferAppointmentBox()">Refresh</button>
+              </div>
+              <div id="hdAppointmentTable"><div class="hd-state">Loading accepted offers…</div></div>
+            </div>
+          </div>
+
+          <div id="hdOfferBoxOnboarding" style="display:none;">
+            <div class="hd-dir-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+                <div><h3>Onboarding Completion &amp; Insurance Checklist</h3><span class="hd-sub">Enter Onboarding Date to complete joining &amp; mark mandatory Yes/No for Accidental, Group Mediclaim &amp; Workmen Compensation.</span></div>
+                <button type="button" class="btn-emp-action" onclick="hdLoadOfferOnboardingBox()">Refresh</button>
+              </div>
+              <div id="hdOnboardingBoxTable"><div class="hd-state">Loading candidates…</div></div>
+            </div>
+          </div>
+
+          <div id="hdOfferBoxAdmin" style="display:none;">
+            <div class="fg-dir-card">
+              <h3>Admin Rights — Global Offer &amp; Formula Settings</h3>
+              <p class="fg-dir-sub">Changes made here apply globally across all new Offer Letters (removed from individual Job Offer forms per client review).</p>
+              <div class="fg-hero-actions" style="margin-top:12px;">
+                <button type="button" class="fg-btn-primary" onclick="hdOpenForm('Offer Letter Formula Settings', 'Offer Letter Formula Settings')">Open Formula &amp; Calculation Rules</button>
+                <button type="button" class="fg-btn-secondary" onclick="navigateSidebar(null, 'Templates & Letters')">Manage Letter Templates</button>
+              </div>
+            </div>
           </div>
         </section>
       </div>
@@ -3172,6 +4601,7 @@
 
     </div>
   </main>
+  </div>
 
   <!-- Command Palette (Ctrl + K) -->
   <div class="modal-overlay" id="commandModal" onclick="handleModalBackdrop(event)">
@@ -3306,13 +4736,13 @@
     let currentSearchTerm = '';
     let selectedPaletteIndex = 0;
 
-    // Theme Toggle
+    // Theme Toggle (defaults to Figma light theme)
     function toggleTheme() {
       const html = document.documentElement;
-      const currentTheme = html.getAttribute('data-theme') || 'dark';
+      const currentTheme = html.getAttribute('data-theme') || 'light';
       const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
       html.setAttribute('data-theme', newTheme);
-      localStorage.setItem('frappe_theme', newTheme);
+      localStorage.setItem('hr_desk_theme_v2', newTheme);
       updateThemeIcon(newTheme);
       showToast('Switched to ' + (newTheme === 'dark' ? 'Dark' : 'Light') + ' theme');
     }
@@ -3327,13 +4757,11 @@
       }
     }
 
-    // Initialize saved theme
+    // Initialize saved theme (defaults to Figma light theme)
     (function initTheme() {
-      const saved = localStorage.getItem('frappe_theme');
-      if (saved) {
-        document.documentElement.setAttribute('data-theme', saved);
-        updateThemeIcon(saved);
-      }
+      const saved = localStorage.getItem('hr_desk_theme_v2') || 'light';
+      document.documentElement.setAttribute('data-theme', saved);
+      updateThemeIcon(saved);
     })();
 
     // Responsive Mobile Sidebar Toggle
@@ -3617,6 +5045,10 @@
       'Employee': 'view-employee-master',
       'Salary Structure': 'view-salary-structure',
       // FIX-7 / FIX-8 / FIX-9: new screens
+      'Workspace': 'view-workspace',
+      'HR Workspace': 'view-workspace',
+      'Master Data': 'view-master-data',
+      'Employee Journey': 'view-employee-journey',
       'Job Offers': 'view-job-offers',
       'Offer & Onboarding': 'view-job-offers',
       'Reports': 'view-reports',
@@ -3657,6 +5089,20 @@
       if (activeView) {
         activeView.classList.add('active');
       }
+      const bcTitle = document.getElementById('fgPageBreadcrumb');
+      if (bcTitle) bcTitle.textContent = title;
+      document.querySelectorAll('#fgLeftNav [data-fg-direct]').forEach(el => {
+        el.classList.toggle('active', el.dataset.fgDirect === targetViewId);
+      });
+      document.querySelectorAll('#fgLeftNav .fg-sub-link').forEach(el => {
+        const hit = el.dataset.fgView === targetViewId;
+        el.classList.toggle('active', hit);
+        if (hit) {
+          const grp = el.closest('.fg-acc-group');
+          if (grp) grp.classList.add('open');
+        }
+      });
+      if (typeof fgToggleLeftSidebar === 'function') fgToggleLeftSidebar(false);
       // FIX-2a #7: load real records for master screens when opened
       hdLoadView(targetViewId);
 
@@ -4192,6 +5638,7 @@
       const trs = body.querySelectorAll('tr[data-row]');
       let shown = 0;
       const isEmp = prefix === 'employee';
+      const hideDeclined = prefix === 'offer' && !_hdShowDeclinedOffers;
       const eCode = isEmp ? (document.getElementById('empFCode')?.value || '').toLowerCase().trim() : '';
       const eName = isEmp ? (document.getElementById('empFName')?.value || '').toLowerCase().trim() : '';
       const eDept = isEmp ? (document.getElementById('empFDept')?.value || '').toLowerCase().trim() : '';
@@ -4199,6 +5646,7 @@
       trs.forEach(tr => {
         const r = st.rows ? st.rows[Number(tr.dataset.i)] : null;
         let ok = (!term || tr.textContent.toLowerCase().indexOf(term) !== -1) && (!f || (r && f.test(r)));
+        if (ok && hideDeclined && r && /declin|reject/i.test(String(r.status || ''))) ok = false;
         if (ok && isEmp && r) {
           if (eCode && String(r.name || '').toLowerCase().indexOf(eCode) === -1) ok = false;
           if (eName && (String(r.first_name || '') + ' ' + String(r.last_name || '') + ' ' + String(r.employee_name || '')).toLowerCase().indexOf(eName) === -1) ok = false;
@@ -4500,21 +5948,20 @@
     // FIX-8 #6: job offers with offer / appointment letters
     HD_LISTS.offer = {
       prefix: 'offer', doctype: 'Job Offer', order_by: 'offer_date desc', filters: [['docstatus', '!=', 2]],
-      fields: ['name', 'job_applicant', 'applicant_name', 'designation', 'company', 'offer_date', 'status', 'docstatus'],
+      fields: ['name', 'job_applicant', 'applicant_name', 'designation', 'company', 'offer_date', 'custom_actual_joining_date', 'custom_employee_code', 'status', 'docstatus'],
       pill: (rows, total) => hdPlural(total === null ? rows.length : total, 'Offer'),
-      // FIX-7g: this site uses its own offer statuses (Placed, Confirm, Yet to join…), so statuses come from the data
       metrics: (rows) => [
         ['amber', rows.filter(r => r.docstatus === 0).length, 'Draft', 'users', r => r.docstatus === 0],
         ['emerald', rows.filter(r => r.docstatus === 1).length, 'Submitted', 'users', r => r.docstatus === 1],
         ['blue', new Set(rows.map(r => r.status).filter(Boolean)).size, 'Statuses', 'users', { pick: 'status', name: 'Status' }],
         ['indigo', new Set(rows.map(r => r.company).filter(Boolean)).size, 'Companies', 'building', { pick: 'company', name: 'Company' }]],
       columns: [
-        ['First Name', r => { const n = hdSplitName(r); return '<strong>' + hdEsc(n.first) + '</strong><div class="hd-sub">' + hdEsc(r.name) + '</div>'; }],
+        ['First Name', r => { const n = hdSplitName(r); return '<strong>' + hdEsc(n.first) + '</strong><div class="hd-sub">' + hdEsc(r.custom_employee_code || r.name) + '</div>'; }],
         ['Last Name', r => { const n = hdSplitName(r); return '<strong>' + hdEsc(n.last) + '</strong>'; }],
         ['Designation', r => hdEsc(r.designation || '-')],
         ['Company', r => hdEsc(r.company || '-')],
-        ['Offer Date', r => hdDate(r.offer_date)],
-        ['Status', r => hdBadge(r.status || hdDocStatus(r.docstatus))]],
+        ['Joining Date', r => '<input type="date" class="hd-input" style="max-width:142px;padding:3px 6px;font-size:12px;" value="' + hdEsc(r.custom_actual_joining_date || r.offer_date || '') + '" onchange="hdSaveQuickField(\'Job Offer\', \'' + hdEsc(r.name) + '\', \'custom_actual_joining_date\', this.value)">'],
+        ['Status', r => hdBadge(r.status === 'Accepted' ? 'Offer Accepted' : (r.status === 'Rejected' ? 'Offer Declined' : (r.status === 'Yet to join' ? 'Offer Rolled Out' : (r.status || hdDocStatus(r.docstatus)))))]],
       actions: r => hdDeskBtn('Job Offer', r.name, 'Open', true) +
         hdPdfBtn('Job Offer', r.name, 'Exact Corporate Offer Letter', 'Offer Letter') +
         hdPdfBtn('Job Offer', r.name, 'Exact Corporate Appointment Letter', 'Appointment Letter')
@@ -5081,6 +6528,7 @@
       if (df.hidden || HD_SKIP_TYPES.includes(df.fieldtype)) return false;
       if (f.opts.only && md === f.md.meta && !f.opts.only.includes(df.fieldname)) return false;
       if (f.doctype === 'Job Offer' && f.doc['__islocal'] && df.fieldname === 'job_applicant') return false;
+      if (f.doctype === 'Job Offer' && ['select_terms', 'terms', 'offer_terms', 'job_offer_term_template', 'letter_head', 'select_print_heading', 'custom_formula_basic_pct', 'custom_formula_hra_pct', 'custom_formula_bonus_pct', 'custom_formula_conveyance_pct', 'custom_formula_pf_ceiling', 'custom_formula_pf_er_rate', 'custom_formula_pf_ee_rate', 'custom_formula_esi_ceiling', 'custom_formula_esi_er_rate', 'custom_formula_esi_ee_rate', 'custom_formula_gratuity_pct', 'custom_formula_medical_amt'].includes(df.fieldname)) return false;
       const p = md['__parentDeps'] && md['__parentDeps'][df.fieldname];
       if (p && (p.hidden || p.deps.some(dep => !hdEval(dep, doc, f.doc)))) return false;
       return hdEval(df.depends_on, doc, f.doc);
@@ -5095,7 +6543,7 @@
       return hdEval(df.read_only_depends_on, doc, f.doc, false);
     }
     function hdRequired(f, df, doc) {
-      if (f.doctype === 'Job Offer' && df.fieldname === 'job_applicant') return false;
+      if (f.doctype === 'Job Offer' && ['job_applicant', 'offer_terms', 'select_terms', 'terms', 'job_offer_term_template'].includes(df.fieldname)) return false;
       if (f.doctype === 'Job Offer' && f.doc['__islocal'] && ['applicant_name', 'applicant_email'].includes(df.fieldname)) return true;
       return !!df.reqd || hdEval(df.mandatory_depends_on, doc, f.doc, false);
     }
@@ -5254,7 +6702,18 @@
         let html = '';
         t.sections.forEach(s => {
           if (s.df && (s.df.hidden || !hdEval(s.df.depends_on, doc, f.doc))) return;
-          const cols = s.cols.map(c => c.filter(df => hdShown(f, md, df, doc)).map(df => hdFieldHtml(f, md, df, doc)).join('')).filter(Boolean);
+          // Client request (new.wav): keep Job Offer ultra-simple — Formulas live in Admin Rights; no Printing Details / Terms steps
+          if (f.doctype === 'Job Offer' && /formula|calculation rule|printing details|terms and conditions|offer terms/i.test(String((s.df && s.df.label) || ''))) return;
+          const rawCols = s.cols.map(c => c.filter(df => hdShown(f, md, df, doc))).filter(c => c.length);
+          if (!rawCols.length) return;
+          // Rebalance 2-column sections evenly when one side is much heavier (e.g. Job Offer Salary & CTC Breakdown)
+          let balancedCols = rawCols;
+          if (rawCols.length === 2 && Math.abs(rawCols[0].length - rawCols[1].length) >= 3) {
+            const flat = rawCols[0].concat(rawCols[1]);
+            const half = Math.ceil(flat.length / 2);
+            balancedCols = [flat.slice(0, half), flat.slice(half)];
+          }
+          const cols = balancedCols.map(c => c.map(df => hdFieldHtml(f, md, df, doc)).join('')).filter(Boolean);
           if (!cols.length) return;
           const secHtml = '<section class="hd-sec">' + (s.df && s.df.label ? '<h3 class="hd-sec-title">' + hdEsc(s.df.label) + '</h3>' : '') +
             '<div class="hd-cols" style="--hd-cols:' + cols.length + '">' + cols.map(c => '<div class="hd-col">' + c + '</div>').join('') + '</div></section>';
@@ -5262,6 +6721,16 @@
           secSteps.push({ label: (s.df && s.df.label) || ('Step ' + (secSteps.length + 1)), html: secHtml });
         });
         if (tabs.length === 1 && secSteps.length > 1) {
+          // Client request (new.wav): merge Job Offer Step 1 + Client, Site & Remuneration into ONE single step
+          if (f.doctype === 'Job Offer') {
+            const mergeIdx = secSteps.findIndex(st => /client|site|remuneration/i.test(st.label));
+            if (mergeIdx > 0) {
+              const merged = { label: 'Applicant, Client & Remuneration', html: secSteps.slice(0, mergeIdx + 1).map(x => x.html).join('') };
+              out.push(merged);
+              secSteps.slice(mergeIdx + 1).forEach(st => out.push(st));
+              return;
+            }
+          }
           secSteps.forEach(st => out.push(st));
         } else if (html) {
           out.push({ label: t.label, html: html });
@@ -5316,9 +6785,22 @@
           (v && target ? '<button type="button" class="hd-link-open" data-act="open-link" data-dt="' + hdEsc(target) + '" data-dn="' + hdEsc(v) + '" title="Open ' + hdEsc(target) + '">↗</button>' : '') +
           '<div class="hd-suggest" role="listbox"></div></div>';
       } else if (t === 'Select') {
-        const opts = String(df.options || '').split('\n');
-        ctrl = '<select id="' + id + '" class="hd-input"' + data + '>' + opts.map(o =>
-          '<option value="' + hdEsc(o) + '"' + (String(v || '') === o ? ' selected' : '') + '>' + hdEsc(o || '—') + '</option>').join('') + '</select>';
+        if (f.doctype === 'Job Offer' && df.fieldname === 'status') {
+          const curVal = String(v || 'Yet to join');
+          const offerOpts = [
+            { v: 'Yet to join', l: 'Offer Rolled Out' },
+            { v: 'Accepted', l: 'Offer Accepted' },
+            { v: 'Rejected', l: 'Offer Declined' }
+          ];
+          const mappedCur = curVal === 'Accepted' || curVal === 'Confirm' ? 'Accepted'
+            : (curVal === 'Rejected' || curVal === 'Cancelled' ? 'Rejected' : 'Yet to join');
+          ctrl = '<select id="' + id + '" class="hd-input"' + data + '>' + offerOpts.map(o =>
+            '<option value="' + hdEsc(o.v) + '"' + (mappedCur === o.v ? ' selected' : '') + '>' + hdEsc(o.l) + '</option>').join('') + '</select>';
+        } else {
+          const opts = String(df.options || '').split('\n');
+          ctrl = '<select id="' + id + '" class="hd-input"' + data + '>' + opts.map(o =>
+            '<option value="' + hdEsc(o) + '"' + (String(v || '') === o ? ' selected' : '') + '>' + hdEsc(o || '—') + '</option>').join('') + '</select>';
+        }
       } else if (t === 'Date') {
         ctrl = '<input type="date" id="' + id + '" class="hd-input"' + data + ' value="' + hdEsc(String(v || '').slice(0, 10)) + '">';
       } else if (t === 'Datetime') {
@@ -5441,6 +6923,12 @@
       if (doc.job_applicant || !doc.applicant_name || !doc.applicant_email) return;
       const existing = await hdFetch('Job Applicant', ['name'], { filters: [['email_id', '=', doc.applicant_email]], limit: 1 });
       if (existing && existing.length) {
+        if (doc.__islocal) {
+          const dupOffer = await hdFetch('Job Offer', ['name'], { filters: [['job_applicant', '=', existing[0].name], ['docstatus', '!=', 2]], limit: 1 }).catch(() => []);
+          if (dupOffer && dupOffer.length) {
+            throw new Error('An active Job Offer (' + dupOffer[0].name + ') already exists for ' + doc.applicant_email + '. Open that offer to edit it, or enter a different candidate email.');
+          }
+        }
         doc.job_applicant = existing[0].name;
         return;
       }
@@ -5503,6 +6991,14 @@
     }
     async function hdSave(f, action) {
       if (f.doctype === 'Job Offer') {
+        if (!f.doc.custom_employee_code) {
+          try {
+            const cnt = await hdGetCount('Job Offer');
+            const yr = new Date().getFullYear();
+            const seq = String((Number(cnt) || 0) + 1).padStart(4, '0');
+            f.doc.custom_employee_code = 'EMP-' + yr + '-' + seq;
+          } catch (e) {}
+        }
         if (!Number(f.doc.custom_basic) && (Number(f.doc.custom_ctc) || Number(f.doc.custom_monthly_remuneration) || Number(f.doc.custom_gross_salary))) {
           hdCalcJobOfferBreakdown(f.doc, f.doc.custom_ctc ? 'custom_ctc' : 'custom_monthly_remuneration');
         }
@@ -5528,7 +7024,11 @@
         if (wasNew && f.opts.onSaved) f.opts.onSaved(f.doc);
         return true;
       } catch (e) {
-        hdFormError(f, e.message + (e.status === 409 ? '\nSomeone else changed this document. Use Reload to get the latest version.' : ''));
+        let errMsg = e.message || String(e);
+        if (/Could not find Client Name/i.test(errMsg)) {
+          errMsg += '\nPlease pick an existing Client from the dropdown list (or clear Client Name and enter Client Address).';
+        }
+        hdFormError(f, errMsg + (e.status === 409 ? '\nSomeone else changed this document. Use Reload to get the latest version.' : ''));
         return false;
       } finally { hdBusy(false); }
     }
@@ -5932,6 +7432,7 @@
       'Job Offer': {
         __new: async (f) => {
           if (!f.doc.offer_date) f.doc.offer_date = hdToday();
+          if (!f.doc.status || f.doc.status === 'Placed') f.doc.status = 'Yet to join';
           if (!f.doc.custom_probation) f.doc.custom_probation = '6 Months';
           if (!f.doc.custom_notice_period) f.doc.custom_notice_period = '1 Month';
           if (!f.doc.custom_formula_basic_pct) f.doc.custom_formula_basic_pct = 50.0;
@@ -5966,7 +7467,10 @@
         custom_pf_employer: async (f) => { hdCalcJobOfferBreakdown(f.doc, 'manual_component'); },
         custom_esi_employer: async (f) => { hdCalcJobOfferBreakdown(f.doc, 'manual_component'); },
         custom_gratuity: async (f) => { hdCalcJobOfferBreakdown(f.doc, 'manual_component'); },
-        custom_medical: async (f) => { hdCalcJobOfferBreakdown(f.doc, 'manual_component'); }
+        custom_medical: async (f) => { hdCalcJobOfferBreakdown(f.doc, 'manual_component'); },
+        custom_pt_employee: async (f) => { hdCalcJobOfferBreakdown(f.doc, 'manual_component'); },
+        custom_lwf_employee: async (f) => { hdCalcJobOfferBreakdown(f.doc, 'manual_component'); },
+        custom_lwf_employer: async (f) => { hdCalcJobOfferBreakdown(f.doc, 'manual_component'); }
       },
       'Payroll Entry': {
         __new: async (f) => {
@@ -6059,9 +7563,12 @@
         const m_gratuity = Math.round((grat_pct * m_basic) / 100.0);
         const m_medical = Math.round(med_amt);
 
-        const m_fixed_comp = Math.round(m_gross + m_pf_er + m_esi_total + m_gratuity + m_medical);
+        const m_pt_ee = Number(doc.custom_pt_employee) || 0;
+        const m_lwf_ee = Number(doc.custom_lwf_employee) || 0;
+        const m_lwf_er = Number(doc.custom_lwf_employer) || 0;
+        const m_fixed_comp = Math.round(m_gross + m_pf_er + m_esi_total + m_gratuity + m_medical + m_lwf_er);
         const ann_ctc = Math.round(m_fixed_comp * 12);
-        const m_take_home = Math.round(m_gross - m_pf_er - m_gratuity - m_esi_total);
+        const m_take_home = Math.round(m_gross - m_pf_ee - m_esi_ee - m_pt_ee - m_lwf_ee);
 
         doc.custom_basic = m_basic;
         doc.custom_hra = m_hra;
@@ -6360,16 +7867,6 @@
     const HD_ACTIONS = {
       'Job Offer': f => {
         const a = [];
-        a.push({
-          label: '⚡ Auto-Calculate Breakdown',
-          primary: false,
-          run: () => {
-            hdCalcJobOfferBreakdown(f.doc, f.doc.custom_ctc ? 'custom_ctc' : 'custom_monthly_remuneration');
-            f.dirty = true;
-            hdRenderForm(true);
-            showToast('Salary breakdown recalculated!', 'success');
-          }
-        });
         if (!f.doc['__islocal']) {
           a.push({
             label: '👁️ Preview Letter',
@@ -6948,7 +8445,7 @@
       try {
         const userEmail = window.hrDesk && window.hrDesk.user;
         const [emps, slips, holidays, leaves, notes, ssas] = await Promise.all([
-          hdFetch('Employee', ['name', 'employee_name', 'designation', 'company', 'department', 'date_of_joining', 'user_id', 'personal_email'], { limit: 100 }),
+          hdFetch('Employee', ['name', 'employee_name', 'designation', 'company', 'department', 'date_of_joining', 'user_id', 'personal_email', 'custom_accidental_insurance', 'custom_group_mediclaim', 'custom_workmen_compensation', 'custom_policy_number', 'custom_insurance_valid_till', 'custom_insurance_sum_insured', 'custom_insurance_covered'], { limit: 100 }).catch(() => hdFetch('Employee', ['name', 'employee_name', 'designation', 'company', 'department', 'date_of_joining', 'user_id', 'personal_email'], { limit: 100 })),
           hdFetch('Salary Slip', ['name', 'employee_name', 'start_date', 'end_date', 'net_pay', 'docstatus'], { filters: [['docstatus', '=', 1]], order_by: 'start_date desc', limit: 6 }),
           hdFetch('Holiday List', ['name', 'holiday_list_name', 'from_date', 'to_date'], { limit: 5 }).catch(() => []),
           hdFetch('Leave Application', ['name', 'employee_name', 'leave_type', 'from_date', 'status'], { order_by: 'creation desc', limit: 5 }),
@@ -6988,7 +8485,7 @@
         grid.innerHTML =
           '<div class="hd-eng-card"><h3>My Leave Balance ' + (myEmp ? '<button type="button" class="hd-mini" onclick="hdOpenForm(\'Leave Application\')">+ Apply</button>' : '') + '</h3><ul class="hd-eng-list">' + leaveBalHtml + '</ul></div>' +
           '<div class="hd-eng-card"><h3>Employee Profile ' + (myEmp ? '<button type="button" class="hd-mini" onclick="hdOpenForm(\'Employee\', \'' + hdEsc(myEmp.name) + '\')">Open</button>' : '') + '</h3>' +
-            (myEmp ? '<ul class="hd-eng-list"><li class="hd-eng-item"><span>Name</span><strong>' + hdEsc(myEmp.employee_name) + '</strong></li><li class="hd-eng-item"><span>Code</span><strong>' + hdEsc(myEmp.name) + '</strong></li><li class="hd-eng-item"><span>Company</span><span>' + hdEsc(myEmp.company || '-') + '</span></li><li class="hd-eng-item"><span>Designation</span><span>' + hdEsc(myEmp.designation || '-') + '</span></li></ul>' : '<div class="hd-sub">No linked employee profile found.</div>') +
+            (myEmp ? '<ul class="hd-eng-list"><li class="hd-eng-item"><span>Name</span><strong>' + hdEsc(myEmp.employee_name) + '</strong></li><li class="hd-eng-item"><span>Code</span><strong>' + hdEsc(myEmp.name) + '</strong></li><li class="hd-eng-item"><span>Company</span><span>' + hdEsc(myEmp.company || '-') + '</span></li><li class="hd-eng-item"><span>Designation</span><span>' + hdEsc(myEmp.designation || '-') + '</span></li><li class="hd-eng-item"><span>Accidental Ins.</span>' + hdBadge(myEmp.custom_accidental_insurance || 'No') + '</li><li class="hd-eng-item"><span>Group Mediclaim</span>' + hdBadge(myEmp.custom_group_mediclaim || 'No') + '</li><li class="hd-eng-item"><span>Workmen Comp.</span>' + hdBadge(myEmp.custom_workmen_compensation || 'No') + '</li>' + (myEmp.custom_policy_number ? '<li class="hd-eng-item"><span>Policy #</span><span>' + hdEsc(myEmp.custom_policy_number) + '</span></li>' : '') + (myEmp.custom_insurance_covered ? '<li class="hd-eng-item"><span>Covered</span><span>' + hdEsc(myEmp.custom_insurance_covered) + '</span></li>' : '') + '</ul>' : '<div class="hd-sub">No linked employee profile found.</div>') +
           '</div>' +
           '<div class="hd-eng-card"><h3>📢 Announcements &amp; Holiday List <button type="button" class="hd-mini" onclick="hdOpenRecords(\'Holiday List\')">Holidays</button></h3><ul class="hd-eng-list">' +
             ((notes || []).length ? notes.map(n => '<li class="hd-eng-item" style="flex-direction:column;align-items:flex-start;gap:2px;"><strong>📢 ' + hdEsc(n.title || n.name) + '</strong>' + (n.content ? '<span class="hd-sub">' + hdEsc(String(n.content).replace(/<[^>]+>/g, '').slice(0, 140)) + '</span>' : '') + '</li>').join('') : '<li class="hd-eng-item"><span>No announcements yet</span></li>') +
@@ -8041,12 +9538,16 @@
       try {
         const notes = await hdFetch('Note', ['name', 'title', 'content', 'public', 'modified'], { order_by: 'modified desc', limit: 8 }).catch(() => []);
         if (!notes || !notes.length) {
-          ul.innerHTML = '<li class="hd-ann-item"><span class="hd-sub">No announcements posted yet. Click <strong>+ Post Announcement</strong> to share birthdays, referral programs, or HR notices with all employees.</span></li>';
+          ul.innerHTML = '<li class="hd-ann-item"><span class="hd-sub">No announcements posted yet. Click <strong>Announcement</strong> to share birthdays, referral programs, or HR notices with all employees.</span></li>';
           return;
         }
         ul.innerHTML = notes.map(n => '<li class="hd-ann-item"><div><strong>📢 ' + hdEsc(n.title || n.name) + '</strong>' +
           (n.content ? '<span class="hd-sub">' + hdEsc(String(n.content).replace(/<[^>]+>/g, '').slice(0, 160)) + '</span>' : '') +
           '</div><span class="hd-sub" style="white-space:nowrap;">' + hdDate(n.modified) + '</span></li>').join('');
+        if (!sessionStorage.getItem('hd_ann_popup_shown') && notes.length) {
+          sessionStorage.setItem('hd_ann_popup_shown', '1');
+          hdShowAnnouncementPopup(notes);
+        }
       } catch (e) { ul.innerHTML = '<li class="hd-ann-item"><span class="hd-sub">Unable to load announcements.</span></li>'; }
     }
     function hdOpenAnnouncementModal() {
@@ -8109,6 +9610,197 @@
       } catch (e) { showToast('Could not prepare email: ' + (e.message || e), 'error'); }
     }
 
+    let _fgJourneyEmps = null;
+    async function hdFilterJourney(q) {
+      const box = document.getElementById('fgJourneyResults');
+      if (!box) return;
+      const term = String(q || '').toLowerCase().trim();
+      if (!term) {
+        box.innerHTML = '<div class="fg-empty-center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#52525b" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><h4>Select an employee</h4><p>Search employee records to see journey details and current status.</p><button type="button" class="fg-btn-secondary" onclick="navigateSidebar(null, \'Workspace\')">Back to workspace</button></div>';
+        return;
+      }
+      if (!_fgJourneyEmps) {
+        box.innerHTML = '<div class="hd-state">Loading employees…</div>';
+        try {
+          _fgJourneyEmps = await hdFetch('Employee', ['name', 'employee_name', 'designation', 'department', 'branch', 'company', 'status'], { limit: 0 });
+        } catch (e) { box.innerHTML = '<div class="hd-state">Unable to load employees.</div>'; return; }
+      }
+      const hits = (_fgJourneyEmps || []).filter(e =>
+        hdMatchCompany(e.company) &&
+        (String(e.name || '') + ' ' + String(e.employee_name || '') + ' ' + String(e.designation || '') + ' ' + String(e.department || '') + ' ' + String(e.branch || '')).toLowerCase().indexOf(term) !== -1
+      ).slice(0, 12);
+      if (!hits.length) {
+        box.innerHTML = '<div class="fg-empty-center"><h4>No matching employees</h4><p>Try a different name, employee code, or location.</p></div>';
+        return;
+      }
+      box.innerHTML = hits.map(e =>
+        '<div class="fg-journey-hit">' +
+          '<div><div class="fg-dir-title">' + hdEsc(e.employee_name || e.name) + ' <span style="color:#667085;font-weight:400;">(' + hdEsc(e.name) + ')</span></div>' +
+          '<div class="fg-dir-sub">' + hdEsc(e.designation || '-') + ' · ' + hdEsc(e.branch || e.department || e.company || '') + '</div></div>' +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' + hdBadge(e.status) +
+            '<button type="button" class="hd-mini" onclick="hdOpenForm(\'Employee\', \'' + hdEsc(e.name) + '\')">Open</button>' +
+            '<button type="button" class="hd-mini" onclick="hdOpenEmpHRProfile(\'' + hdEsc(e.name) + '\')">HR Profile</button>' +
+          '</div>' +
+        '</div>'
+      ).join('');
+    }
+
+    function hdShowAnnouncementPopup(notes) {
+      if (document.getElementById('hdAnnPopup')) return;
+      const ov = document.createElement('div'); ov.id = 'hdAnnPopup'; ov.className = 'hd-overlay';
+      ov.innerHTML = '<div class="hd-modal" style="max-width:540px;"><div class="hd-modal-head"><h3>📢 Company Announcements</h3><button type="button" class="hd-x" id="annPopX">×</button></div>' +
+        '<div class="hd-modal-body" style="max-height:60vh;overflow-y:auto;">' +
+          notes.slice(0, 4).map(n => '<div style="padding:12px;border:1px solid #e5e7eb;border-radius:10px;margin-bottom:10px;background:#f9fafb;"><strong style="display:block;font-size:14px;color:#18181b;margin-bottom:4px;">' + hdEsc(n.title || n.name) + '</strong>' +
+          (n.content ? '<div style="font-size:13px;color:#52525b;">' + hdEsc(String(n.content).replace(/<[^>]+>/g, '')) + '</div>' : '') +
+          '<div class="hd-sub" style="margin-top:6px;">' + hdDate(n.modified) + '</div></div>').join('') +
+        '</div>' +
+        '<div class="hd-modal-foot"><button type="button" class="btn-emp-action primary" id="annPopOk">Got it</button></div></div>';
+      document.body.appendChild(ov);
+      ov.querySelector('#annPopX').onclick = ov.querySelector('#annPopOk').onclick = () => ov.remove();
+      ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+    }
+
+    let _hdShowDeclinedOffers = false;
+    function hdToggleDeclinedOffers() {
+      _hdShowDeclinedOffers = !_hdShowDeclinedOffers;
+      const b = document.getElementById('offerDeclinedToggle');
+      if (b) b.textContent = _hdShowDeclinedOffers ? 'Hide Declined' : 'Show Declined';
+      const st = HD_VIEW.offer;
+      if (st && st.rows) hdApplyFilters('offer');
+    }
+    function hdSetOfferBox(box, btn) {
+      document.querySelectorAll('#hdOffer4Tabs .hd-phase-tab').forEach(b => { if (b.dataset.o4) b.classList.toggle('active', b === btn); });
+      const map = { offer: 'hdOfferBoxOffer', appointment: 'hdOfferBoxAppointment', onboarding: 'hdOfferBoxOnboarding', admin: 'hdOfferBoxAdmin' };
+      Object.keys(map).forEach(k => { const el = document.getElementById(map[k]); if (el) el.style.display = k === box ? '' : 'none'; });
+      if (box === 'appointment') hdLoadOfferAppointmentBox();
+      if (box === 'onboarding') hdLoadOfferOnboardingBox();
+    }
+    async function hdLoadOfferAppointmentBox() {
+      const box = document.getElementById('hdAppointmentTable');
+      if (!box) return;
+      try {
+        const offers = await hdFetch('Job Offer', ['name', 'applicant_name', 'applicant_email', 'designation', 'company', 'offer_date', 'custom_actual_joining_date', 'custom_employee_code', 'status'], { filters: [['docstatus', '!=', 2], ['status', 'in', ['Accepted', 'Joined']]], order_by: 'modified desc', limit: 200 })
+          .catch(() => hdFetch('Job Offer', ['name', 'applicant_name', 'applicant_email', 'designation', 'company', 'offer_date', 'status'], { filters: [['docstatus', '!=', 2], ['status', '=', 'Accepted']], limit: 200 }));
+        const rows = (offers || []).filter(o => hdMatchCompany(o.company));
+        if (!rows.length) { box.innerHTML = '<div class="hd-state">No accepted offers yet. Mark an offer as Accepted in Box 1 (Offer) to move it here automatically.</div>'; return; }
+        box.innerHTML = '<div class="hd-scroll-x"><table class="modern-table"><thead><tr><th>Candidate</th><th>Emp Code</th><th>Offer Date</th><th>Actual Joining Date</th><th>Actions</th></tr></thead><tbody>' +
+          rows.map(o => '<tr><td><strong>' + hdEsc(o.applicant_name || o.name) + '</strong><div class="hd-sub">' + hdEsc(o.designation || '') + ' · ' + hdEsc(o.applicant_email || '') + '</div></td>' +
+            '<td>' + hdEsc(o.custom_employee_code || '-') + '</td>' +
+            '<td>' + hdDate(o.offer_date) + '</td>' +
+            '<td><input type="date" class="hd-input" style="max-width:150px;padding:4px 8px;" value="' + hdEsc(o.custom_actual_joining_date || o.offer_date || '') + '" onchange="hdSaveQuickField(\'Job Offer\', \'' + hdEsc(o.name) + '\', \'custom_actual_joining_date\', this.value)"></td>' +
+            '<td><div class="hd-actions">' +
+              '<button type="button" class="hd-mini" onclick="hdInviteEmployeeOnboarding()">Send Onboarding Form</button>' +
+              hdPdfBtn('Job Offer', o.name, 'Exact Corporate Appointment Letter', 'Appointment') +
+              hdDeskBtn('Job Offer', o.name, 'Open', false) +
+            '</div></td></tr>').join('') +
+          '</tbody></table></div>';
+      } catch (e) { box.innerHTML = '<div class="hd-state">' + hdEsc(e.message) + '</div>'; }
+    }
+    async function hdLoadOfferOnboardingBox() {
+      const box = document.getElementById('hdOnboardingBoxTable');
+      if (!box) return;
+      try {
+        const emps = await hdFetch('Employee', ['name', 'employee_name', 'company', 'designation', 'date_of_joining', 'custom_accidental_insurance', 'custom_group_mediclaim', 'custom_workmen_compensation', 'custom_policy_number', 'custom_insurance_valid_till', 'custom_insurance_covered'], { filters: [['status', '=', 'Active']], order_by: 'creation desc', limit: 200 })
+          .catch(() => hdFetch('Employee', ['name', 'employee_name', 'company', 'designation', 'date_of_joining'], { filters: [['status', '=', 'Active']], order_by: 'creation desc', limit: 200 }));
+        const rows = (emps || []).filter(e => hdMatchCompany(e.company));
+        if (!rows.length) { box.innerHTML = '<div class="hd-state">No onboarded employees found yet.</div>'; return; }
+        const yn = (emp, fn, val) => '<select class="hd-input" style="min-width:74px;padding:4px 6px;" onchange="hdSaveQuickField(\'Employee\', \'' + hdEsc(emp) + '\', \'' + fn + '\', this.value)"><option value="No"' + ((val || 'No') === 'No' ? ' selected' : '') + '>No</option><option value="Yes"' + (val === 'Yes' ? ' selected' : '') + '>Yes</option></select>';
+        box.innerHTML = '<div class="hd-scroll-x"><table class="modern-table"><thead><tr><th>Employee</th><th>Onboarding Date</th><th>Accidental*</th><th>Mediclaim*</th><th>Workmen Comp*</th><th>Policy #</th><th>Valid Till</th><th>Covered</th><th>Edit</th></tr></thead><tbody>' +
+          rows.slice(0, 50).map(e => '<tr><td><strong>' + hdEsc(e.employee_name || e.name) + '</strong><div class="hd-sub">' + hdEsc(e.name) + ' · ' + hdEsc(e.designation || '') + '</div></td>' +
+            '<td><input type="date" class="hd-input" style="max-width:138px;padding:3px 6px;font-size:12px;" value="' + hdEsc(e.date_of_joining || '') + '" onchange="hdSaveQuickField(\'Employee\', \'' + hdEsc(e.name) + '\', \'date_of_joining\', this.value)"></td>' +
+            '<td>' + yn(e.name, 'custom_accidental_insurance', e.custom_accidental_insurance) + '</td>' +
+            '<td>' + yn(e.name, 'custom_group_mediclaim', e.custom_group_mediclaim) + '</td>' +
+            '<td>' + yn(e.name, 'custom_workmen_compensation', e.custom_workmen_compensation) + '</td>' +
+            '<td><input type="text" class="hd-input" style="max-width:110px;padding:3px 6px;font-size:12px;" placeholder="Policy #" value="' + hdEsc(e.custom_policy_number || '') + '" onchange="hdSaveQuickField(\'Employee\', \'' + hdEsc(e.name) + '\', \'custom_policy_number\', this.value)"></td>' +
+            '<td><input type="date" class="hd-input" style="max-width:132px;padding:3px 6px;font-size:12px;" value="' + hdEsc(e.custom_insurance_valid_till || '') + '" onchange="hdSaveQuickField(\'Employee\', \'' + hdEsc(e.name) + '\', \'custom_insurance_valid_till\', this.value)"></td>' +
+            '<td><input type="text" class="hd-input" style="max-width:105px;padding:3px 6px;font-size:12px;" placeholder="Self/Family" value="' + hdEsc(e.custom_insurance_covered || '') + '" onchange="hdSaveQuickField(\'Employee\', \'' + hdEsc(e.name) + '\', \'custom_insurance_covered\', this.value)"></td>' +
+            '<td><button type="button" class="hd-mini" onclick="hdOpenEmpHRProfile(\'' + hdEsc(e.name) + '\')">Details</button></td></tr>').join('') +
+          '</tbody></table></div>';
+      } catch (e) { box.innerHTML = '<div class="hd-state">' + hdEsc(e.message) + '</div>'; }
+    }
+    async function hdSaveQuickField(dt, name, field, value) {
+      try {
+        await hdApi('frappe.client.set_value', { doctype: dt, name, fieldname: field, value });
+        showToast('Saved ' + field + ' for ' + name, 'success');
+      } catch (e) { showToast('Save failed: ' + (e.message || e), 'error'); }
+    }
+
+    // ---- Partial Bulk Excel/CSV Update (by Employee Code) ----
+    function hdOpenPartialUpdateModal() {
+      const old = document.getElementById('hdPartialUpdateModal'); if (old) old.remove();
+      const ov = document.createElement('div'); ov.id = 'hdPartialUpdateModal'; ov.className = 'hd-overlay';
+      ov.innerHTML = '<div class="hd-modal" style="max-width:580px;"><div class="hd-modal-head"><h3>Partial Bulk Update (Employee CSV)</h3><button type="button" class="hd-x" id="puClose">×</button></div>' +
+        '<div class="hd-modal-body">' +
+          '<p class="hd-sub" style="margin-bottom:12px;">Upload a CSV containing <strong>only the rows you want to update</strong> (e.g., 20 rows with <code>name</code> or <code>Employee Code</code> + <code>pan_number</code> or <code>cell_number</code>). Other employees &amp; blank columns are left untouched.</p>' +
+          '<input type="file" id="puFile" accept=".csv,text/csv" class="hd-input" style="margin-bottom:12px;">' +
+          '<div id="puPreview" class="hd-sub"></div>' +
+          '<div id="puLog" style="margin-top:10px;max-height:180px;overflow-y:auto;font-size:12px;"></div>' +
+        '</div>' +
+        '<div class="hd-modal-foot"><button type="button" class="btn-emp-action" id="puCancel">Close</button><button type="button" class="btn-emp-action primary" id="puRun" disabled>Update Employees</button></div></div>';
+      document.body.appendChild(ov);
+      ov.querySelector('#puClose').onclick = ov.querySelector('#puCancel').onclick = () => ov.remove();
+      let parsed = []; let headers = []; let keyCol = '';
+      const parseLine = line => {
+        const out = []; let cur = ''; let q = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"' && line[i+1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') q = !q;
+          else if (ch === ',' && !q) { out.push(cur.trim()); cur = ''; }
+          else cur += ch;
+        }
+        out.push(cur.trim()); return out;
+      };
+      ov.querySelector('#puFile').onchange = async (ev) => {
+        const file = ev.target.files[0]; if (!file) return;
+        const text = await file.text();
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) { ov.querySelector('#puPreview').textContent = 'CSV needs a header row and at least 1 data row.'; return; }
+        headers = parseLine(lines[0]);
+        keyCol = headers.find(h => /^(name|employee|employee[_ ]?code|id)$/i.test(h)) || headers[0];
+        parsed = lines.slice(1).map(l => {
+          const vals = parseLine(l); const o = {};
+          headers.forEach((h, i) => o[h] = vals[i] ?? '');
+          return o;
+        }).filter(r => r[keyCol]);
+        const updCols = headers.filter(h => h !== keyCol);
+        ov.querySelector('#puPreview').innerHTML = 'Detected <strong>' + parsed.length + ' rows</strong> · Key column: <code>' + hdEsc(keyCol) + '</code> · Columns to update: <code>' + hdEsc(updCols.join(', ')) + '</code>';
+        ov.querySelector('#puRun').disabled = !parsed.length || !updCols.length;
+      };
+      ov.querySelector('#puRun').onclick = async () => {
+        const log = ov.querySelector('#puLog'); log.innerHTML = 'Updating…<br>';
+        const updCols = headers.filter(h => h !== keyCol);
+        let ok = 0, fail = 0;
+        for (const r of parsed) {
+          const empId = r[keyCol];
+          const vals = {};
+          updCols.forEach(c => { if (r[c] !== '' && r[c] !== undefined) vals[c] = r[c]; });
+          if (!Object.keys(vals).length) continue;
+          try {
+            await hdApi('frappe.client.set_value', { doctype: 'Employee', name: empId, fieldname: vals });
+            ok++; log.innerHTML += '<div style="color:#10b981;">✓ ' + hdEsc(empId) + ' updated</div>';
+          } catch (e) {
+            fail++; log.innerHTML += '<div style="color:#f43f5e;">✗ ' + hdEsc(empId) + ': ' + hdEsc(e.message || e) + '</div>';
+          }
+        }
+        showToast('Partial update complete: ' + ok + ' updated, ' + fail + ' failed', ok ? 'success' : 'error');
+        if (ok) hdAfterChange('Employee');
+      };
+    }
+
+    function fgToggleAcc(btn) {
+      const grp = btn && btn.closest('.fg-acc-group');
+      if (grp) grp.classList.toggle('open');
+    }
+    function fgToggleLeftSidebar(force) {
+      const sb = document.getElementById('fgLeftSidebar');
+      const bd = document.getElementById('fgLeftBackdrop');
+      if (!sb) return;
+      const open = force !== undefined ? force : !sb.classList.contains('open');
+      sb.classList.toggle('open', open);
+      if (bd) bd.classList.toggle('open', open);
+    }
+
     function hdLoadView(viewId) {
       if (viewId === 'view-process-payroll') hdRefreshPayrollLockUI();
       if (viewId === 'view-salary-slips') hdRefreshPayslipHoldUI();
@@ -8152,6 +9844,14 @@
         if (!allow.has(txt)) el.style.display = 'none';
       });
       document.querySelectorAll('.sidebar-menu .sidebar-section-label').forEach(el => { el.style.display = 'none'; });
+      const fgLeft = document.getElementById('fgLeftNav');
+      if (fgLeft) {
+        fgLeft.innerHTML =
+          '<a href="#" class="fg-acc-trigger" data-fg-direct="view-my-onboarding" onclick="navigateSidebar(event, \'My Onboarding\')"><span class="fg-acc-left"><span>My Onboarding</span></span></a>' +
+          '<a href="#" class="fg-acc-trigger" data-fg-direct="view-engagement" onclick="navigateSidebar(event, \'Employee Engagement\')"><span class="fg-acc-left"><span>Self-Service &amp; Policies</span></span></a>' +
+          '<a href="#" class="fg-acc-trigger" data-fg-direct="view-leave-applications" onclick="navigateSidebar(event, \'Leave Applications\')"><span class="fg-acc-left"><span>Leave Applications</span></span></a>' +
+          '<a href="#" class="fg-acc-trigger" data-fg-direct="view-salary-slips" onclick="navigateSidebar(event, \'Salary Slips\')"><span class="fg-acc-left"><span>Salary Slips</span></span></a>';
+      }
       const cs = document.getElementById('hdCompanySwitcher');
       const pm = document.getElementById('hdPayrollMonth');
       if (cs) cs.style.display = 'none';
@@ -8168,6 +9868,8 @@
     window.addEventListener('DOMContentLoaded', () => {
       const pm = document.getElementById('hdPayrollMonth');
       if (pm && !pm.value) pm.value = HD_PAYROLL_MONTH;
+      const fgm = document.getElementById('fgPayrollMonth');
+      if (fgm && !fgm.value) fgm.value = HD_PAYROLL_MONTH;
       hdApplyEmployeePortalMode();
       initRouteFromHash();
       syncLiveFrappeData();
