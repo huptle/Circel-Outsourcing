@@ -6663,7 +6663,16 @@
         let html = '';
         t.sections.forEach(s => {
           if (s.df && (s.df.hidden || !hdEval(s.df.depends_on, doc, f.doc))) return;
-          const cols = s.cols.map(c => c.filter(df => hdShown(f, md, df, doc)).map(df => hdFieldHtml(f, md, df, doc)).join('')).filter(Boolean);
+          const rawCols = s.cols.map(c => c.filter(df => hdShown(f, md, df, doc))).filter(c => c.length);
+          if (!rawCols.length) return;
+          // Rebalance 2-column sections evenly when one side is much heavier (e.g. Job Offer Salary & CTC Breakdown)
+          let balancedCols = rawCols;
+          if (rawCols.length === 2 && Math.abs(rawCols[0].length - rawCols[1].length) >= 3) {
+            const flat = rawCols[0].concat(rawCols[1]);
+            const half = Math.ceil(flat.length / 2);
+            balancedCols = [flat.slice(0, half), flat.slice(half)];
+          }
+          const cols = balancedCols.map(c => c.map(df => hdFieldHtml(f, md, df, doc)).join('')).filter(Boolean);
           if (!cols.length) return;
           const secHtml = '<section class="hd-sec">' + (s.df && s.df.label ? '<h3 class="hd-sec-title">' + hdEsc(s.df.label) + '</h3>' : '') +
             '<div class="hd-cols" style="--hd-cols:' + cols.length + '">' + cols.map(c => '<div class="hd-col">' + c + '</div>').join('') + '</div></section>';
@@ -6671,6 +6680,16 @@
           secSteps.push({ label: (s.df && s.df.label) || ('Step ' + (secSteps.length + 1)), html: secHtml });
         });
         if (tabs.length === 1 && secSteps.length > 1) {
+          // Client request (new.wav): merge Job Offer Step 1 + Client, Site & Remuneration into ONE single step
+          if (f.doctype === 'Job Offer') {
+            const mergeIdx = secSteps.findIndex(st => /client|site|remuneration/i.test(st.label));
+            if (mergeIdx > 0) {
+              const merged = { label: 'Applicant, Client & Remuneration', html: secSteps.slice(0, mergeIdx + 1).map(x => x.html).join('') };
+              out.push(merged);
+              secSteps.slice(mergeIdx + 1).forEach(st => out.push(st));
+              return;
+            }
+          }
           secSteps.forEach(st => out.push(st));
         } else if (html) {
           out.push({ label: t.label, html: html });
