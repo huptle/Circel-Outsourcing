@@ -5970,7 +5970,7 @@
     // FIX-8 #6: job offers with offer / appointment letters
     HD_LISTS.offer = {
       prefix: 'offer', doctype: 'Job Offer', order_by: 'offer_date desc', filters: [['docstatus', '!=', 2]],
-      fields: ['name', 'job_applicant', 'applicant_name', 'designation', 'company', 'offer_date', 'custom_actual_joining_date', 'custom_employee_code', 'status', 'docstatus'],
+      fields: ['name', 'job_applicant', 'applicant_name', 'designation', 'company', 'offer_date', 'custom_actual_joining_date', 'custom_employee_code', 'custom_offer_template', 'status', 'docstatus'],
       pill: (rows, total) => hdPlural(total === null ? rows.length : total, 'Offer'),
       metrics: (rows) => [
         ['amber', rows.filter(r => r.docstatus === 0).length, 'Draft', 'users', r => r.docstatus === 0],
@@ -5985,7 +5985,7 @@
         ['Joining Date', r => '<input type="date" class="hd-input" style="max-width:142px;padding:3px 6px;font-size:12px;" value="' + hdEsc(r.custom_actual_joining_date || r.offer_date || '') + '" onchange="hdSaveQuickField(\'Job Offer\', \'' + hdEsc(r.name) + '\', \'custom_actual_joining_date\', this.value)">'],
         ['Status', r => hdBadge(r.status === 'Accepted' ? 'Offer Accepted' : (r.status === 'Rejected' ? 'Offer Declined' : (r.status === 'Yet to join' ? 'Offer Rolled Out' : (r.status || hdDocStatus(r.docstatus)))))]],
       actions: r => hdDeskBtn('Job Offer', r.name, 'Open', true) +
-        hdPdfBtn('Job Offer', r.name, 'Exact Corporate Offer Letter', 'Offer Letter') +
+        hdPdfBtn('Job Offer', r.name, hdOfferFormat(r), 'Offer Letter') +
         hdPdfBtn('Job Offer', r.name, 'Exact Corporate Appointment Letter', 'Appointment Letter')
     };
 
@@ -6550,6 +6550,7 @@
       if (df.hidden || HD_SKIP_TYPES.includes(df.fieldtype)) return false;
       if (f.opts.only && md === f.md.meta && !f.opts.only.includes(df.fieldname)) return false;
       if (f.doctype === 'Job Offer' && f.doc['__islocal'] && df.fieldname === 'job_applicant') return false;
+      if (f.doctype === 'Job Offer' && df.fieldname === 'status') return false;
       if (f.doctype === 'Job Offer' && ['select_terms', 'terms', 'offer_terms', 'job_offer_term_template', 'letter_head', 'select_print_heading', 'custom_formula_basic_pct', 'custom_formula_hra_pct', 'custom_formula_bonus_pct', 'custom_formula_conveyance_pct', 'custom_formula_pf_ceiling', 'custom_formula_pf_er_rate', 'custom_formula_pf_ee_rate', 'custom_formula_esi_ceiling', 'custom_formula_esi_er_rate', 'custom_formula_esi_ee_rate', 'custom_formula_gratuity_pct', 'custom_formula_medical_amt'].includes(df.fieldname)) return false;
       const p = md['__parentDeps'] && md['__parentDeps'][df.fieldname];
       if (p && (p.hidden || p.deps.some(dep => !hdEval(dep, doc, f.doc)))) return false;
@@ -6913,6 +6914,15 @@
       if (d.docstatus === 1 && f.dirty) b.push(btn('update', 'Update', 'primary'));
       // Leave Application submits through Approve / Reject, Payroll Entry through Create Salary Slips (as in the desk)
       if (m.is_submittable && d.docstatus === 0 && !d['__islocal'] && can('submit') && !f.opts.noSubmit && !['Leave Application', 'Payroll Entry'].includes(f.doctype)) b.push(btn('submit', 'Submit', f.dirty ? '' : 'primary'));
+      if (f.doctype === 'Job Offer' && !d['__islocal']) {
+        const curSt = d.status === 'Accepted' ? 'Accepted' : (d.status === 'Rejected' ? 'Rejected' : 'Yet to join');
+        b.push('<label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text-secondary);margin-left:4px;">Status ' +
+          '<select class="hd-input" style="height:32px;padding:0 8px;font-size:12.5px;font-weight:600;width:auto;min-width:142px;" onchange="hdQuickOfferStatus(this.value)">' +
+            '<option value="Yet to join"' + (curSt === 'Yet to join' ? ' selected' : '') + '>Offer Rolled Out</option>' +
+            '<option value="Accepted"' + (curSt === 'Accepted' ? ' selected' : '') + '>Offer Accepted</option>' +
+            '<option value="Rejected"' + (curSt === 'Rejected' ? ' selected' : '') + '>Offer Declined</option>' +
+          '</select></label>');
+      }
       (f.extra = (HD_ACTIONS[f.doctype] ? HD_ACTIONS[f.doctype](f) : [])).forEach((a, i) => b.push(btn('extra', a.label, a.primary ? 'primary' : (a.danger ? 'danger' : ''), ' data-i="' + i + '"')));
       if (!d['__islocal']) {
         if (m.is_submittable && d.docstatus === 1 && can('cancel')) b.push(btn('cancel', 'Cancel', 'danger'));
@@ -7807,14 +7817,40 @@
       if (!(await hdSave(f, 'Submit'))) { f.doc.status = before; hdRenderForm(true); }
     }
     // ---- Job Offer Preview, Email (HR in CC), Document Upload & Post-Offer Status ----
+    function hdOfferFormat(doc) {
+      return (doc && doc.custom_offer_template === 'IT') ? 'IT Corporate Offer Letter' : 'Exact Corporate Offer Letter';
+    }
+    async function hdQuickOfferStatus(newStatus) {
+      const f = hdTopForm();
+      if (!f || f.doctype !== 'Job Offer' || f.doc['__islocal']) return;
+      const before = f.doc.status;
+      if (before === newStatus) return;
+      const label = newStatus === 'Accepted' ? 'Offer Accepted' : (newStatus === 'Rejected' ? 'Offer Declined' : 'Offer Rolled Out');
+      hdBusy(true, 'Updating status to ' + label + '…');
+      try {
+        await hdApi('frappe.client.set_value', { doctype: 'Job Offer', name: f.doc.name, fieldname: 'status', value: newStatus });
+        f.doc.status = newStatus;
+        showToast('Offer status updated to ' + label, 'success');
+        if (f.doc.docstatus === 1 && ['Accepted', 'Joined'].includes(newStatus)) {
+          await hdEnsureEmployeeForOffer(f);
+        }
+        hdAfterChange('Job Offer');
+        hdRenderForm(true);
+      } catch (e) {
+        f.doc.status = before;
+        showToast('Status update failed: ' + e.message, 'error');
+        hdRenderForm(true);
+      } finally { hdBusy(false); }
+    }
     function hdPreviewOfferLetter(doc) {
       const ov = document.createElement('div');
       ov.className = 'hd-preview-overlay';
-      const url = '/printview?doctype=Job%20Offer&name=' + encodeURIComponent(doc.name) + '&format=Exact%20Corporate%20Offer%20Letter&no_letterhead=0';
+      const fmt = hdOfferFormat(doc);
+      const url = '/printview?doctype=Job%20Offer&name=' + encodeURIComponent(doc.name) + '&format=' + encodeURIComponent(fmt) + '&no_letterhead=0';
       ov.innerHTML =
         '<div class="hd-preview-box">' +
           '<div class="hd-preview-head">' +
-            '<strong>Offer Letter Preview — ' + hdEsc(doc.applicant_name || doc.name) + '</strong>' +
+            '<strong>Offer Letter Preview (' + hdEsc(doc.custom_offer_template || 'Non-IT') + ') — ' + hdEsc(doc.applicant_name || doc.name) + '</strong>' +
             '<div style="display:flex;gap:8px;">' +
               '<button type="button" class="hd-mini" id="hdPvPdf">Download PDF</button>' +
               '<button type="button" class="hd-mini" id="hdPvMail" style="background:#6366f1;color:#fff;border-color:#6366f1;">Send Email (HR in CC)</button>' +
@@ -7825,7 +7861,7 @@
         '</div>';
       ov.querySelector('#hdPvClose').onclick = () => ov.remove();
       ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
-      ov.querySelector('#hdPvPdf').onclick = () => window.open('/api/method/frappe.utils.print_format.download_pdf?doctype=Job%20Offer&name=' + encodeURIComponent(doc.name) + '&format=Exact%20Corporate%20Offer%20Letter&no_letterhead=0', '_blank');
+      ov.querySelector('#hdPvPdf').onclick = () => window.open('/api/method/frappe.utils.print_format.download_pdf?doctype=Job%20Offer&name=' + encodeURIComponent(doc.name) + '&format=' + encodeURIComponent(fmt) + '&no_letterhead=0', '_blank');
       ov.querySelector('#hdPvMail').onclick = () => { ov.remove(); hdEmailOfferLetter(doc); };
       document.body.appendChild(ov);
     }
@@ -7834,6 +7870,7 @@
       if (!to) return;
       const cc = prompt('HR CC Email (keep HR in loop):', (window.hrDesk && window.hrDesk.user) || '');
       const subject = 'Offer Letter - ' + (doc.designation || 'Position') + ' at ' + (doc.company || '');
+      const fmt = hdOfferFormat(doc);
       hdBusy(true, 'Sending Offer Letter…');
       try {
         await hdApi('frappe.core.doctype.communication.email.make', {
@@ -7844,7 +7881,7 @@
           doctype: 'Job Offer',
           name: doc.name,
           send_email: 1,
-          print_format: 'Exact Corporate Offer Letter',
+          print_format: fmt,
           print_html: ''
         });
         showToast('Offer Letter emailed to ' + to + (cc ? ' (CC: ' + cc + ')' : ''), 'success');
@@ -7901,7 +7938,7 @@
           a.push({
             label: '📄 Offer Letter (PDF)',
             run: () => {
-              window.open('/api/method/frappe.utils.print_format.download_pdf?doctype=Job%20Offer&name=' + encodeURIComponent(f.doc.name) + '&format=Exact%20Corporate%20Offer%20Letter&no_letterhead=0', '_blank');
+              window.open('/api/method/frappe.utils.print_format.download_pdf?doctype=Job%20Offer&name=' + encodeURIComponent(f.doc.name) + '&format=' + encodeURIComponent(hdOfferFormat(f.doc)) + '&no_letterhead=0', '_blank');
             }
           });
           a.push({
@@ -8588,7 +8625,7 @@
     function hdLgGo(step) { HD_LG.step = step; hdLgRender(); }
     async function hdLgLoadRecords() {
       const t = HD_LG.tpl;
-      const fields = t.doctype === 'Job Offer' ? ['name', 'applicant_name', 'designation', 'company'] : (t.doctype === 'Salary Structure Assignment' ? ['name', 'employee_name', 'salary_structure', 'company'] : ['name', 'employee_name', 'designation', 'company']);
+      const fields = t.doctype === 'Job Offer' ? ['name', 'applicant_name', 'designation', 'company', 'custom_offer_template'] : (t.doctype === 'Salary Structure Assignment' ? ['name', 'employee_name', 'salary_structure', 'company'] : ['name', 'employee_name', 'designation', 'company']);
       const rows = await hdFetch(t.doctype, fields, { limit: 200 });
       HD_LG.records = (rows || []).filter(r => !r.company || hdMatchCompany(r.company));
     }
@@ -8631,18 +8668,22 @@
         };
       } else if (HD_LG.step === 3) {
         if (!HD_LG.rec) { hdLgGo(2); return; }
-        const url = '/printview?doctype=' + encodeURIComponent(HD_LG.tpl.doctype) + '&name=' + encodeURIComponent(HD_LG.rec) + '&format=' + encodeURIComponent(HD_LG.tpl.format) + '&no_letterhead=0';
+        const recObj = HD_LG.records.find(r => r.name === HD_LG.rec);
+        const effFmt = HD_LG.tpl.key === 'offer' ? hdOfferFormat(recObj) : HD_LG.tpl.format;
+        const url = '/printview?doctype=' + encodeURIComponent(HD_LG.tpl.doctype) + '&name=' + encodeURIComponent(HD_LG.rec) + '&format=' + encodeURIComponent(effFmt) + '&no_letterhead=0';
         panel.innerHTML = '<div style="display:flex;flex-direction:column;height:100%;"><h3 style="margin:0 0 10px;">Step 3: Preview — ' + hdEsc(HD_LG.tpl.label) + '</h3>' +
           '<iframe src="' + url + '" style="flex:1;min-height:420px;border:1px solid var(--border-color);border-radius:8px;background:#fff;width:100%;"></iframe></div>' +
           '<div style="display:flex;justify-content:space-between;margin-top:16px;"><button type="button" class="btn-emp-action" onclick="hdLgGo(2)">← Previous</button><button type="button" class="btn-emp-action primary" onclick="hdLgGo(4)">Next: Publish / Download →</button></div>';
       } else {
         if (!HD_LG.rec) { hdLgGo(2); return; }
-        const pdfUrl = '/api/method/frappe.utils.print_format.download_pdf?doctype=' + encodeURIComponent(HD_LG.tpl.doctype) + '&name=' + encodeURIComponent(HD_LG.rec) + '&format=' + encodeURIComponent(HD_LG.tpl.format) + '&no_letterhead=0';
+        const recObj = HD_LG.records.find(r => r.name === HD_LG.rec);
+        const effFmt = HD_LG.tpl.key === 'offer' ? hdOfferFormat(recObj) : HD_LG.tpl.format;
+        const pdfUrl = '/api/method/frappe.utils.print_format.download_pdf?doctype=' + encodeURIComponent(HD_LG.tpl.doctype) + '&name=' + encodeURIComponent(HD_LG.rec) + '&format=' + encodeURIComponent(effFmt) + '&no_letterhead=0';
         panel.innerHTML = '<div><h3 style="margin:0 0 12px;">Step 4: Publish / Download</h3><p class="hd-sub">Ready: <strong>' + hdEsc(HD_LG.tpl.label) + '</strong> for <strong>' + hdEsc(HD_LG.recLabel) + '</strong></p>' +
           '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">' +
             '<button type="button" class="btn-emp-action primary" onclick="window.open(\'' + pdfUrl + '\', \'_blank\')">📄 Download PDF</button>' +
             (HD_LG.tpl.doctype === 'Job Offer'
-              ? '<button type="button" class="btn-emp-action" onclick="hdEmailOfferLetter({ name: \'' + hdEsc(HD_LG.rec) + '\', applicant_name: \'' + hdEsc(HD_LG.recLabel) + '\' })">✉️ Email (HR in CC)</button>'
+              ? '<button type="button" class="btn-emp-action" onclick="hdEmailOfferLetter({ name: \'' + hdEsc(HD_LG.rec) + '\', applicant_name: \'' + hdEsc(HD_LG.recLabel) + '\', custom_offer_template: \'' + hdEsc((recObj && recObj.custom_offer_template) || '') + '\' })">✉️ Email (HR in CC)</button>'
               : '<button type="button" class="btn-emp-action" onclick="hdEmailGenericLetter()">✉️ Email (HR in CC)</button>') +
             '<button type="button" class="btn-emp-action" onclick="showToast(\'Published to Employee Portal!\', \'success\')">🌐 Publish to ESS</button>' +
           '</div></div>' +
